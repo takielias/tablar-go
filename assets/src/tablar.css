@@ -35,12 +35,27 @@ body.modal-open {
     color: var(--tblr-link-color);
 }
 
+.btn-link:hover {
+    color: var(--tblr-link-hover-color);
+}
+
 /* Tabler's text on red is not quite white. */
 :root,
 [data-bs-theme] {
     --tblr-danger-fg: #fff;
     --tblr-red-fg: #fff;
     --tblr-pink-fg: #fff;
+}
+
+/* Under the mouse, Tabler makes these buttons lighter and not darker. */
+:root,
+[data-bs-theme] {
+    --tblr-primary-darken: color-mix(in srgb, var(--tblr-primary), black 20%);
+    --tblr-danger-darken: color-mix(in srgb, var(--tblr-danger), black 20%);
+}
+
+:is(#navbar-menu, #sidebar-menu) .dropdown-item:hover {
+    color: var(--tblr-body-color);
 }
 
 /* Tabler has white text on every color, also on the light ones. */
