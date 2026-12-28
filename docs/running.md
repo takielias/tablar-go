@@ -4,6 +4,8 @@
 
 Tablar's CSS, JavaScript and icons are inside your app's binary. There is nothing to build or to publish, and pages load nothing from other websites. The app serves the files below `/vendor/tablar/`. Their addresses change when their contents do, so browsers and proxies may keep them.
 
+Laravel Go doesn't compress files. Let the server in front of your app do it: `tablar.css` is 850 KB, and 130 KB with gzip.
+
 To replace a file, put your own in `public/vendor/tablar/`, for example `public/vendor/tablar/tablar.css`. To add your own CSS and JavaScript, set `ViteEntries`, see [Layouts](layouts.md#options), or use the `styles` and `scripts` blocks.
 
 Don't load Bootstrap or Tabler a second time. Dropdowns would open and close at once.
