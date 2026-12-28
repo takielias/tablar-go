@@ -2,7 +2,10 @@ module github.com/takielias/tablar-go
 
 go 1.27
 
-require go.laravel.com v0.7.0
+require (
+	go.laravel.com v0.7.0
+	golang.org/x/net v0.65.0
+)
 
 require (
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
@@ -28,7 +31,6 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
-	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
 	golang.org/x/text v0.45.0 // indirect

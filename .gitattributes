@@ -2,3 +2,5 @@
 /dist/** linguist-generated -diff
 /dist/*.woff2 binary
 /assets/package-lock.json linguist-generated -diff
+/parity/php/composer.lock linguist-generated -diff
+/parity/golden/** linguist-generated
