@@ -49,6 +49,7 @@ func options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(applyChoices))
 		},
+		Register:  changeMenu,
 		Routes:    laravel.Routes{Web: routes},
 		ViewFuncs: viewFuncs,
 	}
@@ -107,6 +108,7 @@ func routes(route *routing.Router, _ *config.Config) {
 	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) }).Name("home")
 	route.Get("/users", showUsers).Name("users")
 	route.Get("/reports/{name}", page("Report")).Name("reports")
+	route.Get("/from-code", page("Added from code")).Name("code")
 	route.Get("/admin/{name}", func(r *web.Request) *web.Response {
 		if err := auth.Authorize(r, manageApp); err != nil {
 			return web.Fail(err)

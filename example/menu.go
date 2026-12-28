@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 
+	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 
 	tablar "github.com/takielias/tablar-go"
@@ -35,3 +36,18 @@ var menu = []tablar.Item{
 }
 
 var notAdmin = auth.GuestAbility[User](func(_ context.Context, user *User) error { return auth.Allow(user == nil || !user.Admin) })
+
+// changeMenu changes the menu from code, as another package would.
+func changeMenu(app *laravel.Registrar) error {
+	tablar.MenuFor(app).
+		AddAfter("users", tablar.Item{Text: "From code", Icon: "ti ti-code", Route: "code", Label: "Label"}).
+		PerRequest(func(ctx context.Context, m *tablar.Menu) error {
+			if auth.Check(ctx) {
+				m.AddIn("reports", tablar.Item{Text: "For " + auth.User[User](ctx).Name, Route: "reports", Params: []any{"mine"}})
+			}
+
+			return nil
+		})
+
+	return nil
+}

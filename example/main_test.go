@@ -17,7 +17,7 @@ func TestEveryPageOpens(t *testing.T) {
 	}
 	for path, status := range map[string]int{
 		"/": 200, "/?layout=vertical&lang=bn": 200, "/users": 200, "/users?page=20": 200, "/users?total=few": 200,
-		"/reports/month": 200, "/profile": 200, "/settings": 200, "/logo/light": 200,
+		"/reports/month": 200, "/from-code": 200, "/profile": 200, "/settings": 200, "/logo/light": 200,
 		"/admin/team": 403, "/error/404": 404, "/nothing/here": 404, "/error/500": 500,
 	} {
 		for name, visitor := range visitors {
@@ -48,13 +48,13 @@ func TestVisitorsSeeTheirOwnMenu(t *testing.T) {
 		client.Post("/login/"+person.Email, nil)
 		for _, path := range []string{"/", "/nothing/here"} {
 			html := client.Get(path).Body
-			if strings.Contains(html, "Billing") != person.Admin {
+			if !strings.Contains(html, "For "+person.Name) || strings.Contains(html, "Billing") != person.Admin {
 				t.Errorf("%s sees another menu at %s", person.Name, path)
 			}
 		}
 	}
 	client.Post("/logout", nil)
-	if html := client.Get("/").Body; strings.Contains(html, "Billing") {
+	if html := client.Get("/").Body; strings.Contains(html, "Billing") || strings.Contains(html, "For Ada") {
 		t.Error("a guest sees the menu of a user")
 	}
 }
