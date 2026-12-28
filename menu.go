@@ -1,0 +1,168 @@
+package tablar
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"maps"
+	"net/url"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// Item is a link in the menu, or, when it has Children, a heading that opens
+// them. There may be any number of levels.
+type Item struct {
+	// Key names the item for code that changes the menu. An item with a key
+	// but no address and no children is hidden, until something is added in it.
+	Key string
+
+	// Text is what the visitor reads.
+	Text string
+
+	// Icon holds the classes of a Tabler icon, such as "ti ti-users", and
+	// IconColor the name of a Tabler color, such as "red".
+	Icon, IconColor string
+
+	// Route is the name of a route, and Params are its parameters as the route
+	// template function takes them.
+	Route  string
+	Params []any
+
+	// URL is a path such as "/users" or a full address, for an item without a
+	// Route.
+	URL string
+
+	// Label is a short text beside the item, such as "New", and LabelColor the
+	// name of a Tabler color. The default is "primary".
+	Label, LabelColor string
+
+	// Target, ID and Class are attributes of the link. Attrs holds others, such
+	// as {"data-help": "users"}. A true value gives an attribute without a value,
+	// and false leaves it out.
+	Target, ID, Class string
+	Attrs             map[string]any
+
+	// Children are shown when the visitor opens the item. The item's own address
+	// can't be clicked then.
+	Children []Item
+}
+
+// Menu is the menu of an app.
+type Menu struct {
+	items []Item
+	errs  []error
+}
+
+// start sets the items of the configuration.
+func (m *Menu) start(items []Item) error {
+	m.items = m.insert(nil, 0, items)
+
+	return m.err()
+}
+
+// insert returns siblings with items added at i. It keeps copies, so that later
+// changes to a slice or map of the caller don't reach the menu.
+func (m *Menu) insert(siblings []Item, i int, items []Item) []Item {
+	for _, item := range items {
+		m.check(item, "")
+	}
+
+	return slices.Insert(siblings, i, cloneItems(items)...)
+}
+
+func cloneItems(items []Item) []Item {
+	items = slices.Clone(items)
+	for i, item := range items {
+		items[i].Params = slices.Clone(item.Params)
+		items[i].Attrs = maps.Clone(item.Attrs)
+		items[i].Children = cloneItems(item.Children)
+	}
+
+	return items
+}
+
+// check collects what is wrong with an item, as far as that is known without
+// the routes of the app.
+func (m *Menu) check(item Item, parents string) {
+	name := parents + cmp.Or(item.Text, item.Key, "without a text")
+	wrong := func(format string, args ...any) {
+		m.errs = append(m.errs, fmt.Errorf("the menu item %q "+format, append([]any{name}, args...)...))
+	}
+
+	if item.Text == "" {
+		wrong("needs a Text")
+	}
+	switch {
+	case item.Route != "" && item.URL != "":
+		wrong("has both a Route and a URL, choose one")
+	case item.Route == "" && len(item.Params) > 0:
+		wrong("has Params but no Route")
+	case item.Route == "" && item.URL == "" && len(item.Children) == 0 && item.Key == "":
+		wrong("leads nowhere: give it a Route, a URL, Children, or a Key to add children later")
+	}
+	if err := checkURL(item.URL); err != nil {
+		wrong("%w", err)
+	}
+	for _, attr := range slices.Sorted(maps.Keys(item.Attrs)) {
+		if reason := refusedAttr(attr); reason != "" {
+			wrong("can't have the attribute %q: %s", attr, reason)
+		}
+	}
+	for _, child := range item.Children {
+		m.check(child, name+" > ")
+	}
+}
+
+// repeatedKeys returns an error for each key that more than one item has.
+func repeatedKeys(items []Item, seen map[string]bool) []error {
+	var errs []error
+	for _, item := range items {
+		if item.Key != "" && seen[item.Key] {
+			errs = append(errs, fmt.Errorf("two menu items have the key %q", item.Key))
+		}
+		seen[item.Key] = true
+		errs = append(errs, repeatedKeys(item.Children, seen)...)
+	}
+
+	return errs
+}
+
+// checkURL refuses links that run code, such as javascript: ones. html/template
+// would replace them with a harmless link, without a word to the developer.
+func checkURL(link string) error {
+	parsed, err := url.Parse(link)
+	if err != nil {
+		return fmt.Errorf("has a bad URL: %w", err)
+	}
+	if !slices.Contains([]string{"", "http", "https", "mailto"}, parsed.Scheme) {
+		return fmt.Errorf("has a URL that starts with %q, want a path or a link for http, https or mailto", parsed.Scheme+":")
+	}
+
+	return nil
+}
+
+var attrName = regexp.MustCompile(`^[a-z][a-z0-9_.:-]*$`)
+
+func refusedAttr(name string) string {
+	switch lower := strings.ToLower(name); {
+	case !attrName.MatchString(lower):
+		return "that isn't a name of an attribute"
+	case slices.Contains([]string{"class", "id", "target"}, lower):
+		return "the item has a field for it"
+	case lower == "href":
+		return "use Route or URL"
+	case lower == "aria-current":
+		return "the menu sets it"
+	case lower == "style" || strings.HasPrefix(lower, "on"):
+		return "a strict Content Security Policy blocks it, use Class or a script"
+	}
+
+	return ""
+}
+
+// err returns everything that is wrong with the menu.
+func (m *Menu) err() error {
+	return errors.Join(slices.Concat(m.errs, repeatedKeys(m.items, map[string]bool{}))...)
+}

@@ -71,6 +71,11 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 		return err
 	}
 
+	menu := &Menu{}
+	if err := menu.start(config.Menu); err != nil {
+		return err
+	}
+
 	viewFiles, err := fs.Sub(views, "views")
 	if err != nil {
 		return err
