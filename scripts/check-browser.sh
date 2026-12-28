@@ -5,5 +5,5 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../browser"
 
 npm ci --ignore-scripts --no-fund
 npm audit
-npx playwright install ${CI:+--with-deps} chromium firefox webkit
+npx playwright install ${CI:+--with-deps --only-shell} chromium firefox webkit
 npx playwright test "$@"

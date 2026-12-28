@@ -15,7 +15,7 @@ export default defineConfig({
     fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),
     workers: process.env.CI ? 2 : 4,
-    use: { baseURL: 'http://localhost:4801', trace: 'retain-on-failure' },
+    use: { baseURL: 'http://localhost:4801', trace: process.env.CI ? 'off' : 'retain-on-failure' },
     webServer: [
         example(4801),
         example(4802, '/shop'),
