@@ -71,7 +71,7 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 		return err
 	}
 
-	menu := &Menu{}
+	menu := MenuFor(app)
 	if err := menu.start(config.Menu); err != nil {
 		return err
 	}
@@ -96,6 +96,7 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 	app.ViewFuncs(menu.funcs)
 	app.Middleware(func(m *laravel.Middleware) {
 		m.Global.Append(web.MiddlewareFunc(remember))
+		menu.share() // Laravel calls this after every package is registered
 	})
 
 	return nil

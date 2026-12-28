@@ -72,20 +72,6 @@ type Ability interface {
 	Allowed(ctx context.Context) (bool, error)
 }
 
-// Menu is the menu of an app.
-type Menu struct {
-	items   []Item
-	regexps map[string]*regexp.Regexp
-	errs    []error
-}
-
-// start sets the items of the configuration.
-func (m *Menu) start(items []Item) error {
-	m.items = m.insert(nil, 0, items)
-
-	return m.err()
-}
-
 // menuLink is an item as one visitor sees it on one page. The menu views read
 // it.
 type menuLink struct {
