@@ -15,8 +15,8 @@
                     <div class="card-body">
                         <h2 class="card-title">Layout</h2>
                         <div class="btn-list">
-                            <a class="btn" href="{{url "/parts?layout=horizontal"}}">Menu at the top</a>
-                            <a class="btn" href="{{url "/parts?layout=vertical"}}">Menu at the side</a>
+                            <a class="btn" href="{{route "parts"}}?layout=horizontal">Menu at the top</a>
+                            <a class="btn" href="{{route "parts"}}?layout=vertical">Menu at the side</a>
                         </div>
                     </div>
                 </div>
@@ -38,8 +38,8 @@
                     <div class="card-body">
                         <h2 class="card-title">Language of the package's own texts</h2>
                         <div class="btn-list">
-                            <a class="btn" href="{{url "/parts?lang=en"}}">English</a>
-                            <a class="btn" href="{{url "/parts?lang=bn"}}">বাংলা</a>
+                            <a class="btn" href="{{route "parts"}}?lang=en">English</a>
+                            <a class="btn" href="{{route "parts"}}?lang=bn">বাংলা</a>
                         </div>
                     </div>
                 </div>
@@ -50,7 +50,7 @@
                         <h2 class="card-title">Alerts</h2>
                         <div class="btn-list">
                             {{range list "message" "success" "warning" "error" "form" "all"}}
-                            <form method="POST" action="{{url (print "/alert/" .)}}">{{csrfField}}<button class="btn">{{.}}</button></form>
+                            <form method="POST" action="{{route "alert" .}}">{{csrfField}}<button class="btn">{{.}}</button></form>
                             {{end}}
                         </div>
                     </div>
@@ -61,10 +61,10 @@
                     <div class="card-body">
                         <h2 class="card-title">Pages</h2>
                         <div class="btn-list">
-                            <a class="btn" href="{{url "/users"}}">Users</a>
-                            <a class="btn" href="{{url "/error/404"}}">Error 404</a>
-                            <a class="btn" href="{{url "/admin/team"}}">Error 403</a>
-                            <a class="btn" href="{{url "/error/500"}}">Error 500</a>
+                            <a class="btn" href="{{route "users.index"}}">Users</a>
+                            <a class="btn" href="{{route "error" 404}}">Error 404</a>
+                            <a class="btn" href="{{route "admin" "team"}}">Error 403</a>
+                            <a class="btn" href="{{route "error" 500}}">Error 500</a>
                         </div>
                     </div>
                 </div>

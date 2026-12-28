@@ -44,17 +44,19 @@ func main() {
 		}
 	}
 
-	laravel.Run(options())
+	laravel.Run(options(os.Getenv("EXAMPLE_PATH")))
 }
 
-func options() laravel.Options {
+// options returns the app. All of its pages are below base, such as "/shop", or
+// at the root when base is empty.
+func options(base string) laravel.Options {
 	views, err := fs.Sub(files, "views")
 	if err != nil {
 		panic(err)
 	}
 
 	return laravel.Options{
-		Packages:   []laravel.Package{tablar.New(configure)},
+		Packages:   []laravel.Package{tablar.New(func(c *tablar.Config) { configure(c, base) })},
 		Views:      views,
 		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations,
@@ -63,7 +65,9 @@ func options() laravel.Options {
 			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(applyChoices))
 		},
 		Register: changeMenu,
-		Routes:   laravel.Routes{Web: routes},
+		Routes: laravel.Routes{Web: func(route *routing.Router, _ *config.Config) {
+			route.Prefix(base).Group(routes)
+		}},
 		ViewFuncs: func(context.Context) template.FuncMap {
 			return template.FuncMap{
 				"manageApp":  func() auth.Ability[User] { return manageApp },
@@ -73,9 +77,9 @@ func options() laravel.Options {
 	}
 }
 
-func configure(c *tablar.Config) {
-	c.Menu = menu
-	c.Brand.Logo, c.Brand.DarkLogo = "/logo/light", "/logo/dark"
+func configure(c *tablar.Config, base string) {
+	c.Menu = menu(base)
+	c.Brand.URL, c.Brand.Logo, c.Brand.DarkLogo = base+"/", base+"/logo/light", base+"/logo/dark"
 	c.Version = "Example v1.0"
 	c.HeaderButtons = []tablar.Button{
 		{Text: "Source code", URL: "https://github.com/takielias/tablar-go", Icon: "ti ti-brand-github"},
@@ -105,7 +109,7 @@ func applyChoices(r *web.Request, next web.Next) *web.Response {
 	return next(r.WithContext(lang.WithLocale(r, choice("lang", "en", "bn"))))
 }
 
-func routes(route *routing.Router, _ *config.Config) {
+func routes(route *routing.Router) {
 	route.Get("/parts", func(*web.Request) *web.Response { return web.View("parts", nil) }).Name("parts")
 	route.Get("/logo/{theme}", logo)
 	route.Post("/logout", signOut).Name("logout")
@@ -135,8 +139,14 @@ func routes(route *routing.Router, _ *config.Config) {
 		}).Name("admin")
 	})
 
-	route.Post("/alert/{kind}", showAlert)
-	route.Get("/error/500", func(*web.Request) *web.Response { return web.Abort(500) })
+	route.Post("/alert/{kind}", showAlert).Name("alert")
+	route.Get("/error/{status}", func(r *web.Request) *web.Response {
+		if r.PathValue("status") == "500" {
+			return web.Abort(500)
+		}
+
+		return web.Abort(404)
+	}).Name("error")
 
 	// Without this, the page for an unknown address wouldn't know who is signed
 	// in, and would show the menu of a guest.

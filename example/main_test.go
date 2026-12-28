@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -15,9 +16,9 @@ import (
 )
 
 // start returns a visitor of the app, and its member and its admin.
-func start(t *testing.T) (*laraveltest.Client, []User) {
+func start(t *testing.T, base ...string) (*laraveltest.Client, []User) {
 	t.Helper()
-	client := laraveltest.New(t, options(), laraveltest.RefreshDatabase, laraveltest.Env(map[string]string{
+	client := laraveltest.New(t, options(strings.Join(base, "")), laraveltest.RefreshDatabase, laraveltest.Env(map[string]string{
 		"APP_DEBUG": "false", "BCRYPT_ROUNDS": "4", "DATABASE_URL": "sqlite::memory:",
 	})).Seed()
 	people, err := model.Query[User]().WhereIn("email", []string{"ada@example.com", "grace@example.com"}).OrderBy("name").Get(client.Context())
@@ -133,4 +134,25 @@ func TestAnAdminDeletesAUser(t *testing.T) {
 	admin.Delete(path).AssertRedirect("/users").AssertSee("Ada Lovelace is deleted.")
 	client.AssertDatabaseMissing("users", db.Values{"id": ada.ID})
 	admin.Delete(path).AssertNotFound()
+}
+
+func TestTheAppWorksBelowAPath(t *testing.T) {
+	client, _ := start(t, "/shop")
+	client.Get("/shop/users").AssertRedirect("/shop/login")
+	client.Post("/shop/login", url.Values{"email": {"grace@example.com"}, "password": {"password"}}).AssertRedirect("/shop/users")
+	client.Get("/users").AssertNotFound()
+	for _, path := range []string{"/shop", "/shop/users", "/shop/", "/shop/parts", "/shop/error/404", "/shop/nothing/here"} {
+		html := client.Get(path).Body
+		for _, link := range regexp.MustCompile(`(?:href|src|action)="http://[^/"]*(/[^"?]*)`).FindAllStringSubmatch(html, -1) {
+			if !strings.HasPrefix(link[1], "/shop") && !strings.HasPrefix(link[1], "/vendor/tablar/") {
+				t.Errorf("%s has a link to %s", path, link[1])
+			}
+		}
+		if !strings.Contains(html, "Billing") {
+			t.Errorf("%s doesn't show the menu of an admin", path)
+		}
+	}
+	if html := client.Get("/shop/users").Body; !strings.Contains(html, `/shop/users" aria-current="page"`) {
+		t.Error("no item of the menu is active")
+	}
 }
