@@ -190,7 +190,7 @@ func page(title string) web.Handler {
 
 func showAlert(r *web.Request) *web.Response {
 	texts := map[string]string{
-		"message": "The example app keeps nothing on disk.",
+		"message": "This app is an example.",
 		"success": "The user is saved.",
 		"warning": "The disk is nearly full.",
 		"error":   "The email could not be sent.",
