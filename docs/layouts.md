@@ -135,7 +135,11 @@ Messages, page links and error pages are in [messages.md](messages.md).
 
 ## Replace a view
 
-A file in `resources/views/vendor/tablar` replaces the view of the same name in this package. Replace the smallest one that does the job, because you then have to follow later changes to it yourself.
+A file in `resources/views/vendor/tablar` replaces the view of the same name in this package. Replace the smallest one that does the job, because you then have to follow later changes to it yourself. This copies one into your app:
+
+```shell
+laravel vendor:publish tablar partials.logo
+```
 
 | File | Shows |
 | --- | --- |
