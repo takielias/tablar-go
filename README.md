@@ -2,7 +2,7 @@
 
 [Tabler](https://tabler.io) admin layouts for [Laravel Go](https://laravel.com/go): a Go version of [takielias/tablar](https://github.com/takielias/tablar).
 
-**Early work, nothing is released yet.** The layouts are being built now. The menu, sign-in pages and the installer come later.
+**Early work, nothing is released yet.** The layouts and the menu are ready to try. Sign-in pages and the installer come later.
 
 ## Use
 
@@ -33,7 +33,7 @@ A page then fills the blocks of the layout:
 
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
-[docs/layouts.md](docs/layouts.md) explains the two layouts, the blocks and the options. [docs/messages.md](docs/messages.md) covers alerts, page links and error pages.
+[docs/layouts.md](docs/layouts.md) explains the two layouts, the blocks and the options. [docs/menu.md](docs/menu.md) explains the menu. [docs/messages.md](docs/messages.md) covers alerts, page links and error pages.
 
 Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 
