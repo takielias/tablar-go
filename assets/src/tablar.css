@@ -35,6 +35,37 @@ body.modal-open {
     color: var(--tblr-link-color);
 }
 
+/* Tabler's text on red is not quite white. */
+:root,
+[data-bs-theme] {
+    --tblr-danger-fg: #fff;
+    --tblr-red-fg: #fff;
+    --tblr-pink-fg: #fff;
+}
+
+/* Tabler has white text on every color, also on the light ones. */
+.alert-important:is(.alert-success, .alert-warning) {
+    color: var(--tblr-dark);
+}
+
+.alert-important .btn-close {
+    --tblr-btn-close-opacity: 0.85;
+    --tblr-btn-close-hover-opacity: 1;
+}
+
+.menu-label {
+    --tblr-success-fg: var(--tblr-dark);
+    --tblr-warning-fg: var(--tblr-dark);
+    --tblr-info-fg: var(--tblr-dark);
+    --tblr-azure-fg: var(--tblr-dark);
+    --tblr-orange-fg: var(--tblr-dark);
+    --tblr-yellow-fg: var(--tblr-dark);
+    --tblr-lime-fg: var(--tblr-dark);
+    --tblr-green-fg: var(--tblr-dark);
+    --tblr-teal-fg: var(--tblr-dark);
+    --tblr-cyan-fg: var(--tblr-dark);
+}
+
 /* The menu marks the page in it with the same colors at every level and width.
    Tabler has a dark grey for a phone and a sidebar, on which text is hard to read. */
 :is(#navbar-menu, #sidebar-menu) .dropdown-item.active {
