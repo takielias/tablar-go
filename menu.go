@@ -39,6 +39,12 @@ type Item struct {
 	// Route.
 	URL string
 
+	// An item is active on its own address, and when one of its children is.
+	// Active lists more paths where it is, such as "users/*", and ActiveRoutes
+	// names of routes, such as "users.*". A * stands for any text. A path that
+	// starts with "regex:" is a regular expression.
+	Active, ActiveRoutes []string
+
 	// Can lists who may see the item: anyone that at least one of these allows.
 	// Everyone sees an item without Can. It hides the link and nothing else, so
 	// the route needs a check of its own.
@@ -67,8 +73,9 @@ type Ability interface {
 
 // Menu is the menu of an app.
 type Menu struct {
-	items []Item
-	errs  []error
+	items   []Item
+	regexps map[string]*regexp.Regexp
+	errs    []error
 }
 
 // start sets the items of the configuration.
@@ -84,6 +91,8 @@ type menuLink struct {
 	Item
 	Children []menuLink
 	Href     string
+	Active   bool
+	Current  bool // the page is that of the link itself
 }
 
 // insert returns siblings with items added at i. It keeps copies, so that later
@@ -100,6 +109,8 @@ func cloneItems(items []Item) []Item {
 	items = slices.Clone(items)
 	for i, item := range items {
 		items[i].Params = slices.Clone(item.Params)
+		items[i].Active = slices.Clone(item.Active)
+		items[i].ActiveRoutes = slices.Clone(item.ActiveRoutes)
 		items[i].Can = slices.Clone(item.Can)
 		items[i].Attrs = maps.Clone(item.Attrs)
 		items[i].Children = cloneItems(item.Children)
@@ -136,6 +147,11 @@ func (m *Menu) check(item Item, parents string) {
 	for _, attr := range slices.Sorted(maps.Keys(item.Attrs)) {
 		if reason := refusedAttr(attr); reason != "" {
 			wrong("can't have the attribute %q: %s", attr, reason)
+		}
+	}
+	for _, pattern := range item.Active {
+		if err := m.checkPattern(pattern); err != nil {
+			wrong("%w", err)
 		}
 	}
 	for _, child := range item.Children {
@@ -211,6 +227,9 @@ func (m *Menu) links(ctx context.Context, items []Item) ([]menuLink, error) {
 			return nil, err
 		}
 		link := menuLink{Item: item, Children: children, Href: href}
+		link.Current = isCurrent(ctx, href)
+		link.Active = link.Current || m.matches(ctx, item) ||
+			slices.ContainsFunc(children, func(child menuLink) bool { return child.Active })
 		if len(children) > 0 {
 			link.Attrs = withoutToggleAttrs(item.Attrs)
 		}
