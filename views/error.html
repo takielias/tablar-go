@@ -5,7 +5,7 @@ the data that Laravel gives to error views: Status, Title and Message.
 <div class="container-tight py-4">
     <div class="empty">
         <div class="empty-header">{{.Status}}</div>
-        <p class="empty-title">{{__ "Oops… You just found an error page"}}</p>
+        <h1 class="empty-title">{{__ "Oops… You just found an error page"}}</h1>
         <p class="empty-subtitle text-secondary">{{__ .Message}}</p>
         <div class="empty-action">
             <a href="{{url tablarConfig.Brand.URL}}" class="btn btn-primary">

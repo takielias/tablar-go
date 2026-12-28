@@ -59,4 +59,5 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 | "Source code" and "Sponsor" buttons in the header and the footer lead to the PHP package | There are no buttons until the app sets them |
 | `classes_body` has no effect, because the layouts print a plain `<body>` | `BodyClass` works |
 | `tablar::pagination` fails with a paginator that doesn't count its items | It shows Previous and Next |
+| The title of an error page is a `<p>` | It is an `<h1>` that looks the same, so screen readers find it |
 | `layout_light_topbar` only works in the condensed layout | That layout, and this option, come in a later version |
