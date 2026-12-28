@@ -39,6 +39,7 @@ Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no 
 - [Alerts, page links and error pages](docs/messages.md)
 - [Forms and dialogs](docs/forms.md)
 - [Run it](docs/running.md): files, an app below a path, and a Content Security Policy
+- [Coming from Tablar for PHP](docs/from-php.md)
 
 Components for forms, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 

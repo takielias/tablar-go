@@ -1,0 +1,39 @@
+# Coming from Tablar for PHP
+
+The pages look the same and most of the HTML is the same. [parity/differences.md](../parity/differences.md) lists every difference and why.
+
+What is different to work with:
+
+- You don't install or publish files, and you don't need Vite. The CSS, JavaScript and icons come with the package.
+- Options are Go code in `bootstrap/app.go`, not `config/tablar.php`. A mistake stops the app at startup.
+- `@extends('tablar::page')` with `@section('content')` becomes `{{template "tablar::page" .}}` with `{{define "content"}}`.
+- Permissions in the menu are policies and not names.
+
+## Options
+
+| `config/tablar.php` | Go |
+| --- | --- |
+| `title`, `title_prefix`, `title_postfix` | `APP_NAME` in `.env`, and `{{head "Users"}}` in a page |
+| `logo`, `logo_img_alt` | `Brand.Logo`, `Brand.DarkLogo` and `Brand.Name` |
+| `dashboard_url` | `Brand.URL` |
+| `layout` | `Layout`, or `tablar.UseLayout` for one page. There are `horizontal` and `vertical` so far |
+| `layout_light_sidebar` | `SidebarTheme` |
+| `layout_enable_top_header` | `TopHeader`, now on by default |
+| `sticky_top_nav_bar` | `StickyTop` |
+| `classes_body` | `BodyClass` |
+| `current_version` | `Version` |
+| `header_buttons`, `footer_buttons` | `HeaderButtons`, `FooterButtons`, empty by default |
+| `profile_url`, `setting_url`, `logout_url` | `Links` |
+| `menu` | `Menu`, see [the menu](menu.md#coming-from-php) |
+| `filters` | `Can`, `Active` and `tablar.MenuFor`, see [the menu](menu.md) |
+| `display_alert` | Put `{{template "tablar::alerts" .}}` where you want the alerts |
+| `vite` | `ViteEntries`, only for files of your own |
+| `views_path` | A file in `resources/views/vendor/tablar` |
+| `bottom_title`, `use_route_url` | Not needed |
+| `layout_light_topbar`, `enable_notifications` | Not there yet |
+| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | Sign-in pages are not there yet. The [example app](../example/views/login.html) has a simple one |
+| `livewire` | Not there |
+
+## Components
+
+`<x-input>`, `<x-card>`, `<x-modal>` and the others belong to Tablar Kit. Its Go version is a separate package that isn't ready yet. Until then, use [plain HTML](forms.md).
