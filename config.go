@@ -16,6 +16,9 @@ type Config struct {
 	// LayoutHorizontal.
 	Layout Layout
 
+	// Menu holds the items of the navigation.
+	Menu []Item
+
 	// Brand is shown at the start of the navigation.
 	Brand Brand
 

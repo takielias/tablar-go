@@ -71,6 +71,11 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 		return err
 	}
 
+	menu := &Menu{}
+	if err := menu.start(config.Menu); err != nil {
+		return err
+	}
+
 	viewFiles, err := fs.Sub(views, "views")
 	if err != nil {
 		return err
@@ -88,6 +93,7 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 	app.Translations(texts)
 	app.ViewFuncs(pageassets.Funcs)
 	app.ViewFuncs(config.funcs)
+	app.ViewFuncs(menu.funcs)
 	app.Middleware(func(m *laravel.Middleware) {
 		m.Global.Append(web.MiddlewareFunc(remember))
 	})

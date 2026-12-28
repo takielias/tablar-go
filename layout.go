@@ -53,13 +53,17 @@ type pageKey struct{}
 
 // page is what Tablar remembers about one request.
 type page struct {
-	layout Layout
+	request *web.Request
+	layout  Layout
 }
 
 // remember gives each request a page. It runs for every request, also for one
 // that ends on an error page because its URL has no route.
 func remember(r *web.Request, next web.Next) *web.Response {
-	return next(r.WithContext(context.WithValue(r.Context(), pageKey{}, &page{})))
+	p := &page{}
+	p.request = r.WithContext(context.WithValue(r.Context(), pageKey{}, p))
+
+	return next(p.request)
 }
 
 // UseLayout shows the page of this request in another layout than the app's:

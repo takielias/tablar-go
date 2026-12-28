@@ -46,7 +46,7 @@ func New(t testing.TB, views map[string]string, packages ...laravel.Package) *la
 	return Start(t, Options{Views: views, Packages: packages})
 }
 
-// Start starts an app. Its only user is [Ada].
+// Start starts an app. Its users are [Ada] and [Grace], who is an admin.
 //
 // Debug mode is off, because Laravel would read the app's views from disk
 // instead.
@@ -105,23 +105,29 @@ func Build(options Options) laravel.Options {
 // User is a user of a test app.
 type User struct {
 	Name, Email string
+	Admin       bool
 }
 
 func (u User) AuthIdentifier() string    { return u.Email }
 func (u User) AuthPassword() string      { return "" }
 func (u User) AuthRememberToken() string { return "" }
 
-// Ada is the only user of a test app.
-var Ada = &User{Name: "Ada King Lovelace", Email: "ada@example.com"}
+// The users of a test app.
+var (
+	Ada   = &User{Name: "Ada King Lovelace", Email: "ada@example.com"}
+	Grace = &User{Name: "Grace Hopper", Email: "grace@example.com", Admin: true}
+)
 
 type users struct{}
 
 func (users) Find(_ context.Context, id string) (*User, error) {
-	if id != Ada.Email {
-		return nil, auth.ErrUserNotFound
+	for _, user := range []*User{Ada, Grace} {
+		if user.Email == id {
+			return user, nil
+		}
 	}
 
-	return Ada, nil
+	return nil, auth.ErrUserNotFound
 }
 
 func (u users) FindForLogin(ctx context.Context, login string) (*User, error) {
