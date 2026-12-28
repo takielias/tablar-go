@@ -46,6 +46,7 @@ Set these on `tablar.Config`. Each has a default that works.
 | `Brand.DarkLogo` | Another image for dark pages. Without it, Tabler turns the logo white there |
 | `Brand.URL` | Where the brand leads. The default is `/` |
 | `SidebarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the sidebar that way. By default it follows the page |
+| `TopHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layout has no place for these on a large screen |
 | `StickyTop` | Keeps the bar of the horizontal layout in view while the page scrolls |
 | `BodyClass` | Extra classes for `<body>` |
 | `ViteEntries` | The app's own Vite entry points, such as `resources/js/app.js`. They load after Tablar's files |
@@ -60,13 +61,58 @@ A page starts with `{{template "tablar::page" .}}` and defines the blocks it nee
 | `styles` | The page's own CSS | Nothing |
 | `header` | The navigation | The navigation of the layout |
 | `content` | The page itself | Nothing |
-| `footer` | The end of the page | Nothing |
+| `footer` | The end of the page | The footer described below |
 | `scripts` | The page's own JavaScript | Nothing |
 
 To show a page without navigation, define `header` with an empty text. Go ignores a block that is completely empty:
 
 ```html
 {{define "header"}}{{""}}{{end}}
+```
+
+## Header and footer
+
+```go
+tablar.New(func(c *tablar.Config) {
+	c.HeaderButtons = []tablar.Button{
+		{Text: "Help", URL: "https://example.com/help", Icon: "ti ti-help"},
+	}
+	c.FooterButtons = c.HeaderButtons
+	c.Version = "v1.2.3"
+})
+```
+
+Buttons open in a new tab. The icon classes are those of [Tabler Icons](https://tabler.io/icons). The footer appears when there are buttons or a version.
+
+## User menu
+
+Signed-in users have a menu in the header. Tell Tablar who they are:
+
+```go
+c.User = func(ctx context.Context) tablar.UserInfo {
+	user := auth.User[models.User](ctx)
+
+	return tablar.UserInfo{Name: user.Name, Subtitle: user.Email}
+}
+```
+
+Without an `AvatarURL` the menu shows the initials of the name. Without `c.User` it shows a picture of a person. The function is not called for guests.
+
+The menu links to the routes named `profile`, `settings` and `logout`, and leaves out the ones your app doesn't have. To use others, give the name of a route, a path or a URL, or an empty text to hide the item:
+
+```go
+c.Links.Profile = "account.show"
+c.Links.Settings = ""
+```
+
+Signing out sends a `POST` request with a CSRF token, so make the route a `route.Post`.
+
+## Light and dark
+
+The switch in the header saves the choice in the browser. Until then the page follows the system. Any element with `data-bs-theme-value="light"`, `"dark"` or `"auto"` works as a switch too:
+
+```html
+<button type="button" class="btn" data-bs-theme-value="auto">Follow my system</button>
 ```
 
 ## Content Security Policy
@@ -95,5 +141,9 @@ A file in `resources/views/vendor/tablar` replaces the view of the same name in 
 | `partials/topbar.html` | The navigation of the horizontal layout |
 | `partials/sidebar.html` | The navigation of the vertical layout |
 | `partials/logo.html` | The brand |
+| `partials/header.html` | The header buttons, the theme switch and the user menu |
+| `partials/theme-mode.html` | The theme switch |
+| `partials/user-menu.html` | The user menu |
+| `partials/footer.html` | The footer |
 | `partials/menu.html` | The menu |
 | `partials/theme-script.html` | The script that sets the light or dark theme |

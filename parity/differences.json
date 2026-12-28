@@ -1,0 +1,89 @@
+{
+    "brand": [
+        "html > body > div[1] > aside > div: extra <div>",
+        "html > body > div[1] > aside > div: missing <h1>",
+        "html > body > div[1] > header[1] > div: extra <div>",
+        "html > body > div[1] > header[1] > div: missing <h1>"
+    ],
+    "demo-dialog": [
+        "html > body: missing <div> with text \"New report Name Report type Simple Provide only basic data n…\""
+    ],
+    "empty-parts": [
+        "html > body > div[1] > aside > div > div[1]: missing <div> with text \"Source code Help & support\"",
+        "html > body > div[1] > header[1] > div > div: missing <div>"
+    ],
+    "footer-text": [
+        "footer > div > div > div[2] > ul > li[2]: extra text \"v1.2.3\"",
+        "footer > div > div > div[2] > ul > li[2]: missing <a> with text \"v1.2.3\"",
+        "footer > div > div > div[2] > ul: missing <li> with text \"Laravel v13.49.0\"",
+        "html > body > div[1] > div > footer > div > div > div[2] > ul > li[2]: extra text \"v1.2.3\"",
+        "html > body > div[1] > div > footer > div > div > div[2] > ul > li[2]: missing <a> with text \"v1.2.3\"",
+        "html > body > div[1] > div > footer > div > div > div[2] > ul: missing <li> with text \"Laravel v13.49.0\""
+    ],
+    "head-tags": [
+        "html > head: missing <meta>"
+    ],
+    "header-beside-sidebar": [
+        "html > body > div[1] > header > div > div[1]: attribute class is \"flex-row ms-auto navbar-nav order-md-last\", want \"flex-row navbar-nav order-md-last\"",
+        "html > body > div[1] > header > div > div[1]: extra <div> with text \"Source code Help & support\"",
+        "html > body > div[1] > header > div: missing <button>",
+        "html > body > div[1] > header > div: missing <div>"
+    ],
+    "navigation-button": [
+        "html > body > div[1] > header[1] > div > button: extra attribute aria-controls with \"navbar-menu\"",
+        "html > body > div[1] > header[1] > div > button: extra attribute aria-expanded with \"false\"",
+        "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"Toggle navigation\""
+    ],
+    "own-files": [
+        "html > body: extra <script>",
+        "html > head: extra <link>"
+    ],
+    "sign-out": [
+        "html > body > div[1] > aside > div > div[1] > div[3] > div > form: attribute id is missing, want \"logout-form\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > div > form: attribute style is missing, want \"display: none;\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > div > form: extra <button> with text \"Log Out\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > div: missing <a> with text \"Log Out\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > div > form: attribute id is missing, want \"logout-form\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > div > form: attribute style is missing, want \"display: none;\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > div > form: extra <button> with text \"Log Out\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > div: missing <a> with text \"Log Out\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div > form: attribute id is missing, want \"logout-form\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div > form: attribute style is missing, want \"display: none;\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"Log Out\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div: missing <a> with text \"Log Out\""
+    ],
+    "theme-script": [
+        "html > head > script: extra attribute nonce with \"\"",
+        "html > head > script: text is \"(function () { var key = 'tablar.theme'; var dark = window.m…\", want \"(function () { var media = window.matchMedia ? window.matchM…\""
+    ],
+    "theme-switch": [
+        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
+        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
+        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
+        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
+        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
+        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: extra attribute aria-label with \"Enable light mode\"",
+        "html > body > div[1] > aside > div > div[1] > div[2]: attribute class is \"d-flex me-3\", want \"d-lg-flex d-none\"",
+        "html > body > div[1] > aside > div > div[1] > div[2]: attribute class is \"d-flex\", want \"d-lg-flex d-none\"",
+        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
+        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
+        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
+        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
+        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
+        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: extra attribute aria-label with \"Enable light mode\"",
+        "html > body > div[1] > header > div > div[1] > div[1]: attribute class is \"d-flex me-3\", want \"d-md-flex d-none\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: extra attribute aria-label with \"Enable light mode\"",
+        "html > body > div[1] > header[1] > div > div > div[2]: attribute class is \"d-flex me-3\", want \"d-md-flex d-none\"",
+        "html > body > div[1] > header[1] > div > div > div[2]: attribute class is \"d-flex\", want \"d-md-flex d-none\""
+    ],
+    "user-details": [
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > span: text is \"AL\", want \"SE\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > span: text is \"AL\", want \"SE\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > span: text is \"AL\", want \"SE\""
+    ]
+}

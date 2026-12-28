@@ -1,6 +1,7 @@
 package tablar
 
 import (
+	"context"
 	"fmt"
 	"slices"
 
@@ -21,6 +22,33 @@ type Config struct {
 	// SidebarTheme keeps the sidebar light or dark. By default it follows the
 	// rest of the page.
 	SidebarTheme Theme
+
+	// TopHeader shows a bar above the page beside the sidebar on large screens.
+	// It holds the header buttons, the theme switch and the user menu, which
+	// have no other place there. The default is true.
+	TopHeader bool
+
+	// HeaderButtons are shown in the header, except on phones.
+	HeaderButtons []Button
+
+	// FooterButtons are shown as links in the footer.
+	FooterButtons []Button
+
+	// Version is the version of the app, shown in the footer.
+	Version string
+
+	// User describes the signed-in user for the user menu. It is not called for
+	// guests. Without it, the menu shows a picture of a person and no name.
+	//
+	//	c.User = func(ctx context.Context) tablar.UserInfo {
+	//		user := auth.User[models.User](ctx)
+	//
+	//		return tablar.UserInfo{Name: user.Name, Subtitle: user.Email}
+	//	}
+	User func(ctx context.Context) UserInfo
+
+	// Links are the addresses in the user menu.
+	Links Links
 
 	// StickyTop keeps the top bar in view while the page scrolls.
 	StickyTop bool
@@ -50,6 +78,42 @@ type Brand struct {
 	URL string
 }
 
+// Button is a link in the header or the footer. It opens in a new tab.
+type Button struct {
+	Text string
+	URL  string
+
+	// Icon holds the classes of a Tabler icon, such as "ti ti-brand-github".
+	Icon string
+}
+
+// UserInfo is what the user menu shows about the signed-in user.
+type UserInfo struct {
+	Name string
+
+	// Subtitle is a line under the name, such as an email address or a role.
+	Subtitle string
+
+	// AvatarURL is the address of a picture. Without it, the menu shows the
+	// initials of the name.
+	AvatarURL string
+}
+
+// Links are addresses in the user menu. Each is the name of a route, a path such
+// as "/account" or a full URL. An empty one hides its item.
+//
+// By default these are the routes "profile", "settings" and "logout", and an
+// item is hidden as long as the app has no such route.
+type Links struct {
+	Profile  string
+	Settings string
+
+	// Logout receives a POST request with a CSRF token.
+	Logout string
+}
+
+var defaultLinks = Links{Profile: "profile", Settings: "settings", Logout: "logout"}
+
 // Theme is a color scheme. The empty Theme follows the page.
 type Theme string
 
@@ -61,8 +125,10 @@ const (
 // defaults returns the configuration before the app changes it.
 func defaults(app *laravel.Registrar) Config {
 	return Config{
-		Layout: Layout(app.Env().String("TABLAR_LAYOUT", string(LayoutHorizontal))),
-		Brand:  Brand{Name: app.Config().App.Name, URL: "/"},
+		Layout:    Layout(app.Env().String("TABLAR_LAYOUT", string(LayoutHorizontal))),
+		Brand:     Brand{Name: app.Config().App.Name, URL: "/"},
+		TopHeader: true,
+		Links:     defaultLinks,
 	}
 }
 
