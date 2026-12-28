@@ -38,6 +38,7 @@ Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no 
 - [The menu](docs/menu.md)
 - [Alerts, page links and error pages](docs/messages.md)
 - [Forms and dialogs](docs/forms.md)
+- [Run it](docs/running.md): files, an app below a path, and a Content Security Policy
 
 Components for forms, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 
