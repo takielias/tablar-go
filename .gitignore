@@ -9,3 +9,5 @@ go.work.sum
 *.out
 /parity/php/vendor/
 /example/*.sqlite*
+/browser/.auth/
+/browser/test-results/
