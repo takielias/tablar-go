@@ -192,6 +192,9 @@
         "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"Toggle navigation\"",
         "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"মেনু খুলুন বা বন্ধ করুন\""
     ],
+    "one-header": [
+        "html > body > div[1] > header[2]: tag is <div>, want <header>"
+    ],
     "own-files": [
         "html > body: extra <script>",
         "html > head: extra <link>"

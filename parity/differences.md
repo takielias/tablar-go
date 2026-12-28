@@ -26,6 +26,7 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `menu-path` | On a page of the third level, the second level is closed and not marked. `aria-expanded` is always `false` at first. In the top bar the item has the class `show` while it is closed | In the sidebar the whole way to the page is open, and in both layouts it is marked. The attribute and the class tell the truth | The visitor couldn't see where they are |
 | `menu-stays-open` | In the sidebar, the third level closes on a click anywhere else, while the second stays open | Both stay open | The menu jumped |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
+| `one-header` | The menu of the top layout stands in a second `<header>` | In a `<div>` | A screen reader lists the headers of a page, and there is only one |
 | `own-files` | The app builds Tabler with its own Vite setup | The package brings the built files | An app needs no Node |
 | `page-count` | "Showing 1 to 10 of 95 entries", with each number in a `<span>` | The same sentence without these | Other languages need another order of words. The spans have no style |
 | `page-links` | The current page, and Previous and Next where there is no such page, are links to `#`. A working Previous link is marked as disabled and skipped by the keyboard | These are plain text, marked for screen readers. The links have `rel` | A click on `#` jumps to the top of the page |
