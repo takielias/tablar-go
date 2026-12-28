@@ -2,6 +2,44 @@ import { expect, menu, openMenu, state, test } from './helpers.js'
 
 test.use({ storageState: state('admin') })
 
+test('the first Tab offers to skip the menu', async ({ page }) => {
+    await page.goto('/parts')
+    const link = page.getByRole('link', { name: 'Skip to content' })
+    await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    await expect(link).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('main').locator(':focus')).toBeVisible()
+})
+
+test('the theme switch keeps the focus', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/parts')
+    const visible = (name) => page.getByRole('button', { name }).filter({ visible: true })
+    await visible('Enable dark mode').focus()
+    await page.keyboard.press('Space')
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark')
+    await expect(visible('Enable light mode')).toBeFocused()
+})
+
+test('a dialog keeps the focus and gives it back', async ({ page }) => {
+    await page.goto('/users/3/edit')
+    const open = page.getByRole('button', { name: 'Delete…' })
+    const dialog = page.getByRole('dialog', { name: /^Delete / })
+    await open.focus()
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeFocused()
+    await expect(dialog).toHaveAccessibleDescription("You can't undo this.")
+    for (const name of ['Cancel', 'Delete', 'Cancel']) {
+        await page.keyboard.press('Tab')
+        await expect(dialog.getByRole('button', { name })).toBeFocused()
+    }
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(open).toBeFocused()
+})
+
 for (const layout of ['horizontal', 'vertical']) {
     test(`the menu works with the keyboard, ${layout}`, async ({ page }) => {
         await page.goto(`/parts?layout=${layout}`)
