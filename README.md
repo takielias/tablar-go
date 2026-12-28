@@ -19,6 +19,15 @@ import (
 Packages: []laravel.Package{tablar.New()},
 ```
 
+Until the layouts arrive, a page can load the files itself:
+
+```html
+<link rel="stylesheet" href="{{vendorAsset "tablar" "tablar.css"}}">
+<script type="module" src="{{vendorAsset "tablar" "tablar.js"}}"></script>
+```
+
+They hold Tabler, Bootstrap and the Tabler icons. Your app needs no Node and must not load Bootstrap again.
+
 Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 
 ## Work on it
@@ -30,6 +39,14 @@ scripts/check.sh        # everything CI checks for the Go code
 go test -race ./...     # tests only
 ```
 
+The files in `dist/` and `THIRD_PARTY_NOTICES.md` are built from `assets/`. To change them you also need Node 24:
+
+```shell
+cd assets
+npm ci --ignore-scripts
+npm run build           # then commit the result
+```
+
 ## Licence
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The licences of the bundled libraries are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
