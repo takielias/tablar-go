@@ -1,4 +1,4 @@
-{{- /* Buttons to become another visitor. */ -}}
+{{- /* Buttons to become another visitor. The menu then shows other items. */ -}}
 <div class="btn-list">
     <form method="POST" action="{{route "logout"}}">{{csrfField}}<button class="btn{{if guest}} active{{end}}">Guest</button></form>
     {{range people}}

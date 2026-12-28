@@ -55,6 +55,7 @@ func options() laravel.Options {
 }
 
 func configure(c *tablar.Config) {
+	c.Menu = menu
 	c.Brand.Logo, c.Brand.DarkLogo = "/logo/light", "/logo/dark"
 	c.Version = "Example v1.0"
 	c.HeaderButtons = []tablar.Button{
@@ -103,8 +104,16 @@ func viewFuncs(ctx context.Context) template.FuncMap {
 }
 
 func routes(route *routing.Router, _ *config.Config) {
-	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) })
-	route.Get("/users", showUsers)
+	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) }).Name("home")
+	route.Get("/users", showUsers).Name("users")
+	route.Get("/reports/{name}", page("Report")).Name("reports")
+	route.Get("/admin/{name}", func(r *web.Request) *web.Response {
+		if err := auth.Authorize(r, manageApp); err != nil {
+			return web.Fail(err)
+		}
+
+		return page("Only for admins")(r)
+	}).Name("admin")
 	route.Get("/profile", page("Profile")).Name("profile")
 	route.Get("/settings", page("Settings")).Name("settings")
 	route.Get("/logo/{theme}", logo)
@@ -129,8 +138,10 @@ func routes(route *routing.Router, _ *config.Config) {
 	}).Name("logout")
 
 	route.Post("/alert/{kind}", showAlert)
-	route.Get("/error/403", func(*web.Request) *web.Response { return web.Abort(403) })
 	route.Get("/error/500", func(*web.Request) *web.Response { return web.Abort(500) })
+
+	// Without this, the page for an unknown address wouldn't know who is signed
+	// in, and would show the menu of a guest.
 	route.Fallback(func(*web.Request) *web.Response { return web.Abort(404) })
 }
 
