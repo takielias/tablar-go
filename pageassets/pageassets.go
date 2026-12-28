@@ -12,7 +12,7 @@
 //
 //	{{- $content := render "content" . -}}
 //	{{range tablarStyles}}<link rel="stylesheet" href="{{.}}">{{end}}
-//	{{range tablarScripts}}<script type="module" src="{{.}}" nonce="{{tablarNonce}}"></script>{{end}}
+//	{{range tablarScripts}}<script type="module" src="{{.}}" nonce="{{cspNonce}}"></script>{{end}}
 //
 // # Compatibility
 //
@@ -36,7 +36,6 @@ import (
 	"strings"
 
 	"go.laravel.com/view"
-	"go.laravel.com/vite"
 )
 
 // Funcs returns the template functions for one render:
@@ -45,7 +44,6 @@ import (
 //     "namespace/file.js". It prints nothing.
 //   - tablarStyles lists the URLs of the CSS files asked for so far.
 //   - tablarScripts lists the URLs of the JS files asked for so far.
-//   - tablarNonce returns the page's Content-Security-Policy nonce, or "".
 //
 // Pass it to [laravel.Registrar.ViewFuncs]. Laravel calls it once for each
 // render, so the list of files belongs to that render alone.
@@ -78,6 +76,5 @@ func Funcs(ctx context.Context) template.FuncMap {
 		"tablarUse":     use,
 		"tablarStyles":  func() []string { return styles },
 		"tablarScripts": func() []string { return scripts },
-		"tablarNonce":   func() string { return vite.CSPNonce(ctx) },
 	}
 }

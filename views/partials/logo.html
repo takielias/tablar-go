@@ -1,0 +1,12 @@
+{{- /* Takes the theme of its surroundings: "light", "dark", or "" for the page's. */ -}}
+{{- $surroundings := print . -}}
+{{- with tablarConfig.Brand -}}
+<a href="{{url .URL}}"{{if .Logo}} aria-label="{{.Name}}"{{end}}>
+    {{- if not .Logo}}{{.Name}}
+    {{- else if not .DarkLogo}}<img src="{{url .Logo}}" alt="{{.Name}}" height="32" class="navbar-brand-image">
+    {{- else if eq $surroundings "dark"}}<img src="{{url .DarkLogo}}" alt="{{.Name}}" height="32" class="navbar-brand-image">
+    {{- else if eq $surroundings "light"}}<img src="{{url .Logo}}" alt="{{.Name}}" height="32" class="navbar-brand-image">
+    {{- else}}<img src="{{url .Logo}}" alt="{{.Name}}" height="32" class="navbar-brand-image hide-theme-dark"><img src="{{url .DarkLogo}}" alt="{{.Name}}" height="32" class="navbar-brand-image hide-theme-light">
+    {{- end -}}
+</a>
+{{- end}}

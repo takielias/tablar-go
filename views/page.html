@@ -1,0 +1,29 @@
+{{- /* The content renders first, so that its components can ask for files. */ -}}
+{{- $content := render "content" . -}}
+<!doctype html>
+<html lang="{{htmlLang}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{csrfToken}}">
+    {{template "tablar::partials.theme-script" .}}
+    {{block "head" .}}{{head}}{{end}}
+    <link rel="stylesheet" href="{{vendorAsset "tablar" "tablar.css"}}">
+    {{range tablarStyles}}<link rel="stylesheet" href="{{.}}">{{end}}
+    {{tablarVite}}
+    {{block "styles" .}}{{end}}
+</head>
+<body{{with tablarConfig.BodyClass}} class="{{.}}"{{end}}>
+<div class="page">
+    {{block "header" .}}{{if tablarLayout.Sidebar}}{{template "tablar::partials.sidebar" .}}{{else}}{{template "tablar::partials.topbar" .}}{{end}}{{end}}
+    <div class="page-wrapper">
+        {{$content}}
+        {{block "footer" .}}{{end}}
+    </div>
+</div>
+<script type="module" src="{{vendorAsset "tablar" "tablar.js"}}" nonce="{{cspNonce}}"></script>
+{{range tablarScripts}}<script type="module" src="{{.}}" nonce="{{cspNonce}}"></script>{{end}}
+{{block "scripts" .}}{{end}}
+</body>
+</html>
+{{define "content"}}{{end}}
