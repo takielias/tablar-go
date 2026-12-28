@@ -137,11 +137,7 @@ Every script that Tablar prints carries the nonce of the page, and no view has i
 
 ## The menu
 
-The menu is not built yet. `tablar::partials.menu` marks its place and prints nothing. Until it is ready, put your own list items in `resources/views/vendor/tablar/partials/menu.html`:
-
-```html
-<li class="nav-item"><a class="nav-link" href="/users"><span class="nav-link-title">Users</span></a></li>
-```
+[menu.md](menu.md) explains the menu.
 
 Messages, page links and error pages are in [messages.md](messages.md).
 
@@ -159,6 +155,8 @@ A file in `resources/views/vendor/tablar` replaces the view of the same name in 
 | `partials/theme-mode.html` | The theme switch |
 | `partials/user-menu.html` | The user menu |
 | `partials/footer.html` | The footer |
-| `partials/menu.html` | The menu |
+| `partials/menu.html` | The first level of the menu |
+| `partials/menu-item.html` | The levels below it |
+| `partials/menu-icon.html`, `partials/menu-label.html` | The icon and the label of an item |
 | `alerts.html`, `pagination.html`, `error.html`, `errors/minimal.html` | See [messages.md](messages.md) |
 | `partials/theme-script.html` | The script that sets the light or dark theme |

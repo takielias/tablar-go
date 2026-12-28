@@ -1,0 +1,238 @@
+{
+    "blade": "@inject('tablar', 'TakiElias\\Tablar\\Tablar')\n<ul>\n@each('tablar::partials.navbar.dropdown-item', $tablar->menu('sidebar'), 'item')\n</ul>",
+    "config": {
+        "tablar.layout": "vertical",
+        "tablar.menu": [
+            {
+                "text": "Home",
+                "route": "home",
+                "icon": "ti ti-home"
+            },
+            {
+                "text": "Users",
+                "route": [
+                    "users.show",
+                    {
+                        "user": 7
+                    }
+                ],
+                "icon": "ti ti-users",
+                "icon_color": "red",
+                "active": [
+                    "users*"
+                ],
+                "id": "users",
+                "classes": "mt-2",
+                "data": {
+                    "help": "users"
+                }
+            },
+            {
+                "text": "Tabler",
+                "url": "https://tabler.io",
+                "target": "_blank"
+            },
+            {
+                "text": "Reports",
+                "icon": "ti ti-chart-bar",
+                "id": "reports",
+                "classes": "mb-2",
+                "submenu": [
+                    {
+                        "text": "Sales",
+                        "icon": "ti ti-coin",
+                        "label": "New",
+                        "label_color": "green",
+                        "submenu": [
+                            {
+                                "text": "This month",
+                                "url": "reports/sales/month",
+                                "icon": "ti ti-calendar"
+                            },
+                            {
+                                "text": "By country",
+                                "url": "reports/sales/country",
+                                "classes": "fw-bold"
+                            },
+                            {
+                                "text": "Margins",
+                                "url": "reports/sales/margins",
+                                "can": "see-margins"
+                            }
+                        ]
+                    },
+                    {
+                        "text": "Visitors",
+                        "url": "reports/visitors",
+                        "can": [
+                            "see-reports"
+                        ]
+                    }
+                ]
+            },
+            {
+                "text": "Account",
+                "can": "see-reports",
+                "submenu": [
+                    {
+                        "text": "Invoices",
+                        "url": "account/invoices"
+                    }
+                ]
+            },
+            {
+                "text": "Admin",
+                "icon": "ti ti-lock",
+                "can": [
+                    "manage",
+                    "own"
+                ],
+                "submenu": [
+                    {
+                        "text": "Team",
+                        "url": "admin/team",
+                        "can": "manage"
+                    },
+                    {
+                        "text": "Settings",
+                        "submenu": [
+                            {
+                                "text": "Billing",
+                                "url": "admin/billing",
+                                "can": "manage"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "text": "Tools",
+                "submenu": [
+                    {
+                        "text": "Backups",
+                        "url": "tools/backups",
+                        "can": "manage"
+                    }
+                ]
+            }
+        ]
+    },
+    "routes": {
+        "home": "/",
+        "users.show": "/users/{user}"
+    },
+    "can": {
+        "see-reports": [
+            "member",
+            "admin"
+        ],
+        "see-margins": [
+            "admin"
+        ],
+        "manage": [
+            "admin"
+        ],
+        "own": []
+    },
+    "visits": {
+        "admin at / (home)": {
+            "path": "/",
+            "user": {
+                "role": "admin"
+            }
+        },
+        "admin at /about (not in the menu)": {
+            "path": "/about",
+            "user": {
+                "role": "admin"
+            }
+        },
+        "admin at /admin/team (admins, 403 for others)": {
+            "path": "/admin/team",
+            "user": {
+                "role": "admin"
+            }
+        },
+        "admin at /nothing/here (404 without a route)": {
+            "path": "/nothing/here"
+        },
+        "admin at /reports/sales/month (third level)": {
+            "path": "/reports/sales/month",
+            "user": {
+                "role": "admin"
+            }
+        },
+        "admin at /users/7 (users)": {
+            "path": "/users/7",
+            "user": {
+                "role": "admin"
+            }
+        },
+        "admin at /users/missing (404 with a route)": {
+            "path": "/users/missing",
+            "user": {
+                "role": "admin"
+            }
+        },
+        "guest at / (home)": {
+            "path": "/"
+        },
+        "guest at /about (not in the menu)": {
+            "path": "/about"
+        },
+        "guest at /admin/team (admins, 403 for others)": {
+            "path": "/admin/team"
+        },
+        "guest at /nothing/here (404 without a route)": {
+            "path": "/nothing/here"
+        },
+        "guest at /reports/sales/month (third level)": {
+            "path": "/reports/sales/month"
+        },
+        "guest at /users/7 (users)": {
+            "path": "/users/7"
+        },
+        "guest at /users/missing (404 with a route)": {
+            "path": "/users/missing"
+        },
+        "member at / (home)": {
+            "path": "/",
+            "user": {
+                "role": "member"
+            }
+        },
+        "member at /about (not in the menu)": {
+            "path": "/about",
+            "user": {
+                "role": "member"
+            }
+        },
+        "member at /admin/team (admins, 403 for others)": {
+            "path": "/admin/team",
+            "user": {
+                "role": "member"
+            }
+        },
+        "member at /nothing/here (404 without a route)": {
+            "path": "/nothing/here"
+        },
+        "member at /reports/sales/month (third level)": {
+            "path": "/reports/sales/month",
+            "user": {
+                "role": "member"
+            }
+        },
+        "member at /users/7 (users)": {
+            "path": "/users/7",
+            "user": {
+                "role": "member"
+            }
+        },
+        "member at /users/missing (404 with a route)": {
+            "path": "/users/missing",
+            "user": {
+                "role": "member"
+            }
+        }
+    }
+}

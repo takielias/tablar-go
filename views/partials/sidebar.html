@@ -9,9 +9,9 @@
             {{template "tablar::partials.theme-mode" .}}
             {{template "tablar::partials.user-menu" .}}
         </div>
-        <div class="collapse navbar-collapse" id="sidebar-menu">
+        <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="{{__ "Main menu"}}">
             <ul class="navbar-nav pt-lg-3">{{template "tablar::partials.menu" .}}</ul>
-        </div>
+        </nav>
     </div>
 </aside>
 {{- if tablarConfig.TopHeader}}

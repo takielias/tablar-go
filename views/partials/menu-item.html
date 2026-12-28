@@ -1,0 +1,21 @@
+{{- /* An item below the first level of the menu. It shows its children with this same view. */ -}}
+{{- $sidebar := tablarLayout.Sidebar -}}
+{{- $open := and .Children .Active $sidebar -}}
+{{- if .Children}}
+<div class="dropend"{{with .ID}} id="{{.}}"{{end}}>
+    <button type="button" class="dropdown-item dropdown-toggle w-100{{with .Class}} {{.}}{{end}}{{if .Active}} active{{end}}{{if $open}} show{{end}}" data-bs-toggle="dropdown" data-bs-auto-close="{{if $sidebar}}false{{else}}outside{{end}}" aria-expanded="{{if $open}}true{{else}}false{{end}}" {{merge .Attrs nil}}>
+        {{if .Icon}}{{template "tablar::partials.menu-icon" .}}{{end}}
+        {{.Text}}
+        {{- template "tablar::partials.menu-label" .}}
+    </button>
+    <div class="dropdown-menu{{if $open}} show{{end}}" role="group" aria-label="{{.Text}}">
+        {{range .Children}}{{template "tablar::partials.menu-item" .}}{{end}}
+    </div>
+</div>
+{{- else}}
+<a class="dropdown-item{{with .Class}} {{.}}{{end}}{{if .Active}} active{{end}}" href="{{.Href}}"{{with .ID}} id="{{.}}"{{end}}{{with .Target}} target="{{.}}"{{end}}{{if .Current}} aria-current="page"{{else if .Active}} aria-current="true"{{end}} {{merge .Attrs nil}}>
+    {{if .Icon}}{{template "tablar::partials.menu-icon" .}}{{end}}
+    {{.Text}}
+    {{- template "tablar::partials.menu-label" .}}
+</a>
+{{- end}}

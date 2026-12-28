@@ -1,9 +1,30 @@
 {{- /*
-The menu. It is empty for now: menus are the next part of this package.
-
-Until then an app can fill it with a view of its own, in
-resources/views/vendor/tablar/partials/menu.html. The view stands inside
-<ul class="navbar-nav"> in both layouts, so it holds a list of items:
-
-    <li class="nav-item"><a class="nav-link" href="/users"><span class="nav-link-title">Users</span></a></li>
+The menu, in both layouts. It stands inside <ul class="navbar-nav">, so each item
+is an <li>. menu-item.html shows the items below these, at any depth.
 */ -}}
+{{- $sidebar := tablarLayout.Sidebar -}}
+{{- range tablarMenu}}
+{{- $open := and .Children .Active $sidebar}}
+<li class="nav-item{{if .Children}} dropdown{{end}}{{with .Class}} {{.}}{{end}}{{if .Active}} active{{end}}"{{with .ID}} id="{{.}}"{{end}}>
+    {{- if .Children}}
+    <button type="button" class="nav-link dropdown-toggle w-100{{if .Active}} active{{end}}{{if $open}} show{{end}}" data-bs-toggle="dropdown" data-bs-auto-close="{{if $sidebar}}false{{else}}outside{{end}}" aria-expanded="{{if $open}}true{{else}}false{{end}}" {{merge .Attrs nil}}>
+        {{template "tablar::partials.menu-icon" .}}
+        <span class="nav-link-title">{{.Text}}</span>
+        {{- template "tablar::partials.menu-label" .}}
+    </button>
+    <div class="dropdown-menu{{if $open}} show{{end}}" role="group" aria-label="{{.Text}}">
+        <div class="dropdown-menu-columns">
+            <div class="dropdown-menu-column">
+                {{range .Children}}{{template "tablar::partials.menu-item" .}}{{end}}
+            </div>
+        </div>
+    </div>
+    {{- else}}
+    <a class="nav-link" href="{{.Href}}"{{with .Target}} target="{{.}}"{{end}}{{if .Current}} aria-current="page"{{else if .Active}} aria-current="true"{{end}} {{merge .Attrs nil}}>
+        {{template "tablar::partials.menu-icon" .}}
+        <span class="nav-link-title">{{.Text}}</span>
+        {{- template "tablar::partials.menu-label" .}}
+    </a>
+    {{- end}}
+</li>
+{{- end}}
