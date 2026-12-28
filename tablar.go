@@ -40,6 +40,9 @@ import (
 //go:embed views
 var views embed.FS
 
+//go:embed lang/*.json
+var translations embed.FS
+
 // dist is built from assets/ with npm run build. Don't edit it by hand.
 //
 //go:embed dist
@@ -76,8 +79,13 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 	if err != nil {
 		return err
 	}
+	texts, err := fs.Sub(translations, "lang")
+	if err != nil {
+		return err
+	}
 	app.Views("tablar", viewFiles)
 	app.Assets("tablar", assetFiles)
+	app.Translations(texts)
 	app.ViewFuncs(pageassets.Funcs)
 	app.ViewFuncs(config.funcs)
 	app.Middleware(func(m *laravel.Middleware) {

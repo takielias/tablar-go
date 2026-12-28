@@ -46,6 +46,12 @@ scripts/check.sh        # everything CI checks for the Go code
 go test -race ./...     # tests only
 ```
 
+Every week CI also tests with the newest Laravel Go, both the last release and the development branch. To do so yourself:
+
+```shell
+scripts/check-laravel.sh 0.x      # or latest, or v0.8.0
+```
+
 The files in `dist/` and `THIRD_PARTY_NOTICES.md` are built from `assets/`. To change them you also need Node 24:
 
 ```shell

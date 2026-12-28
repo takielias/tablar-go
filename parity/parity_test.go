@@ -5,6 +5,7 @@
 package parity
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -80,10 +81,18 @@ func acceptedDifferences(t *testing.T) map[string]string {
 
 func (p goPage) render(t *testing.T) string {
 	t.Helper()
+	file, status := "page.html", 200
+	if p.notFound {
+		file, status = "errors/404.html", 404
+	}
 	options := testapp.Options{
-		Views: map[string]string{"page.html": p.view},
+		Env:   map[string]string{"APP_LOCALE": cmp.Or(p.locale, "en")},
+		Views: map[string]string{file: p.view},
 		Web: func(route *routing.Router) {
 			route.Get("/page", func(r *web.Request) *web.Response {
+				if p.notFound {
+					return web.Abort(404)
+				}
 				var form validation.Errors
 				for _, message := range p.errors {
 					form.Add("field", message)
@@ -91,10 +100,7 @@ func (p goPage) render(t *testing.T) string {
 				page := r.Page(10)
 				items := make([]int, min(page.Size, max(0, p.total-page.Offset())))
 
-				return web.View("page", map[string]any{
-					"Paginator": pagination.New(items, p.total, page),
-					"Status":    404, "Title": "Not Found", "Message": "Not Found",
-				}).WithErrors(&web.InputError{Fields: form})
+				return web.View("page", map[string]any{"Paginator": pagination.New(items, p.total, page)}).WithErrors(&web.InputError{Fields: form})
 			})
 		},
 		Packages: []laravel.Package{tablar.New(likePHP, func(c *tablar.Config) {
@@ -107,9 +113,12 @@ func (p goPage) render(t *testing.T) string {
 	if p.user {
 		client = client.ActingAs(testapp.Ada)
 	}
-	html := client.Get(fmt.Sprintf("/page?page=%d", max(1, p.page))).AssertOK().Body
+	response := client.Get(fmt.Sprintf("/page?page=%d", max(1, p.page)))
+	if response.Status != status {
+		t.Fatalf("status is %d:\n%s", response.Status, response.Body)
+	}
 
-	return randomToken.ReplaceAllString(contentHash.ReplaceAllString(html, "?id=hash"), "${1}token${2}")
+	return randomToken.ReplaceAllString(contentHash.ReplaceAllString(response.Body, "?id=hash"), "${1}token${2}")
 }
 
 var (
