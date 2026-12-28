@@ -60,7 +60,6 @@
     "error-page": [
         "html > body > div: extra <div> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
         "html > body > div: missing <div> with text \"Oops… You just found an error page We are sorry but the page…\"",
-        "html > body > div[1] > div > div > div > div[2] > a: attribute href is \"http://example.com/\", want \"./.\"",
         "html > body: missing <script> with text \"document.addEventListener('click', function (event) { var tr…\"",
         "html > head > title: text is \"Not Found · Test app\", want \"404\"",
         "html > head > title: text is \"Not Found · Test app\", want \"Test app\"",
@@ -82,6 +81,13 @@
         "html > body > div[1] > header > div > div[1]: extra <div> with text \"Source code Help & support\"",
         "html > body > div[1] > header > div: missing <button>",
         "html > body > div[1] > header > div: missing <div>"
+    ],
+    "main-landmark": [
+        "html > body > div: tag is <main>, want <div>",
+        "html > body > div[1] > div: extra <main> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
+        "html > body > div[1] > div: extra <main> with text \"Hello\"",
+        "html > body > div[1] > div: missing <div> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
+        "html > body > div[1] > div: missing <p> with text \"Hello\""
     ],
     "menu-button": [
         "* > ul > li[*] > a: attribute class is \"dropdown-toggle nav-link w-100\", want \"dropdown-toggle mb-2 nav-link\"",

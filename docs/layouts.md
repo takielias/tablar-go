@@ -60,7 +60,7 @@ A page starts with `{{template "tablar::page" .}}` and defines the blocks it nee
 | `head` | The title and other tags, usually `{{head "Users"}}` | The app's name is the title |
 | `styles` | The page's own CSS | Nothing |
 | `header` | The navigation | The navigation of the layout |
-| `content` | The page itself | Nothing |
+| `content` | The page itself. The layout puts it in a `<main>` | Nothing |
 | `footer` | The end of the page | The footer described below |
 | `scripts` | The page's own JavaScript | Nothing |
 
