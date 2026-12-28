@@ -60,15 +60,15 @@ func TestUserMenu(t *testing.T) {
 	})
 	t.Run("complete", func(t *testing.T) {
 		has(t, menu(t, accountRoutes, describe),
-			`aria-label="Open user menu"`, `<span class="avatar">AL</span>`,
-			"<div>Ada King Lovelace</div>", "ada@example.com",
+			`<span class="visually-hidden">Open user menu</span>`, `<span class="avatar" aria-hidden="true">AL</span>`,
+			`<span class="d-block">Ada King Lovelace</span>`, "ada@example.com",
 			`<a href="http://example.com/me/profile" class="dropdown-item">`, "Profile</a>",
 			`<a href="http://example.com/me/settings" class="dropdown-item">`, "Settings</a>", "dropdown-divider",
 			`<form action="http://example.com/me/logout" method="POST">`, `name="_token"`, `<button type="submit"`, "Log Out")
 	})
 	t.Run("without description and routes", func(t *testing.T) {
 		html := menu(t, nil)
-		has(t, html, `<span class="avatar"><i class="ti ti-user"></i></span>`)
+		has(t, html, `<span class="avatar" aria-hidden="true"><i class="ti ti-user"></i></span>`)
 		hasNot(t, html, "dropdown-item", "dropdown-divider", "<form")
 	})
 	t.Run("own addresses", func(t *testing.T) {
@@ -82,7 +82,7 @@ func TestUserMenu(t *testing.T) {
 		html := menu(t, nil, func(c *tablar.Config) {
 			c.User = func(context.Context) tablar.UserInfo { return tablar.UserInfo{Name: "Ada", AvatarURL: "/ada.png"} }
 		})
-		has(t, html, `<img src="http://example.com/ada.png" alt="" class="avatar">`, "<div>Ada</div>")
+		has(t, html, `<img src="http://example.com/ada.png" alt="" class="avatar">`, `<span class="d-block">Ada</span>`)
 	})
 	t.Run("hostile user", func(t *testing.T) {
 		hasNot(t, menu(t, nil, func(c *tablar.Config) {

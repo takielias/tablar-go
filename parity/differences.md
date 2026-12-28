@@ -36,6 +36,7 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `theme-script` | Also writes to Tabler's own storage key, which clashed with Tabler's script | Writes only `tablar.theme`, and works when the browser blocks storage | Our build of Tabler leaves its theme script out. The choice saved by a PHP app on the same site stays valid |
 | `theme-switch` | Hidden on phones, and in the sidebar at every width. It has a Bootstrap tooltip | Visible everywhere, with an ordinary title | Phones have dark mode too. The tooltip stayed on the screen after a click, because its link disappeared |
 | `user-details` | Every user has the initials "SE" and is a "Software Engineer" | The initials of the user's name, and a line that the app chooses | These were demo texts |
+| `user-menu-button` | The user menu opens with a link to `#`, and its label hides the name of the user from screen readers | With a button that says both | The space bar opens a button, and not a link |
 
 ## Not visible in the cases
 
