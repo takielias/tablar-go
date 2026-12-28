@@ -4,7 +4,11 @@ import (
 	"strconv"
 	"time"
 
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 )
 
@@ -49,4 +53,53 @@ func listUsers(r *web.Request) *web.Response {
 	}
 
 	return web.View("users", map[string]any{"Users": users})
+}
+
+func editUser(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, manageApp); err != nil {
+		return web.Fail(err)
+	}
+	user, err := model.FromRoute[User](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("edit", map[string]any{"User": user, "Self": user.ID == r.User[User]().ID})
+}
+
+type userForm struct {
+	Name  string `json:"name"`
+	Email string `json:"email" transform:"lowercase"`
+	Admin bool   `json:"admin"`
+}
+
+func (userForm) Authorize(r *web.Request) error { return auth.Authorize(r, manageApp) }
+
+func (f *userForm) Rules(r *web.Request) (validation.Rules, error) {
+	user, err := model.FromRoute[User](r)
+
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[User]().Ignore(user)),
+	), err
+}
+
+func updateUser(r *web.Request) *web.Response {
+	form, err := r.Validate[userForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	user, err := model.FromRoute[User](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	values := db.Values{"name": form.Name, "email": form.Email}
+	if user.ID != r.User[User]().ID { // so that there is always an admin
+		values["admin"] = form.Admin
+	}
+	if err := model.Update(r, &user, values); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("users.index").With("success", user.Name+" is saved.")
 }

@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"embed"
 	"encoding/base64"
+	"html/template"
 	"io/fs"
 	"os"
 	"time"
@@ -63,6 +64,9 @@ func options() laravel.Options {
 		},
 		Register: changeMenu,
 		Routes:   laravel.Routes{Web: routes},
+		ViewFuncs: func(context.Context) template.FuncMap {
+			return template.FuncMap{"manageApp": func() auth.Ability[User] { return manageApp }}
+		},
 	}
 }
 
@@ -112,6 +116,8 @@ func routes(route *routing.Router, _ *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/", showDashboard).Name("dashboard")
 		route.Get("/users", listUsers).Name("users.index")
+		route.Get("/users/{user}/edit", editUser).Name("users.edit")
+		route.Put("/users/{user}", updateUser).Name("users.update")
 		route.Get("/reports/{name}", page("Report")).Name("reports")
 		route.Get("/from-code", page("Added from code")).Name("code")
 		route.Get("/profile", page("Profile")).Name("profile")

@@ -1,11 +1,13 @@
 package main
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"testing"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
@@ -83,4 +85,32 @@ func TestVisitorsSeeTheirOwnMenu(t *testing.T) {
 	if html := client.Get("/parts").Body; strings.Contains(html, "Billing") || strings.Contains(html, "For Ada") {
 		t.Error("a guest sees the menu of a user")
 	}
+}
+
+func TestAnAdminEditsAUser(t *testing.T) {
+	client, people := start(t)
+	ada, grace := people[0], people[1]
+	path := fmt.Sprintf("/users/%d", ada.ID)
+	values := url.Values{"name": {"Ada King"}, "email": {"ada@example.com"}, "admin": {"1"}}
+
+	member := client.NewBrowser().ActingAs(&ada)
+	member.Get(path + "/edit").AssertForbidden()
+	member.Put(path, values).AssertForbidden()
+	if strings.Contains(member.Get("/users").Body, "/edit") {
+		t.Error("a member sees links to edit users")
+	}
+	client.AssertDatabaseHas("users", db.Values{"name": "Ada Lovelace", "admin": false})
+
+	admin := client.NewBrowser().ActingAs(&grace)
+	admin.Get("/users/0/edit").AssertNotFound()
+	admin.Put("/users/0", values).AssertNotFound()
+	html := admin.From(path+"/edit").Put(path, url.Values{"name": {""}, "email": {"grace@example.com"}}).AssertRedirect(path + "/edit").Body
+	if !strings.Contains(html, `id="name-error"`) || !strings.Contains(html, `id="email-error"`) {
+		t.Error("the form doesn't show both mistakes")
+	}
+	admin.Put(path, values).AssertRedirect("/users").AssertSee("Ada King is saved.")
+	client.AssertDatabaseHas("users", db.Values{"name": "Ada King", "admin": true})
+
+	admin.Put(fmt.Sprintf("/users/%d", grace.ID), url.Values{"name": {"Grace"}, "email": {"grace@example.com"}, "admin": {"0"}})
+	client.AssertDatabaseHas("users", db.Values{"name": "Grace", "admin": true})
 }
