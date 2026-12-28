@@ -26,10 +26,6 @@
         "div > div > div[2]: extra text \"The disk is nearly full\""
     ],
     "bengali": [
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute title is \"ডার্ক মোড চালু করুন\", want \"Enable dark mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"ডার্ক মোড চালু করুন\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute title is \"লাইট মোড চালু করুন\", want \"Enable light mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: extra attribute aria-label with \"লাইট মোড চালু করুন\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[1]: text is \"প্রোফাইল\", want \"Profile\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[2]: text is \"সেটিংস\", want \"Settings\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"লগ আউট\"",
@@ -53,6 +49,7 @@
         "html > body: missing <div> with text \"New report Name Report type Simple Provide only basic data n…\""
     ],
     "empty-parts": [
+        "html > body > div[1] > aside > div > div[1] > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > aside > div > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > header[1] > div > div: missing <div>"
     ],
@@ -77,7 +74,6 @@
     ],
     "header-beside-sidebar": [
         "html > body > div[1] > header > div > div[1]: attribute class is \"flex-row ms-auto navbar-nav order-md-last\", want \"flex-row navbar-nav order-md-last\"",
-        "html > body > div[1] > header > div > div[1]: extra <div> with text \"Source code Help & support\"",
         "html > body > div[1] > header > div: missing <button>",
         "html > body > div[1] > header > div: missing <div>"
     ],
@@ -280,34 +276,20 @@
         "html > body > div[1]: extra <a> with text \"Skip to content\"",
         "html > body > div[1]: extra <a> with text \"মূল অংশে যান\""
     ],
+    "theme-button": [
+        "html > body > div[1] > aside > div > div[1] > div[1]: attribute class is \"d-flex me-3\", want \"d-lg-flex d-none me-3 nav-item\"",
+        "html > body > div[1] > aside > div > div[1] > div[1]: extra <button>",
+        "html > body > div[1] > aside > div > div[1]: extra <div>",
+        "html > body > div[1] > aside > div > div[1]: missing <div>",
+        "html > body > div[1] > header > div > div[1] > div[1]: attribute class is \"d-md-flex d-none me-3 nav-item\", want \"d-md-flex d-none\"",
+        "html > body > div[1] > header > div > div[1] > div[1]: extra <div> with text \"Source code Help & support\"",
+        "html > body > div[1] > header > div > div[1] > div[1]: missing <a>",
+        "html > body > div[1] > header > div > div[1]: extra <div>",
+        "html > body > div[1] > header[1] > div > div: extra <div>"
+    ],
     "theme-script": [
         "html > head > script: extra attribute nonce with \"\"",
         "html > head > script: text is \"(function () { var key = 'tablar.theme'; var dark = window.m…\", want \"(function () { var media = window.matchMedia ? window.matchM…\""
-    ],
-    "theme-switch": [
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: extra attribute aria-label with \"Enable light mode\"",
-        "html > body > div[1] > aside > div > div[1] > div[2]: attribute class is \"d-flex me-3\", want \"d-lg-flex d-none\"",
-        "html > body > div[1] > aside > div > div[1] > div[2]: attribute class is \"d-flex\", want \"d-lg-flex d-none\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: extra attribute aria-label with \"Enable light mode\"",
-        "html > body > div[1] > header > div > div[1] > div[1]: attribute class is \"d-flex me-3\", want \"d-md-flex d-none\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: extra attribute aria-label with \"Enable light mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2]: attribute class is \"d-flex me-3\", want \"d-md-flex d-none\"",
-        "html > body > div[1] > header[1] > div > div > div[2]: attribute class is \"d-flex\", want \"d-md-flex d-none\""
     ],
     "user-details": [
         "html > body > div[1] > aside > div > div[1] > div[3] > a > span: text is \"AL\", want \"SE\"",
