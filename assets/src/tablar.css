@@ -22,6 +22,19 @@ body.modal-open {
     z-index: 1080;
 }
 
+/* The colors below give text a contrast of at least 4.5 with what is behind it.
+   In the dark theme, Tabler shows links and quiet text in the colors of the light one. */
+[data-bs-theme=dark] {
+    --tblr-link-color: color-mix(in srgb, var(--tblr-primary), white 40%);
+    --tblr-link-hover-color: color-mix(in srgb, var(--tblr-primary), white 55%);
+    --tblr-muted: var(--tblr-gray-400);
+}
+
+/* Tabler has one fixed blue here, for both themes. */
+.btn-link {
+    color: var(--tblr-link-color);
+}
+
 /* The menu marks the page in it with the same colors at every level and width.
    Tabler has a dark grey for a phone and a sidebar, on which text is hard to read. */
 :is(#navbar-menu, #sidebar-menu) .dropdown-item.active {
