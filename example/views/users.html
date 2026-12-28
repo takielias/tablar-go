@@ -1,0 +1,26 @@
+{{template "tablar::page" .}}
+
+{{define "head"}}{{head "Users"}}{{end}}
+
+{{define "content"}}
+<div class="page-header d-print-none">
+    <div class="container-xl"><h1 class="page-title">Users</h1></div>
+</div>
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Number</th><th>Name</th><th>Email</th></tr></thead>
+                    <tbody>
+                        {{range .Users.Items}}
+                        <tr><td>{{.}}</td><td>User {{.}}</td><td class="text-secondary">user{{.}}@example.com</td></tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            {{if gt .Users.LastPage 1}}<div class="card-footer d-flex align-items-center">{{template "tablar::pagination" .Users}}</div>{{end}}
+        </div>
+    </div>
+</div>
+{{end}}
