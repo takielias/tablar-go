@@ -18,6 +18,8 @@ export default defineConfig({
     use: { baseURL: 'http://localhost:4801', trace: 'retain-on-failure' },
     webServer: [
         example(4801),
+        example(4802, '/shop'),
+        { command: 'node proxy.js 4803 4802', url: 'http://localhost:4803' },
     ],
 
     // WebKit is the engine of Safari, but this is not Safari itself: it runs on
