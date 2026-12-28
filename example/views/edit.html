@@ -32,7 +32,7 @@
                 {{end}}
             </div>
             <div class="card-footer d-flex">
-                {{if can (deleteUser .User)}}<button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delete">Delete…</button>{{end}}
+                {{if can (deleteUser .User)}}<button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete">Delete…</button>{{end}}
                 <a class="btn btn-link ms-auto" href="{{route "users.index"}}">Cancel</a>
                 <button class="btn btn-primary">Save</button>
             </div>
