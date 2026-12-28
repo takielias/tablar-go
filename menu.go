@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/urls"
 )
 
@@ -38,6 +39,11 @@ type Item struct {
 	// Route.
 	URL string
 
+	// Can lists who may see the item: anyone that at least one of these allows.
+	// Everyone sees an item without Can. It hides the link and nothing else, so
+	// the route needs a check of its own.
+	Can []Ability
+
 	// Label is a short text beside the item, such as "New", and LabelColor the
 	// name of a Tabler color. The default is "primary".
 	Label, LabelColor string
@@ -49,8 +55,14 @@ type Item struct {
 	Attrs             map[string]any
 
 	// Children are shown when the visitor opens the item. The item's own address
-	// can't be clicked then.
+	// can't be clicked then, and it is hidden when the visitor may see no child.
 	Children []Item
+}
+
+// Ability decides whether the visitor may see an item. Every auth.Ability and
+// auth.GuestAbility is one.
+type Ability interface {
+	Allowed(ctx context.Context) (bool, error)
 }
 
 // Menu is the menu of an app.
@@ -88,6 +100,7 @@ func cloneItems(items []Item) []Item {
 	items = slices.Clone(items)
 	for i, item := range items {
 		items[i].Params = slices.Clone(item.Params)
+		items[i].Can = slices.Clone(item.Can)
 		items[i].Attrs = maps.Clone(item.Attrs)
 		items[i].Children = cloneItems(item.Children)
 	}
@@ -116,6 +129,9 @@ func (m *Menu) check(item Item, parents string) {
 	}
 	if err := checkURL(item.URL); err != nil {
 		wrong("%w", err)
+	}
+	if slices.Contains(item.Can, nil) {
+		wrong("has a nil in Can")
 	}
 	for _, attr := range slices.Sorted(maps.Keys(item.Attrs)) {
 		if reason := refusedAttr(attr); reason != "" {
@@ -178,6 +194,11 @@ func refusedAttr(name string) string {
 func (m *Menu) links(ctx context.Context, items []Item) ([]menuLink, error) {
 	var links []menuLink
 	for _, item := range items {
+		if ok, err := allowed(ctx, item.Can); err != nil {
+			return nil, fmt.Errorf("tablar: the menu item %q: %w", item.Text, err)
+		} else if !ok {
+			continue
+		}
 		children, err := m.links(ctx, item.Children)
 		if err != nil {
 			return nil, err
@@ -224,6 +245,33 @@ func (i Item) href(ctx context.Context) (string, error) {
 	}
 
 	return link, nil
+}
+
+// allowed reports whether the visitor may see an item with these abilities.
+func allowed(ctx context.Context, can []Ability) (bool, error) {
+	if len(can) == 0 {
+		return true, nil
+	}
+	if !hasAuth(ctx) {
+		return false, nil
+	}
+	for _, ability := range can {
+		if ok, err := ability.Allowed(ctx); err != nil || ok {
+			return ok && err == nil, err
+		}
+	}
+
+	return false, nil
+}
+
+// hasAuth reports whether ctx knows who the visitor is. The page for a URL
+// without a route doesn't, because the app's web middleware never ran. Every
+// ability panics there, and the framework has no other way to ask.
+func hasAuth(ctx context.Context) (ok bool) {
+	defer func() { ok = recover() == nil }()
+	auth.Check(ctx)
+
+	return true
 }
 
 // err returns everything that is wrong with the menu.

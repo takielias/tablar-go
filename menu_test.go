@@ -1,10 +1,13 @@
 package tablar_test
 
 import (
+	"context"
+	"errors"
 	"strings"
 	"testing"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/auth"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
@@ -17,6 +20,13 @@ import (
 // its children in brackets.
 const tree = `{{define "items"}}{{range .}} {{.Text}}={{.Href}}{{if .Children}}[{{template "items" .Children}} ]{{end}}{{end}}{{end -}}
 {{template "items" tablarMenu}}`
+
+var (
+	adminOnly = auth.Ability[testapp.User](func(_ context.Context, user *testapp.User) error { return auth.Allow(user.Admin) })
+	anyUser   = auth.Ability[testapp.User](func(context.Context, *testapp.User) error { return nil })
+	guestOnly = auth.GuestAbility[testapp.User](func(_ context.Context, user *testapp.User) error { return auth.Allow(user == nil) })
+	broken    = auth.Ability[testapp.User](func(context.Context, *testapp.User) error { return errors.New("the database is down") })
+)
 
 // startMenu starts an app that shows the tree of its menu at every address. A
 // page below /none has no route, and one below /forbidden is a 403.
@@ -62,6 +72,84 @@ func TestMenuAddresses(t *testing.T) {
 	}
 }
 
+func TestWhoSeesAnItem(t *testing.T) {
+	item := func(text string, can ...tablar.Ability) tablar.Item {
+		return tablar.Item{Text: text, URL: "/" + text, Can: can}
+	}
+	client := startMenu(t, []tablar.Item{
+		item("all"),
+		item("empty", []tablar.Ability{}...),
+		item("guest", guestOnly),
+		item("user", anyUser),
+		item("admin", adminOnly),
+		item("either", adminOnly, guestOnly),
+		{Text: "parent", Children: []tablar.Item{item("secret", adminOnly), {Text: "deep", Children: []tablar.Item{item("deeper", adminOnly)}}}},
+		{Text: "closed", Can: []tablar.Ability{adminOnly}, Children: []tablar.Item{item("open")}},
+	}, testapp.Options{})
+
+	const (
+		guest  = "all=/all empty=/empty guest=/guest either=/either"
+		member = "all=/all empty=/empty user=/user"
+		admin  = "all=/all empty=/empty user=/user admin=/admin either=/either parent=[ secret=/secret deep=[ deeper=/deeper ] ] closed=[ open=/open ]"
+		noAuth = "all=/all empty=/empty"
+	)
+	for name, test := range map[string]struct {
+		visitor *laraveltest.Client
+		want    string
+		none    string // on a page for a URL without a route
+	}{
+		"guest":  {client.NewBrowser(), guest, noAuth},
+		"member": {client.NewBrowser().ActingAs(testapp.Ada), member, member},
+		"admin":  {client.NewBrowser().ActingAs(testapp.Grace), admin, admin},
+	} {
+		t.Run(name, func(t *testing.T) {
+			for address, want := range map[string]string{"/": test.want, "/forbidden/x": test.want, "/missing": test.want, "/none/x": test.none} {
+				if got := treeAt(test.visitor, address); got != want {
+					t.Errorf("at %s:\ngot  %s\nwant %s", address, got, want)
+				}
+			}
+		})
+	}
+}
+
+// ActingAs also signs in on a URL without a route. A session can't.
+func TestASessionUserIsAGuestWhereNoRouteIs(t *testing.T) {
+	items := []tablar.Item{{Text: "Home", URL: "/"}, {Text: "Mine", URL: "/mine", Can: []tablar.Ability{anyUser}}}
+	for name, test := range map[string]struct {
+		web  func(route *routing.Router)
+		want string
+	}{
+		"without a fallback route": {accountRoutes, "Home=/"},
+		"with a fallback route": {func(route *routing.Router) {
+			accountRoutes(route)
+			route.Fallback(func(*web.Request) *web.Response { return web.Abort(404) })
+		}, "Home=/ Mine=/mine"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			client := startMenu(t, items, testapp.Options{Web: test.web})
+			client.Post("/login", nil)
+			if got := treeAt(client, "/users"); got != "Home=/ Mine=/mine" {
+				t.Fatalf("not signed in: %s", got)
+			}
+			if got := treeAt(client, "/none/x"); got != test.want {
+				t.Errorf("got %s, want %s", got, test.want)
+			}
+		})
+	}
+}
+
+func TestAnErrorInAPermissionStopsThePage(t *testing.T) {
+	for name, can := range map[string][]tablar.Ability{"alone": {broken}, "before one that allows": {broken, anyUser}} {
+		t.Run(name, func(t *testing.T) {
+			client := startMenu(t, []tablar.Item{{Text: "Secret", URL: "/secret", Can: can}}, testapp.Options{}).ActingAs(testapp.Ada)
+			response := client.Get("/users")
+			if response.Status != 500 || strings.Contains(response.Body, "Secret") {
+				t.Errorf("status %d: %s", response.Status, response.Body)
+			}
+		})
+	}
+}
+
 func TestAMenuWithMistakesStopsTheApp(t *testing.T) {
 	for want, item := range map[string]tablar.Item{
 		`"without a text" needs a Text`:                      {URL: "/"},
@@ -74,6 +162,7 @@ func TestAMenuWithMistakesStopsTheApp(t *testing.T) {
 		`"A" has a bad URL`:                                  {Text: "A", URL: " javascript:alert(1)"},
 		`"C" has a URL that starts with "vbscript:"`:         {Text: "C", URL: "vbscript:x"},
 		"\"B\" has a bad URL":                                {Text: "B", URL: "java\nscript:alert(1)"},
+		`"A" has a nil in Can`:                               {Text: "A", URL: "/", Can: []tablar.Ability{nil}},
 		`"A" can't have the attribute "onclick"`:             {Text: "A", URL: "/", Attrs: map[string]any{"onclick": "x()"}},
 		`"A" can't have the attribute "HREF": use Route`:     {Text: "A", URL: "/", Attrs: map[string]any{"HREF": "javascript:x"}},
 		`"A" can't have the attribute "style"`:               {Text: "A", URL: "/", Attrs: map[string]any{"style": "x"}},
