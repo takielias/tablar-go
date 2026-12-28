@@ -12,7 +12,7 @@ test('a guest signs in and out', async ({ page }) => {
 
     await page.getByLabel('Password').fill('password')
     await page.getByLabel('Password').press('Enter')
-    await expect(page).toHaveURL('/users')
+    await page.waitForURL('/users')
 
     await page.getByRole('link', { name: 'Open user menu' }).filter({ visible: true }).click()
     await page.getByRole('button', { name: 'Log Out' }).filter({ visible: true }).click()

@@ -19,7 +19,7 @@ for (const layout of ['horizontal', 'vertical']) {
         await menu(page).getByRole('button', { name: 'Reports' }).click()
         await menu(page).getByRole('button', { name: 'Sales' }).click()
         await menu(page).getByRole('link', { name: 'By country' }).click()
-        await expect(page).toHaveURL('/reports/country')
+        await page.waitForURL('/reports/country')
         await openMenu(page)
         if (layout === 'horizontal') {
             await menu(page).getByRole('button', { name: 'Reports' }).click()
@@ -50,6 +50,7 @@ test('alerts can be closed', async ({ page }) => {
     await page.goto('/parts')
     await page.getByRole('button', { name: 'success' }).click()
     await expect(page.getByRole('alert')).toHaveText('The user is saved.')
+    await page.waitForLoadState()
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(page.getByRole('alert')).toHaveCount(0)
 })

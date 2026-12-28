@@ -31,6 +31,7 @@ export const menu = (page) => page.getByRole('navigation', { name: 'Main menu' }
 
 // openMenu shows the menu on a screen that is too small for it.
 export async function openMenu(page) {
+    await page.waitForLoadState()
     const button = page.getByRole('button', { name: 'Toggle navigation' })
     if (await button.isVisible()) {
         await button.click()

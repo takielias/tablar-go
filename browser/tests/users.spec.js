@@ -18,6 +18,7 @@ async function edit(page, name) {
         await expect(page).not.toHaveURL(url)
     }
     await link.click()
+    await page.waitForURL('**/edit')
     await expect(page.getByRole('heading', { name: `Edit ${name}` })).toBeVisible()
 }
 
