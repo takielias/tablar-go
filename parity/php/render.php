@@ -6,6 +6,7 @@
 //     composer install --no-scripts && php render.php
 
 use Illuminate\Auth\GenericUser;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Vite;
@@ -56,13 +57,17 @@ class NoVite extends Vite
  *   session  values in the session, such as a flash message
  *   errors   validation messages
  *   pages    {"total", "perPage", "page", "simple"} of a $paginator
+ *   path     the path of the page, instead of "/page"
+ *   routes   the path of each named route
+ *   can      the roles that have each ability
+ *   visits   values of the above for each visit. The file then holds them all
  */
 function render(string $work, string $name, array $case): string
 {
     $app = Application::configure(__DIR__)->withExceptions()->create();
     $app->useStoragePath($work);
     $app->make(Kernel::class)->bootstrap();
-    $app->instance('request', $request = Request::create('http://example.com/page'));
+    $app->instance('request', $request = Request::create('http://example.com'.($case['path'] ?? '/page')));
     $app->instance(Vite::class, new NoVite);
     config($case['config'] ?? []);
     $app->setLocale($case['locale'] ?? 'en');
@@ -70,6 +75,12 @@ function render(string $work, string $name, array $case): string
     $session = $app->make('session')->driver();
     $session->put(['_token' => 'token'] + ($case['session'] ?? []));
     $request->setLaravelSession($session);
+    foreach ($case['routes'] ?? [] as $route => $path) {
+        $app->make('router')->get($path, ['as' => $route, fn () => '']);
+    }
+    foreach ($case['can'] ?? [] as $ability => $roles) {
+        $app->make(Gate::class)->define($ability, fn ($user) => in_array($user->role, $roles));
+    }
     if (isset($case['user'])) {
         $app->make('auth')->guard()->setUser(new GenericUser(['id' => 1] + $case['user']));
     }
@@ -99,7 +110,16 @@ array_map(unlink(...), glob("$golden/*.html"));
 foreach (glob(dirname(__DIR__).'/cases/*.json') as $file) {
     $case = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     $name = basename($file, '.json');
-    $html = str_replace("\r\n", "\n", trim(render($work, $name, $case)));
+    if (isset($case['visits'])) {
+        $html = '';
+        foreach ($case['visits'] as $visit => $values) {
+            $html .= "<section title=\"$visit\">\n".trim(render($work, $name, $values + $case))."\n</section>\n";
+        }
+        $html = preg_replace('/\n\s*\n/', "\n", $html);
+    } else {
+        $html = render($work, $name, $case);
+    }
+    $html = str_replace("\r\n", "\n", trim($html));
     // The drawing on the error page has no clear licence, so don't save it.
     $html = preg_replace('~(<svg class="img"[^>]*>).*?(</svg>)~s', '$1$2', $html);
     file_put_contents("$golden/$name.html", "$html\n");
