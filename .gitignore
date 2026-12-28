@@ -7,3 +7,4 @@ go.work
 go.work.sum
 *.test
 *.out
+/parity/php/vendor/

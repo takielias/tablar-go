@@ -47,6 +47,18 @@ npm ci --ignore-scripts
 npm run build           # then commit the result
 ```
 
+### Compare with PHP
+
+The HTML should match the PHP package. `parity/cases` lists what is compared, and `parity/golden` holds the HTML that PHP gave. The Go tests read the saved files, so you need PHP 8.3 and Composer only to add a case or to follow a new PHP release:
+
+```shell
+cd parity/php
+composer install --no-scripts
+php render.php          # then commit the result
+```
+
+Differences we chose are explained in [parity/differences.md](parity/differences.md).
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The licences of the bundled libraries are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

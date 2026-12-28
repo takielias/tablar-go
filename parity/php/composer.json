@@ -1,0 +1,21 @@
+{
+    "name": "takielias/tablar-go-parity",
+    "description": "Renders pages of the PHP package, to compare the Go version with.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^13.0",
+        "takielias/tablar": "13.8.0"
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform": {
+            "php": "8.3.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "post-update-cmd": "@php strip-authors.php"
+    }
+}
