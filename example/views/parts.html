@@ -1,10 +1,10 @@
 {{template "tablar::page" .}}
 
-{{define "head"}}{{head "Home"}}{{end}}
+{{define "head"}}{{head "Parts"}}{{end}}
 
 {{define "content"}}
 <div class="page-header d-print-none">
-    <div class="container-xl"><h1 class="page-title">Everything in tablar-go so far</h1></div>
+    <div class="container-xl"><h1 class="page-title">Parts of the package</h1></div>
 </div>
 <div class="page-body">
     <div class="container-xl">
@@ -15,8 +15,8 @@
                     <div class="card-body">
                         <h2 class="card-title">Layout</h2>
                         <div class="btn-list">
-                            <a class="btn" href="{{url "/?layout=horizontal"}}">Menu at the top</a>
-                            <a class="btn" href="{{url "/?layout=vertical"}}">Menu at the side</a>
+                            <a class="btn" href="{{url "/parts?layout=horizontal"}}">Menu at the top</a>
+                            <a class="btn" href="{{url "/parts?layout=vertical"}}">Menu at the side</a>
                         </div>
                     </div>
                 </div>
@@ -46,8 +46,8 @@
                     <div class="card-body">
                         <h2 class="card-title">Language of the package's own texts</h2>
                         <div class="btn-list">
-                            <a class="btn" href="{{url "/?lang=en"}}">English</a>
-                            <a class="btn" href="{{url "/?lang=bn"}}">বাংলা</a>
+                            <a class="btn" href="{{url "/parts?lang=en"}}">English</a>
+                            <a class="btn" href="{{url "/parts?lang=bn"}}">বাংলা</a>
                         </div>
                     </div>
                 </div>

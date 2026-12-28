@@ -10,6 +10,7 @@ import (
 	"html/template"
 	"io/fs"
 	"os"
+	"time"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
@@ -118,8 +119,9 @@ func viewFuncs(ctx context.Context) template.FuncMap {
 }
 
 func routes(route *routing.Router, _ *config.Config) {
-	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) }).Name("home")
-	route.Get("/users", listUsers).Name("users")
+	route.Get("/", showDashboard).Name("dashboard")
+	route.Get("/users", listUsers).Name("users.index")
+	route.Get("/parts", func(*web.Request) *web.Response { return web.View("parts", nil) }).Name("parts")
 	route.Get("/reports/{name}", page("Report")).Name("reports")
 	route.Get("/from-code", page("Added from code")).Name("code")
 	route.Get("/admin/{name}", func(r *web.Request) *web.Response {
@@ -158,6 +160,35 @@ func routes(route *routing.Router, _ *config.Config) {
 	// Without this, the page for an unknown address wouldn't know who is signed
 	// in, and would show the menu of a guest.
 	route.Fallback(func(*web.Request) *web.Response { return web.Abort(404) })
+}
+
+func showDashboard(r *web.Request) *web.Response {
+	type number struct {
+		Title string
+		Value int
+	}
+	users := model.Query[User]()
+	all, err := users.Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	admins, err := users.WhereEq("admin", true).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	recent, err := users.WhereGt("created_at", time.Now().AddDate(0, 0, -30)).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	newest, err := users.Latest("created_at").Limit(5).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("dashboard", map[string]any{
+		"Numbers": []number{{"Users", all}, {"Admins", admins}, {"Joined in the last 30 days", recent}},
+		"Newest":  newest,
+	})
 }
 
 func page(title string) web.Handler {

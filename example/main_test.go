@@ -31,7 +31,7 @@ func TestEveryPageOpens(t *testing.T) {
 		"guest": client.NewBrowser(), "member": client.NewBrowser().ActingAs(&people[0]), "admin": client.NewBrowser().ActingAs(&people[1]),
 	}
 	for path, status := range map[string]int{
-		"/": 200, "/?layout=vertical&lang=bn": 200, "/users": 200, "/users?page=5": 200,
+		"/": 200, "/parts": 200, "/parts?layout=vertical&lang=bn": 200, "/users": 200, "/users?page=5": 200,
 		"/reports/month": 200, "/from-code": 200, "/profile": 200, "/settings": 200, "/logo/light": 200,
 		"/admin/team": 403, "/error/404": 404, "/nothing/here": 404, "/error/500": 500,
 	} {
@@ -48,7 +48,7 @@ func TestEveryPageOpens(t *testing.T) {
 
 	browser := client.NewBrowser()
 	for _, kind := range []string{"message", "success", "warning", "error", "form", "all"} {
-		if html := browser.From("/").Post("/alert/"+kind, nil).Body; !strings.Contains(html, `role="alert"`) {
+		if html := browser.From("/parts").Post("/alert/"+kind, nil).Body; !strings.Contains(html, `role="alert"`) {
 			t.Errorf("no alert after %s", kind)
 		}
 	}

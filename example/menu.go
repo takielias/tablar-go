@@ -14,8 +14,8 @@ import (
 var manageApp = auth.Ability[User](func(_ context.Context, user *User) error { return auth.Allow(user.Admin) })
 
 var menu = []tablar.Item{
-	{Text: "Home", Icon: "ti ti-home", Route: "home"},
-	{Key: "users", Text: "Users", Icon: "ti ti-users", Route: "users"},
+	{Text: "Dashboard", Icon: "ti ti-home", Route: "dashboard"},
+	{Key: "users", Text: "Users", Icon: "ti ti-users", Route: "users.index", ActiveRoutes: []string{"users.*"}},
 	{Key: "reports", Text: "Reports", Icon: "ti ti-chart-bar", Children: []tablar.Item{
 		{Text: "Sales", Children: []tablar.Item{
 			{Text: "This month", Icon: "ti ti-calendar", Route: "reports", Params: []any{"month"}},
@@ -27,6 +27,7 @@ var menu = []tablar.Item{
 		{Text: "Team", Route: "admin", Params: []any{"team"}},
 		{Text: "Billing", Route: "admin", Params: []any{"billing"}},
 	}},
+	{Text: "Parts", Icon: "ti ti-puzzle", Route: "parts"},
 	{Text: "Error pages", Icon: "ti ti-alert-triangle", Children: []tablar.Item{
 		{Text: "403: not allowed", URL: "/admin/team", Can: []tablar.Ability{notAdmin}},
 		{Text: "404: with a route", URL: "/error/404"},
