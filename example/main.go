@@ -7,7 +7,6 @@ import (
 	"crypto/rand"
 	"embed"
 	"encoding/base64"
-	"html/template"
 	"io/fs"
 	"os"
 	"time"
@@ -62,9 +61,8 @@ func options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(applyChoices))
 		},
-		Register:  changeMenu,
-		Routes:    laravel.Routes{Web: routes},
-		ViewFuncs: viewFuncs,
+		Register: changeMenu,
+		Routes:   laravel.Routes{Web: routes},
 	}
 }
 
@@ -100,59 +98,32 @@ func applyChoices(r *web.Request, next web.Next) *web.Response {
 	return next(r.WithContext(lang.WithLocale(r, choice("lang", "en", "bn"))))
 }
 
-// viewFuncs gives switch.html the people to choose from.
-func viewFuncs(ctx context.Context) template.FuncMap {
-	type person struct {
-		User
-		Now bool
-	}
-
-	return template.FuncMap{"people": func() ([]person, error) {
-		users, err := model.Query[User]().WhereIn("email", []string{"grace@example.com", "ada@example.com"}).OrderBy("name").Get(ctx)
-		var list []person
-		for _, user := range users {
-			list = append(list, person{user, auth.ID(ctx) == user.AuthIdentifier()})
-		}
-
-		return list, err
-	}}
-}
-
 func routes(route *routing.Router, _ *config.Config) {
-	route.Get("/", showDashboard).Name("dashboard")
-	route.Get("/users", listUsers).Name("users.index")
 	route.Get("/parts", func(*web.Request) *web.Response { return web.View("parts", nil) }).Name("parts")
-	route.Get("/reports/{name}", page("Report")).Name("reports")
-	route.Get("/from-code", page("Added from code")).Name("code")
-	route.Get("/admin/{name}", func(r *web.Request) *web.Response {
-		if err := auth.Authorize(r, manageApp); err != nil {
-			return web.Fail(err)
-		}
-
-		return page("Only for admins")(r)
-	}).Name("admin")
-	route.Get("/profile", page("Profile")).Name("profile")
-	route.Get("/settings", page("Settings")).Name("settings")
 	route.Get("/logo/{theme}", logo)
-
-	route.Post("/login/{email}", func(r *web.Request) *web.Response {
-		user, err := model.Query[User]().WhereEq("email", r.PathValue("email")).First(r)
-		if err != nil {
-			return web.Fail(err)
-		}
-		if err := auth.Login(r, &user, false); err != nil {
-			return web.Fail(err)
-		}
-
-		return web.Back()
+	route.Post("/logout", signOut).Name("logout")
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", func(*web.Request) *web.Response { return web.View("login", nil) }).Name("login")
+		route.Post("/login", signIn)
 	})
-	route.Post("/logout", func(r *web.Request) *web.Response {
-		if err := auth.Logout(r); err != nil {
-			return web.Fail(err)
-		}
 
-		return web.Back()
-	}).Name("logout")
+	// The menu hides these from guests, but only this middleware keeps guests
+	// out of the pages.
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/", showDashboard).Name("dashboard")
+		route.Get("/users", listUsers).Name("users.index")
+		route.Get("/reports/{name}", page("Report")).Name("reports")
+		route.Get("/from-code", page("Added from code")).Name("code")
+		route.Get("/profile", page("Profile")).Name("profile")
+		route.Get("/settings", page("Settings")).Name("settings")
+		route.Get("/admin/{name}", func(r *web.Request) *web.Response {
+			if err := auth.Authorize(r, manageApp); err != nil {
+				return web.Fail(err)
+			}
+
+			return page("Only for admins")(r)
+		}).Name("admin")
+	})
 
 	route.Post("/alert/{kind}", showAlert)
 	route.Get("/error/500", func(*web.Request) *web.Response { return web.Abort(500) })

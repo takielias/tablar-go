@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/url"
 	"strings"
 	"testing"
 
@@ -30,17 +31,14 @@ func TestEveryPageOpens(t *testing.T) {
 	visitors := map[string]*laraveltest.Client{
 		"guest": client.NewBrowser(), "member": client.NewBrowser().ActingAs(&people[0]), "admin": client.NewBrowser().ActingAs(&people[1]),
 	}
-	for path, status := range map[string]int{
-		"/": 200, "/parts": 200, "/parts?layout=vertical&lang=bn": 200, "/users": 200, "/users?page=5": 200,
-		"/reports/month": 200, "/from-code": 200, "/profile": 200, "/settings": 200, "/logo/light": 200,
-		"/admin/team": 403, "/error/404": 404, "/nothing/here": 404, "/error/500": 500,
+	for path, want := range map[string]struct{ guest, member, admin int }{
+		"/login": {200, 302, 302}, "/parts": {200, 200, 200}, "/parts?layout=vertical&lang=bn": {200, 200, 200}, "/logo/light": {200, 200, 200},
+		"/": {302, 200, 200}, "/users": {302, 200, 200}, "/users?page=5": {302, 200, 200}, "/reports/month": {302, 200, 200},
+		"/from-code": {302, 200, 200}, "/profile": {302, 200, 200}, "/settings": {302, 200, 200}, "/admin/team": {302, 403, 200},
+		"/error/404": {404, 404, 404}, "/nothing/here": {404, 404, 404}, "/error/500": {500, 500, 500},
 	} {
-		for name, visitor := range visitors {
-			want := status
-			if name == "admin" && path == "/admin/team" {
-				want = 200
-			}
-			if got := visitor.Get(path).Status; got != want {
+		for name, want := range map[string]int{"guest": want.guest, "member": want.member, "admin": want.admin} {
+			if got := visitors[name].WithoutRedirects().Get(path).Status; got != want {
 				t.Errorf("%s gets status %d at %s, want %d", name, got, path, want)
 			}
 		}
@@ -54,13 +52,26 @@ func TestEveryPageOpens(t *testing.T) {
 	}
 }
 
+func TestSigningIn(t *testing.T) {
+	client, _ := start(t)
+	client.Get("/users").AssertRedirect("/login")
+	html := client.From("/login").Post("/login", url.Values{"email": {"ada@example.com"}, "password": {"wrong"}}).AssertRedirect("/login").Body
+	if !strings.Contains(html, `id="email-error"`) || !strings.Contains(html, `value="ada@example.com"`) {
+		t.Error("the form doesn't show the mistake and the email address")
+	}
+	client.Post("/login", url.Values{"email": {"Ada@Example.com"}, "password": {"password"}}).AssertRedirect("/users")
+	client.Post("/logout", nil).AssertRedirect("/login")
+	client.Get("/users").AssertRedirect("/login")
+}
+
 func TestVisitorsSeeTheirOwnMenu(t *testing.T) {
 	client, people := start(t)
 	if err := tablar.CheckMenu(auth.WithUser(client.Context(), &people[1])); err != nil {
 		t.Error(err)
 	}
 	for _, person := range people {
-		client.Post("/login/"+person.Email, nil)
+		client.Post("/logout", nil)
+		client.Post("/login", url.Values{"email": {person.Email}, "password": {"password"}})
 		for _, path := range []string{"/", "/nothing/here"} {
 			html := client.Get(path).Body
 			if !strings.Contains(html, "For "+person.Name) || strings.Contains(html, "Billing") != person.Admin {
@@ -69,7 +80,7 @@ func TestVisitorsSeeTheirOwnMenu(t *testing.T) {
 		}
 	}
 	client.Post("/logout", nil)
-	if html := client.Get("/").Body; strings.Contains(html, "Billing") || strings.Contains(html, "For Ada") {
+	if html := client.Get("/parts").Body; strings.Contains(html, "Billing") || strings.Contains(html, "For Ada") {
 		t.Error("a guest sees the menu of a user")
 	}
 }
