@@ -1,0 +1,12 @@
+{
+    "view": "tablar::common.alert",
+    "errors": {
+        "name": [
+            "The name is required.",
+            "The name is too short."
+        ],
+        "email": [
+            "The email is <wrong>."
+        ]
+    }
+}

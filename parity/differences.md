@@ -4,14 +4,21 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 
 | Name | PHP | Go | Why |
 | --- | --- | --- | --- |
+| `alert-close` | The cross that closes an alert is a link without an address | A button | The keyboard can't reach such a link |
+| `alert-first-only` | Shows one of the messages when the session has several | Shows all of them | The user missed the others |
+| `alert-space` | The icon touches the text | There is a small space | It reads better |
+| `alert-text` | The warning alert shows the text of the success message, so it is empty | It shows the warning | A mistake in the PHP view |
 | `brand` | An `<h1>` whose link goes to `#`, and an image whose description is the URL of the title | A `<div>` whose link goes to `Brand.URL`, and an image described by the app's name. Without a logo, the name itself | A page needs its `<h1>` for its own title. Screen readers read a URL aloud letter by letter |
 | `demo-dialog` | Every page ends with a "New report" dialog from Tabler's demo | Nothing | No page uses it |
 | `empty-parts` | Empty boxes for buttons, also where they are never visible | Only boxes with something in them | They do nothing |
+| `error-page` | The page that stands alone says "404" and "not found" for every error, shows a drawing, and is always light. In the layout, the link home goes to `./.`, which depends on the address | Both show the status and message of the error, follow the theme and link to `Brand.URL` | A broken server is not a missing page. The drawing has no clear licence |
 | `footer-text` | The footer shows the Laravel version and links the app's version to a fixed website | It shows only what the app sets, and there is no footer when that is nothing | Visitors don't need the framework version, and the link belongs to someone else |
 | `head-tags` | A tag for Internet Explorer's compatibility mode | Nothing | No browser reads it any more |
 | `header-beside-sidebar` | The bar beside the sidebar is off by default. It has a search form that leads nowhere, and a button for a menu that isn't there | It is on by default and holds the header buttons, the theme switch and the user menu | Without the bar, the sidebar layout has no theme switch, and no way to sign out, on a large screen |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
 | `own-files` | The app builds Tabler with its own Vite setup | The package brings the built files | An app needs no Node |
+| `page-numbers` | On a phone, the numbers of the pages run off the screen, and Next with them | A phone shows only the current page between Previous and Next | Next could not be reached |
+| `page-links` | The current page, and Previous and Next where there is no such page, are links to `#`. A working Previous link is marked as disabled and skipped by the keyboard | These are plain text, marked for screen readers. The links have `rel` | A click on `#` jumps to the top of the page |
 | `sign-out` | A link that submits a hidden form with inline JavaScript | A button in a form | It works without JavaScript, and under a strict Content Security Policy |
 | `theme-script` | Also writes to Tabler's own storage key, which clashed with Tabler's script | Writes only `tablar.theme`, and works when the browser blocks storage | Our build of Tabler leaves its theme script out. The choice saved by a PHP app on the same site stays valid |
 | `theme-switch` | Hidden on phones, and in the sidebar at every width. It has a Bootstrap tooltip | Visible everywhere, with an ordinary title | Phones have dark mode too. The tooltip stayed on the screen after a click, because its link disappeared |
@@ -26,4 +33,5 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 | Every header has a bell with four invented messages | No bell. Notifications come in a later version |
 | "Source code" and "Sponsor" buttons in the header and the footer lead to the PHP package | There are no buttons until the app sets them |
 | `classes_body` has no effect, because the layouts print a plain `<body>` | `BodyClass` works |
+| `tablar::pagination` fails with a paginator that doesn't count its items | It shows Previous and Next |
 | `layout_light_topbar` only works in the condensed layout | That layout, and this option, come in a later version |

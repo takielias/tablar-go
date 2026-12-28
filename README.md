@@ -33,7 +33,7 @@ A page then fills the blocks of the layout:
 
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
-[docs/layouts.md](docs/layouts.md) explains the two layouts, the blocks and the options.
+[docs/layouts.md](docs/layouts.md) explains the two layouts, the blocks and the options. [docs/messages.md](docs/messages.md) covers alerts, page links and error pages.
 
 Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 

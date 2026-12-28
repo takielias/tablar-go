@@ -131,6 +131,8 @@ The menu is not built yet. `tablar::partials.menu` marks its place and prints no
 <li class="nav-item"><a class="nav-link" href="/users"><span class="nav-link-title">Users</span></a></li>
 ```
 
+Messages, page links and error pages are in [messages.md](messages.md).
+
 ## Replace a view
 
 A file in `resources/views/vendor/tablar` replaces the view of the same name in this package. Replace the smallest one that does the job, because you then have to follow later changes to it yourself.
@@ -146,4 +148,5 @@ A file in `resources/views/vendor/tablar` replaces the view of the same name in 
 | `partials/user-menu.html` | The user menu |
 | `partials/footer.html` | The footer |
 | `partials/menu.html` | The menu |
+| `alerts.html`, `pagination.html`, `error.html`, `errors/minimal.html` | See [messages.md](messages.md) |
 | `partials/theme-script.html` | The script that sets the light or dark theme |
