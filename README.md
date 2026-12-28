@@ -43,7 +43,7 @@ Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https
 scripts/demo.sh         # then open http://localhost:8000
 ```
 
-The example app shows both layouts, light and dark, a guest and a user, alerts, page links and error pages. It is a module of its own in `example/`, so your app doesn't download it.
+The example app shows both layouts, light and dark, the menu of a guest, a member and an admin, alerts, page links and error pages. It is a module of its own in `example/`, so your app doesn't download it.
 
 ## Work on it
 

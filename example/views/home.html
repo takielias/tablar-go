@@ -36,12 +36,8 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-body">
-                        <h2 class="card-title">User</h2>
-                        {{if auth}}
-                        <form method="POST" action="{{route "logout"}}">{{csrfField}}<button class="btn">Sign out</button></form>
-                        {{else}}
-                        <form method="POST" action="{{url "/login"}}">{{csrfField}}<button class="btn btn-primary">Sign in as Ada Lovelace</button></form>
-                        {{end}}
+                        <h2 class="card-title">Visitor: each sees another menu</h2>
+                        {{template "switch" .}}
                     </div>
                 </div>
             </div>
@@ -76,7 +72,7 @@
                             <a class="btn" href="{{url "/users"}}">Many users</a>
                             <a class="btn" href="{{url "/users?total=few"}}">Few users</a>
                             <a class="btn" href="{{url "/error/404"}}">Error 404</a>
-                            <a class="btn" href="{{url "/error/403"}}">Error 403</a>
+                            <a class="btn" href="{{url "/admin/team"}}">Error 403</a>
                             <a class="btn" href="{{url "/error/500"}}">Error 500</a>
                         </div>
                     </div>

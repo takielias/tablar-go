@@ -6,5 +6,10 @@
 <div class="page-header d-print-none">
     <div class="container-xl"><h1 class="page-title">{{.Title}}</h1></div>
 </div>
-<div class="page-body"><div class="container-xl">This page is the app's own.</div></div>
+<div class="page-body">
+    <div class="container-xl">
+        <p>This page is the app's own. To see it as someone else:</p>
+        {{template "switch" .}}
+    </div>
+</div>
 {{end}}
