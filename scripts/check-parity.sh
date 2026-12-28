@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../parity/php"
 
 composer validate --no-check-publish --no-check-version
-if grep -q '"email"' composer.lock; then
+if grep -q '"email":' composer.lock; then
     echo "composer.lock holds email addresses. Run php strip-authors.php."
     exit 1
 fi
