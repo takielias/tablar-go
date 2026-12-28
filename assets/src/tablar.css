@@ -13,3 +13,20 @@ html {
 body.modal-open {
     padding-right: 0 !important;
 }
+
+/* The menu marks the page in it with the same colors at every level and width.
+   Tabler has a dark grey for a phone and a sidebar, on which text is hard to read. */
+:is(#navbar-menu, #sidebar-menu) .dropdown-item.active {
+    background: var(--tblr-active-bg);
+    color: var(--tblr-body-color);
+}
+
+:is(#navbar-menu, #sidebar-menu) .dropdown-item.dropdown-toggle.active:not(:hover) {
+    background: none;
+}
+
+/* Tabler puts a badge on the corner of a menu item, as for a number on an icon. */
+.navbar .navbar-nav .nav-link .menu-label {
+    position: static;
+    transform: none;
+}
