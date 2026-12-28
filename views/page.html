@@ -15,9 +15,10 @@
 </head>
 <body{{with tablarConfig.BodyClass}} class="{{.}}"{{end}}>
 <div class="page">
-    {{block "header" .}}{{if tablarLayout.Sidebar}}{{template "tablar::partials.sidebar" .}}{{else}}{{template "tablar::partials.topbar" .}}{{end}}{{end}}
+    {{block "header" .}}<a class="btn btn-primary visually-hidden-focusable skip-link" href="#page-content">{{__ "Skip to content"}}</a>
+    {{if tablarLayout.Sidebar}}{{template "tablar::partials.sidebar" .}}{{else}}{{template "tablar::partials.topbar" .}}{{end}}{{end}}
     <div class="page-wrapper">
-        <main>{{$content}}</main>
+        <main id="page-content">{{$content}}</main>
         {{block "footer" .}}{{template "tablar::partials.footer" .}}{{end}}
     </div>
 </div>

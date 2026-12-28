@@ -14,6 +14,14 @@ body.modal-open {
     padding-right: 0 !important;
 }
 
+/* The link that jumps over the menu shows only while it has the focus. */
+.skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1080;
+}
+
 /* The menu marks the page in it with the same colors at every level and width.
    Tabler has a dark grey for a phone and a sidebar, on which text is hard to read. */
 :is(#navbar-menu, #sidebar-menu) .dropdown-item.active {

@@ -277,6 +277,10 @@
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"Log Out\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div: missing <a> with text \"Log Out\""
     ],
+    "skip-link": [
+        "html > body > div[1]: extra <a> with text \"Skip to content\"",
+        "html > body > div[1]: extra <a> with text \"মূল অংশে যান\""
+    ],
     "theme-script": [
         "html > head > script: extra attribute nonce with \"\"",
         "html > head > script: text is \"(function () { var key = 'tablar.theme'; var dark = window.m…\", want \"(function () { var media = window.matchMedia ? window.matchM…\""

@@ -8,6 +8,7 @@ A speaker of Bengali should check every text marked **new** or **changed**. Corr
 | Profile | প্রোফাইল | User menu | From PHP, which had it only for the menu and showed "Profile" here |
 | Settings | সেটিংস | User menu | **New**, PHP showed "Settings" |
 | Toggle navigation | মেনু খুলুন বা বন্ধ করুন | Menu button on phones, for screen readers | **Changed**, PHP has "নেভিগেশন টগল করুন" but never used it |
+| Skip to content | মূল অংশে যান | A link that shows only for the keyboard. It says "Go to the main part" | **New** |
 | Main menu | প্রধান মেনু | The menu, for screen readers | **New** |
 | Open user menu | ব্যবহারকারীর মেনু খুলুন | User menu, for screen readers | **New** |
 | Enable dark mode | ডার্ক মোড চালু করুন | Theme switch | **New** |
