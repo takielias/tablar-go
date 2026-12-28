@@ -83,6 +83,13 @@
         "html > body > div[1] > header > div: missing <button>",
         "html > body > div[1] > header > div: missing <div>"
     ],
+    "menu-landmark": [
+        "html > body > div[1] > aside > div > div[2]: extra attribute aria-label with \"Main menu\"",
+        "html > body > div[1] > aside > div > div[2]: tag is <nav>, want <div>",
+        "html > body > div[1] > header[2] > div: extra attribute aria-label with \"Main menu\"",
+        "html > body > div[1] > header[2] > div: extra attribute aria-label with \"প্রধান মেনু\"",
+        "html > body > div[1] > header[2] > div: tag is <nav>, want <div>"
+    ],
     "navigation-button": [
         "html > body > div[1] > header[1] > div > button: extra attribute aria-controls with \"navbar-menu\"",
         "html > body > div[1] > header[1] > div > button: extra attribute aria-expanded with \"false\"",

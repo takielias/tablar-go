@@ -16,6 +16,7 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `footer-text` | The footer shows the Laravel version and links the app's version to a fixed website | It shows only what the app sets, and there is no footer when that is nothing | Visitors don't need the framework version, and the link belongs to someone else |
 | `head-tags` | A tag for Internet Explorer's compatibility mode | Nothing | No browser reads it any more |
 | `header-beside-sidebar` | The bar beside the sidebar is off by default. It has a search form that leads nowhere, and a button for a menu that isn't there | It is on by default and holds the header buttons, the theme switch and the user menu | Without the bar, the sidebar layout has no theme switch, and no way to sign out, on a large screen |
+| `menu-landmark` | The menu stands in a `<div>` | In a `<nav>` with a name | Screen readers can jump to it |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
 | `own-files` | The app builds Tabler with its own Vite setup | The package brings the built files | An app needs no Node |
 | `page-count` | "Showing 1 to 10 of 95 entries", with each number in a `<span>` | The same sentence without these | Other languages need another order of words. The spans have no style |
