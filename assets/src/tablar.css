@@ -1,0 +1,15 @@
+/* Icons beside text are easier to see a little larger. */
+i.ti {
+    font-size: 20px;
+}
+
+/* Keep room for the scrollbar, so the page doesn't move when a dialog opens. */
+html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+}
+
+/* Bootstrap adds padding for a scrollbar that is no longer hidden. */
+body.modal-open {
+    padding-right: 0 !important;
+}
