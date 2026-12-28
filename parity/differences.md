@@ -1,6 +1,6 @@
 # Differences from the PHP package
 
-The Go version aims for the same HTML as the PHP package. Each row below is a difference we chose. `differences.json` lists, under the same names, every place in the cases where the HTML differs. Any other difference fails the tests.
+The Go version aims for the same HTML as the PHP package. Each row below is a difference we chose. `differences.json` lists, under the same names, every place in the cases where the HTML differs. A `*` there stands for any number, or for any visit of the menu cases. Any other difference fails the tests.
 
 | Name | PHP | Go | Why |
 | --- | --- | --- | --- |
@@ -16,7 +16,14 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `footer-text` | The footer shows the Laravel version and links the app's version to a fixed website | It shows only what the app sets, and there is no footer when that is nothing | Visitors don't need the framework version, and the link belongs to someone else |
 | `head-tags` | A tag for Internet Explorer's compatibility mode | Nothing | No browser reads it any more |
 | `header-beside-sidebar` | The bar beside the sidebar is off by default. It has a search form that leads nowhere, and a button for a menu that isn't there | It is on by default and holds the header buttons, the theme switch and the user menu | Without the bar, the sidebar layout has no theme switch, and no way to sign out, on a large screen |
+| `menu-button` | A menu item that opens others is a link without an address. Its `classes` are also on the link inside it | A `<button>`. `Class` is on the item only | The space bar opens a button, and not a link. A click on such a link can load the page again |
+| `menu-current` | The active link is only marked by its color | It has `aria-current` too | Screen readers say which page is open |
+| `menu-empty-parent` | An item stays when the visitor may see none of its children. It opens an empty box | It is hidden | There is nothing to open, and its name may tell something |
+| `menu-label` | The text of a label has the color of the text around it | The color that Tabler has for text on that color | Dark grey on blue is hard to read |
 | `menu-landmark` | The menu stands in a `<div>` | In a `<nav>` with a name | Screen readers can jump to it |
+| `menu-names` | The boxes that open have no name, and the icons are read as unknown characters | Each box is a group with the name of its item. Icons are hidden from screen readers | The visitor hears where they are |
+| `menu-path` | On a page of the third level, the second level is closed and not marked. `aria-expanded` is always `false` at first. In the top bar the item has the class `show` while it is closed | In the sidebar the whole way to the page is open, and in both layouts it is marked. The attribute and the class tell the truth | The visitor couldn't see where they are |
+| `menu-stays-open` | In the sidebar, the third level closes on a click anywhere else, while the second stays open | Both stay open | The menu jumped |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
 | `own-files` | The app builds Tabler with its own Vite setup | The package brings the built files | An app needs no Node |
 | `page-count` | "Showing 1 to 10 of 95 entries", with each number in a `<span>` | The same sentence without these | Other languages need another order of words. The spans have no style |
@@ -33,6 +40,19 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 
 | PHP | Go |
 | --- | --- |
+| A label shows only on nested items with children. `target`, `id` and `data` have no effect below the first level | They work on every item |
+| `data` values are printed as they are, so a quote in one can add HTML | Every value is escaped |
+| A `javascript:` address works | The app doesn't start |
+| An item with a mistake, such as no text or no address, is left out in silence | The app doesn't start, and the error names the item |
+| `url` wins when an item has a `route` too | The app doesn't start |
+| `'active' => true` | `Active: []string{"*"}` |
+| `url` and `active` can hold a full address with wildcards, such as `https://*.example.com/*` | `URL` is matched as it is, and `Active` holds paths |
+| `regex:` patterns are PCRE between delimiters | They are Go regular expressions, without delimiters and look-ahead |
+| The query must be in the same order as in `url` | The order doesn't matter |
+| The page for an address without a route shows what a guest may see | It hides every item with `Can`, also one for guests, because the framework can't ask a policy there. A fallback route solves both |
+| `can` takes names, and a value that is not a name shows the item to everybody | `Can` takes policies, so a mistake doesn't compile |
+| Bootstrap moves the focus back to the menu when a visitor leaves it with Tab or a click | The focus stays where the visitor put it |
+| The text on the active item in the sidebar is grey on grey | It has the colors of the menu at the top |
 | Every header has a bell with four invented messages | No bell. Notifications come in a later version |
 | "Source code" and "Sponsor" buttons in the header and the footer lead to the PHP package | There are no buttons until the app sets them |
 | `classes_body` has no effect, because the layouts print a plain `<body>` | `BodyClass` works |

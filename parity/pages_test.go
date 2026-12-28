@@ -20,16 +20,21 @@ type goPage struct {
 	errors    []string // of a form
 
 	total, page int // of a paginator with ten items on a page
+
+	menu bool // the case has visits by a guest, a member and an admin
 }
 
 const simplePage = `{{template "tablar::page" .}}{{define "content"}}<p>Hello</p>{{end}}`
 
 const (
 	alerts    = `{{template "tablar::alerts" .}}`
+	menuView  = `<ul>{{template "tablar::partials.menu" .}}</ul>`
 	paginator = `{{template "tablar::pagination" .Paginator}}`
 )
 
 var pages = map[string]goPage{
+	"menu-horizontal":         {view: menuView, menu: true, configure: menu(tablar.LayoutHorizontal)},
+	"menu-vertical":           {view: menuView, menu: true, configure: menu(tablar.LayoutVertical)},
 	"footer":                  {view: `{{template "tablar::partials.footer" .}}`},
 	"page-horizontal-guest":   {view: simplePage},
 	"page-horizontal-user":    {view: simplePage, user: true},
@@ -55,6 +60,40 @@ var pages = map[string]goPage{
 	"error-alone":             {notFound: true, view: `{{template "tablar::errors.minimal" .}}`},
 	"page-vertical-header":    {view: simplePage, configure: sidebar("", true), user: true},
 }
+
+func menu(layout tablar.Layout) func(c *tablar.Config) {
+	return func(c *tablar.Config) { c.Layout, c.Menu = layout, menuItems }
+}
+
+// menuItems is the menu of cases/menu-*.json.
+var menuItems = []tablar.Item{
+	{Text: "Home", Route: "home", Icon: "ti ti-home"},
+	{
+		Text: "Users", Route: "users.show", Params: []any{7}, Icon: "ti ti-users", IconColor: "red", Active: []string{"users*"},
+		ID: "users", Class: "mt-2", Attrs: map[string]any{"data-help": "users"},
+	},
+	{Text: "Tabler", URL: "https://tabler.io", Target: "_blank"},
+	{Text: "Reports", Icon: "ti ti-chart-bar", ID: "reports", Class: "mb-2", Children: []tablar.Item{
+		{Text: "Sales", Icon: "ti ti-coin", Label: "New", LabelColor: "green", Children: []tablar.Item{
+			{Text: "This month", URL: "reports/sales/month", Icon: "ti ti-calendar"},
+			{Text: "By country", URL: "reports/sales/country", Class: "fw-bold"},
+			{Text: "Margins", URL: "reports/sales/margins", Can: []tablar.Ability{admins}},
+		}},
+		{Text: "Visitors", URL: "reports/visitors", Can: []tablar.Ability{members}},
+	}},
+	{Text: "Account", Can: []tablar.Ability{members}, Children: []tablar.Item{{Text: "Invoices", URL: "account/invoices"}}},
+	{Text: "Admin", Icon: "ti ti-lock", Can: []tablar.Ability{admins, nobody}, Children: []tablar.Item{
+		{Text: "Team", URL: "admin/team", Can: []tablar.Ability{admins}},
+		{Text: "Settings", Children: []tablar.Item{{Text: "Billing", URL: "admin/billing", Can: []tablar.Ability{admins}}}},
+	}},
+	{Text: "Tools", Children: []tablar.Item{{Text: "Backups", URL: "tools/backups", Can: []tablar.Ability{admins}}}},
+}
+
+var (
+	members = auth.Ability[testapp.User](func(context.Context, *testapp.User) error { return nil })
+	admins  = auth.Ability[testapp.User](func(_ context.Context, user *testapp.User) error { return auth.Allow(user.Admin) })
+	nobody  = auth.Ability[testapp.User](func(context.Context, *testapp.User) error { return auth.Allow(false) })
+)
 
 func sidebar(theme tablar.Theme, topHeader bool) func(c *tablar.Config) {
 	return func(c *tablar.Config) {
