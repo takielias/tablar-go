@@ -6,17 +6,32 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
 	tablar "github.com/takielias/tablar-go"
 )
 
+// start returns a visitor of the app, and its member and its admin.
+func start(t *testing.T) (*laraveltest.Client, []User) {
+	t.Helper()
+	client := laraveltest.New(t, options(), laraveltest.RefreshDatabase, laraveltest.Env(map[string]string{
+		"APP_DEBUG": "false", "BCRYPT_ROUNDS": "4", "DATABASE_URL": "sqlite::memory:",
+	})).Seed()
+	people, err := model.Query[User]().WhereIn("email", []string{"ada@example.com", "grace@example.com"}).OrderBy("name").Get(client.Context())
+	if err != nil || len(people) != 2 {
+		t.Fatal(people, err)
+	}
+
+	return client, people
+}
+
 func TestEveryPageOpens(t *testing.T) {
-	client := laraveltest.New(t, options(), laraveltest.Env(map[string]string{"APP_DEBUG": "false"}))
+	client, people := start(t)
 	visitors := map[string]*laraveltest.Client{
-		"guest": client.NewBrowser(), "member": client.NewBrowser().ActingAs(people[0]), "admin": client.NewBrowser().ActingAs(people[1]),
+		"guest": client.NewBrowser(), "member": client.NewBrowser().ActingAs(&people[0]), "admin": client.NewBrowser().ActingAs(&people[1]),
 	}
 	for path, status := range map[string]int{
-		"/": 200, "/?layout=vertical&lang=bn": 200, "/users": 200, "/users?page=20": 200, "/users?total=few": 200,
+		"/": 200, "/?layout=vertical&lang=bn": 200, "/users": 200, "/users?page=5": 200,
 		"/reports/month": 200, "/from-code": 200, "/profile": 200, "/settings": 200, "/logo/light": 200,
 		"/admin/team": 403, "/error/404": 404, "/nothing/here": 404, "/error/500": 500,
 	} {
@@ -40,8 +55,8 @@ func TestEveryPageOpens(t *testing.T) {
 }
 
 func TestVisitorsSeeTheirOwnMenu(t *testing.T) {
-	client := laraveltest.New(t, options())
-	if err := tablar.CheckMenu(auth.WithUser(client.Context(), people[1])); err != nil {
+	client, people := start(t)
+	if err := tablar.CheckMenu(auth.WithUser(client.Context(), &people[1])); err != nil {
 		t.Error(err)
 	}
 	for _, person := range people {

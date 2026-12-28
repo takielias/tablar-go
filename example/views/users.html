@@ -11,10 +11,10 @@
         <div class="card">
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
-                    <thead><tr><th>Number</th><th>Name</th><th>Email</th></tr></thead>
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
                     <tbody>
                         {{range .Users.Items}}
-                        <tr><td>{{.}}</td><td>User {{.}}</td><td class="text-secondary">user{{.}}@example.com</td></tr>
+                        <tr><td>{{.Name}}</td><td>{{.Email}}</td><td>{{.Role}}</td><td>{{.CreatedAt.Format "2 January 2006"}}</td></tr>
                         {{end}}
                     </tbody>
                 </table>

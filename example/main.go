@@ -1,5 +1,5 @@
 // The example app shows every part of tablar-go. Start it with
-// scripts/demo.sh. It has no database and keeps nothing on disk.
+// scripts/demo.sh, which also creates its SQLite database.
 package main
 
 import (
@@ -14,8 +14,10 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/db"
+	"go.laravel.com/db/sqlite"
 	"go.laravel.com/lang"
-	"go.laravel.com/pagination"
+	"go.laravel.com/model"
 	"go.laravel.com/routing"
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
@@ -29,9 +31,17 @@ var files embed.FS
 func main() {
 	key := make([]byte, 32)
 	rand.Read(key)
-	os.Setenv("APP_KEY", "base64:"+base64.StdEncoding.EncodeToString(key))
-	os.Setenv("APP_NAME", "Tablar example")
-	os.Setenv("APP_DEBUG", "false") // so that errors show their page and not the details
+	for name, value := range map[string]string{
+		"APP_ENV":      "local",
+		"APP_KEY":      "base64:" + base64.StdEncoding.EncodeToString(key),
+		"APP_NAME":     "Tablar example",
+		"APP_DEBUG":    "false", // so that errors show their page and not the details
+		"DATABASE_URL": "sqlite:database.sqlite",
+	} {
+		if _, set := os.LookupEnv(name); !set {
+			os.Setenv(name, value)
+		}
+	}
 
 	laravel.Run(options())
 }
@@ -43,9 +53,11 @@ func options() laravel.Options {
 	}
 
 	return laravel.Options{
-		Packages: []laravel.Package{tablar.New(configure)},
-		Views:    views,
-		Users:    []laravel.UserProvider{laravel.Users[User](users{})},
+		Packages:   []laravel.Package{tablar.New(configure)},
+		Views:      views,
+		Drivers:    []db.Driver{sqlite.Driver},
+		Migrations: migrations,
+		Seeders:    seeders,
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(applyChoices))
 		},
@@ -90,23 +102,24 @@ func applyChoices(r *web.Request, next web.Next) *web.Response {
 // viewFuncs gives switch.html the people to choose from.
 func viewFuncs(ctx context.Context) template.FuncMap {
 	type person struct {
-		*User
+		User
 		Now bool
 	}
 
-	return template.FuncMap{"people": func() []person {
+	return template.FuncMap{"people": func() ([]person, error) {
+		users, err := model.Query[User]().WhereIn("email", []string{"grace@example.com", "ada@example.com"}).OrderBy("name").Get(ctx)
 		var list []person
-		for _, user := range people {
-			list = append(list, person{user, auth.ID(ctx) == user.Email})
+		for _, user := range users {
+			list = append(list, person{user, auth.ID(ctx) == user.AuthIdentifier()})
 		}
 
-		return list
+		return list, err
 	}}
 }
 
 func routes(route *routing.Router, _ *config.Config) {
 	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) }).Name("home")
-	route.Get("/users", showUsers).Name("users")
+	route.Get("/users", listUsers).Name("users")
 	route.Get("/reports/{name}", page("Report")).Name("reports")
 	route.Get("/from-code", page("Added from code")).Name("code")
 	route.Get("/admin/{name}", func(r *web.Request) *web.Response {
@@ -121,11 +134,11 @@ func routes(route *routing.Router, _ *config.Config) {
 	route.Get("/logo/{theme}", logo)
 
 	route.Post("/login/{email}", func(r *web.Request) *web.Response {
-		user, err := users{}.Find(r, r.PathValue("email"))
+		user, err := model.Query[User]().WhereEq("email", r.PathValue("email")).First(r)
 		if err != nil {
-			return web.Abort(404)
+			return web.Fail(err)
 		}
-		if err := auth.Login(r, user, false); err != nil {
+		if err := auth.Login(r, &user, false); err != nil {
 			return web.Fail(err)
 		}
 
@@ -183,21 +196,6 @@ func showAlert(r *web.Request) *web.Response {
 	return back
 }
 
-// showUsers makes up 195 users. With ?total= there are more or fewer.
-func showUsers(r *web.Request) *web.Response {
-	total := 195
-	if r.URL.Query().Get("total") == "few" {
-		total = 8
-	}
-	page := r.Page(10)
-	var numbers []int
-	for number := page.Offset() + 1; number <= min(total, page.Offset()+page.Size); number++ {
-		numbers = append(numbers, number)
-	}
-
-	return web.View("users", map[string]any{"Users": pagination.New(numbers, total, page).WithQueryString()})
-}
-
 func logo(r *web.Request) *web.Response {
 	color := "#182433"
 	if r.PathValue("theme") == "dark" {
@@ -209,48 +207,3 @@ func logo(r *web.Request) *web.Response {
 		`<text x="38" y="22" font-family="sans-serif" font-size="18" font-weight="600" fill="`+color+`">Example</text></svg>`).
 		WithHeader("Content-Type", "image/svg+xml")
 }
-
-// User is a member or an admin.
-type User struct {
-	Name, Email string
-	Admin       bool
-}
-
-// Role describes what the user may do.
-func (u User) Role() string {
-	if u.Admin {
-		return "admin"
-	}
-
-	return "member"
-}
-
-func (u User) AuthIdentifier() string    { return u.Email }
-func (u User) AuthPassword() string      { return "" }
-func (u User) AuthRememberToken() string { return "" }
-
-var people = []*User{
-	{Name: "Ada Lovelace", Email: "ada@example.com"},
-	{Name: "Grace Hopper", Email: "grace@example.com", Admin: true},
-}
-
-type users struct{}
-
-func (users) Find(_ context.Context, id string) (*User, error) {
-	for _, user := range people {
-		if user.Email == id {
-			return user, nil
-		}
-	}
-
-	return nil, auth.ErrUserNotFound
-}
-
-func (u users) FindForLogin(ctx context.Context, login string) (*User, error) {
-	return u.Find(ctx, login)
-}
-func (u users) FindByEmail(ctx context.Context, email string) (*User, error) {
-	return u.Find(ctx, email)
-}
-func (users) UpdatePassword(context.Context, *User, string) error      { return nil }
-func (users) UpdateRememberToken(context.Context, *User, string) error { return nil }
