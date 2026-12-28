@@ -92,9 +92,9 @@ func TestPagination(t *testing.T) {
 		has    []string
 		hasNot []string
 	}{
-		"first":  {"", 95, []string{"<span>1</span> to <span>10</span> of <span>95</span>", noPrevious, current(1), link(2), link(10), link(2) + ` rel="next"`}, []string{`rel="prev"`}},
-		"middle": {"?page=5", 200, []string{"<span>41</span> to <span>50</span> of <span>200</span>", link(4) + ` rel="prev"`, link(1), current(5), gap, link(20), link(6) + ` rel="next"`}, nil},
-		"last":   {"?page=10", 95, []string{"<span>91</span> to <span>95</span> of <span>95</span>", link(9) + ` rel="prev"`, current(10), `aria-disabled="true"><span class="page-link text-nowrap">Next`}, []string{`rel="next"`}},
+		"first":  {"", 95, []string{"Showing 1 to 10 of 95 entries", noPrevious, current(1), link(2), link(10), link(2) + ` rel="next"`}, []string{`rel="prev"`}},
+		"middle": {"?page=5", 200, []string{"Showing 41 to 50 of 200 entries", link(4) + ` rel="prev"`, link(1), current(5), gap, link(20), link(6) + ` rel="next"`}, nil},
+		"last":   {"?page=10", 95, []string{"Showing 91 to 95 of 95 entries", link(9) + ` rel="prev"`, current(10), `aria-disabled="true"><span class="page-link text-nowrap">Next`}, []string{`rel="next"`}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			html := paginatorPage(t, test.target, counted(test.total))
@@ -121,7 +121,7 @@ func TestPagination(t *testing.T) {
 func TestErrorPages(t *testing.T) {
 	client := start(t, testapp.Options{
 		Views: map[string]string{
-			"errors/4xx.html": `{{template "tablar::page" .}}{{define "head"}}{{head .Title}}{{end}}{{define "content"}}{{template "tablar::error" .}}{{end}}`,
+			"errors/4xx.html": `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error" .}}{{end}}`,
 			"errors/5xx.html": `{{template "tablar::errors.minimal" .}}`,
 		},
 		Web: func(route *routing.Router) {

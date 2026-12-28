@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="bn" >
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+    <meta name="csrf-token" content="token">
+
+    
+    <script>
+        (function () {
+            var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+            function resolve(value) {
+                if (value === 'auto' || !value) {
+                    return media && media.matches ? 'dark' : 'light';
+                }
+                return value;
+            }
+
+            function apply(value) {
+                var resolved = resolve(value);
+                document.documentElement.setAttribute('data-bs-theme', resolved);
+                // Keep Tabler core's storage key in sync so tabler-theme.js
+                // (loaded later via Vite) doesn't reset data-bs-theme.
+                try {
+                    localStorage.setItem('tabler-theme', resolved);
+                } catch (e) { /* storage disabled — non-fatal */ }
+            }
+
+            apply(localStorage.getItem('tablar.theme') || 'auto');
+
+            if (media && typeof media.addEventListener === 'function') {
+                media.addEventListener('change', function () {
+                    var current = localStorage.getItem('tablar.theme') || 'auto';
+                    if (current === 'auto') {
+                        apply(current);
+                    }
+                });
+            }
+
+            window.addEventListener('tablar:theme-change', function (e) {
+                if (e && e.detail && typeof e.detail.value === 'string') {
+                    apply(e.detail.value);
+                }
+            });
+
+            // Re-apply after Vite finishes loading Tabler core, since
+            // tabler-theme.js may have stripped data-bs-theme during init.
+            window.addEventListener('load', function () {
+                apply(localStorage.getItem('tablar.theme') || 'auto');
+            });
+
+            // Legacy click toggle (preserved): clicking any element with
+            // data-bs-theme-value updates localStorage and re-applies the theme.
+            document.addEventListener('click', function (e) {
+                var trigger = e.target.closest('[data-bs-theme-value]');
+                if (!trigger || trigger.tagName === 'INPUT' || trigger.tagName === 'LABEL') {
+                    return;
+                }
+                e.preventDefault();
+                var value = trigger.getAttribute('data-bs-theme-value');
+                localStorage.setItem('tablar.theme', value);
+                apply(value);
+            });
+        })();
+    </script>
+
+    
+        
+    <title>
+                Test app            </title>
+
+    <!-- CSS/JS files -->
+                
+    
+    
+    
+            
+</head>
+    <body>
+    <div class="page">
+        <!-- Top Navbar -->
+        <header class="navbar navbar-expand-md  d-print-none">
+    <div class="container-xl">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
+        <a href="#">
+    <img src="http://example.com/assets/tablar-logo.png" width="110" height="32"
+         alt="http://example.com/Test app"
+         class="navbar-brand-image">
+</a>
+    </h1>
+    <div class="navbar-nav flex-row order-md-last">
+
+        <div class="nav-item d-none d-md-flex me-3">
+            <div class="btn-list">
+                <a href="https://example.com/source" class="btn" target="_blank" rel="noreferrer">
+                    <i class="ti ti-brand-github icon me-1"></i>
+                Source code
+    </a>
+    <a href="https://example.com/help" class="btn" target="_blank" rel="noreferrer">
+                Help &amp; support
+    </a>
+            </div>
+        </div>
+
+        <div class="d-none d-md-flex">
+            <a href="#" data-bs-theme-value="dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip"
+   data-bs-placement="bottom">
+    <!-- Download SVG icon from http://tabler.io/icons/icon/moon -->
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="icon icon-1"
+    >
+        <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>
+    </svg>
+</a>
+<a href="#" data-bs-theme-value="light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip"
+   data-bs-placement="bottom">
+    <!-- Download SVG icon from http://tabler.io/icons/icon/sun -->
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="icon icon-1"
+    >
+        <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/>
+        <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>
+    </svg>
+</a>
+                    </div>
+
+        <div class="nav-item dropdown">
+        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown"
+           aria-label="Open user menu">
+            <span class="avatar">SE</span>
+            <div class="d-none d-xl-block ps-2">
+                <div>Ada King Lovelace</div>
+                <div class="mt-1 small text-muted">Software Engineer</div>
+            </div>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+
+                                    
+                                                
+            <a href="http://example.com/profile" class="dropdown-item">
+                <i class="ti ti-user me-2"></i>
+                Profile
+            </a>
+            <a href="http://example.com/settings" class="dropdown-item">
+                <i class="ti ti-settings me-2"></i>
+                Settings
+            </a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item"
+               href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="ti ti-logout me-2 text-red"></i>
+                লগ আউট
+            </a>
+
+            <form id="logout-form" action="http://example.com/logout" method="POST" style="display: none;">
+                                <input type="hidden" name="_token" value="token" autocomplete="off">
+            </form>
+
+        </div>
+    </div>
+    </div>
+</div>
+</header>
+<header class="navbar-expand-md">
+    <div class="collapse navbar-collapse" id="navbar-menu">
+        <div class="navbar navbar-light">
+            <div class="container-xl">
+                <ul class="navbar-nav">
+                                    </ul>
+                
+            </div>
+        </div>
+    </div>
+</header>
+        <div class="page-wrapper">
+            <!-- Page Content -->
+                            <p>Hello</p>
+                        <!-- Page Error -->
+                        <footer class="footer footer-transparent d-print-none">
+    <div class="container-xl">
+        <div class="row text-center align-items-center flex-row-reverse">
+                            <div class="col-lg-auto ms-lg-auto">
+                    <ul class="list-inline list-inline-dots mb-0">
+                                                    <li class="list-inline-item">
+                                <a href="https://example.com/source" target="_blank" class="link-secondary" rel="noopener">
+                                                                            <i class="ti ti-brand-github icon-inline me-1"></i>
+                                                                        Source code
+                                </a>
+                            </li>
+                                                    <li class="list-inline-item">
+                                <a href="https://example.com/help" target="_blank" class="link-secondary" rel="noopener">
+                                                                        Help &amp; support
+                                </a>
+                            </li>
+                                            </ul>
+                </div>
+                        <div class="col-12 col-lg-auto mt-3 mt-lg-0">
+                <ul class="list-inline list-inline-dots mb-0 text-secondary">
+                    <li class="list-inline-item">
+                        Laravel v13.49.0
+                    </li>
+                    <li class="list-inline-item">
+                        <a href="https://ebuz.xyz" class="link-secondary" rel="noopener">
+                            v1.2.3
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
+        </div>
+    </div>
+    </body>
+<div class="modal modal-blur fade" id="modal-report" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" name="example-text-input" placeholder="Your report name">
+                </div>
+                <label class="form-label">Report type</label>
+                <div class="form-selectgroup-boxes row mb-3">
+                    <div class="col-lg-6">
+                        <label class="form-selectgroup-item">
+                            <input type="radio" name="report-type" value="1" class="form-selectgroup-input" checked>
+                            <span class="form-selectgroup-label d-flex align-items-center p-3">
+                    <span class="me-3">
+                      <span class="form-selectgroup-check"></span>
+                    </span>
+                    <span class="form-selectgroup-label-content">
+                      <span class="form-selectgroup-title strong mb-1">Simple</span>
+                      <span class="d-block text-muted">Provide only basic data needed for the report</span>
+                    </span>
+                  </span>
+                        </label>
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-selectgroup-item">
+                            <input type="radio" name="report-type" value="1" class="form-selectgroup-input">
+                            <span class="form-selectgroup-label d-flex align-items-center p-3">
+                    <span class="me-3">
+                      <span class="form-selectgroup-check"></span>
+                    </span>
+                    <span class="form-selectgroup-label-content">
+                      <span class="form-selectgroup-title strong mb-1">Advanced</span>
+                      <span class="d-block text-muted">Insert charts and additional advanced analyses to be inserted in the report</span>
+                    </span>
+                  </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="mb-3">
+                            <label class="form-label">Report url</label>
+                            <div class="input-group input-group-flat">
+                    <span class="input-group-text">
+                      https://tabler.io/reports/
+                    </span>
+                                <input type="text" class="form-control ps-0" value="report-01" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="mb-3">
+                            <label class="form-label">Visibility</label>
+                            <select class="form-select">
+                                <option value="1" selected>Private</option>
+                                <option value="2">Public</option>
+                                <option value="3">Hidden</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="mb-3">
+                            <label class="form-label">Client name</label>
+                            <input type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="mb-3">
+                            <label class="form-label">Reporting period</label>
+                            <input type="date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-lg-12">
+                        <div>
+                            <label class="form-label">Additional information</label>
+                            <textarea class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </a>
+                <a href="#" class="btn btn-primary ms-auto" data-bs-dismiss="modal">
+                    <!-- Download SVG icon from http://tabler-icons.io/i/plus -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
+                         stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Create new report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+        </html>

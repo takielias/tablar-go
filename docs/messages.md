@@ -46,7 +46,6 @@ Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add th
 
 ```html
 {{template "tablar::page" .}}
-{{define "head"}}{{head .Title}}{{end}}
 {{define "content"}}{{template "tablar::error" .}}{{end}}
 ```
 
@@ -55,6 +54,8 @@ Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add th
 ```html
 {{template "tablar::errors.minimal" .}}
 ```
+
+Laravel sets the title of an error page itself, in English in every language. The message on the page is translated.
 
 An address without a route has no session, so its 404 page shows the header of a guest, also to somebody who is signed in. To change that, give the web routes a fallback:
 

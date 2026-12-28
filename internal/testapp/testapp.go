@@ -3,6 +3,8 @@ package testapp
 
 import (
 	"context"
+	"encoding/json"
+	"io/fs"
 	"maps"
 	"testing"
 	"testing/fstest"
@@ -21,6 +23,9 @@ type Options struct {
 
 	// Views are keyed by file name. GET /<name> shows the view <name>.html.
 	Views map[string]string
+
+	// Texts are the app's own Bengali translations.
+	Texts map[string]string
 
 	// Data is passed to each of these views.
 	Data map[string]any
@@ -61,10 +66,20 @@ func Build(options Options) laravel.Options {
 		files[name] = &fstest.MapFile{Data: []byte(content)}
 	}
 
+	var translations fs.FS
+	if options.Texts != nil {
+		content, err := json.Marshal(options.Texts)
+		if err != nil {
+			panic(err)
+		}
+		translations = fstest.MapFS{"bn.json": {Data: content}}
+	}
+
 	return laravel.Options{
-		Packages: options.Packages,
-		Views:    files,
-		Users:    []laravel.UserProvider{laravel.Users[User](users{})},
+		Packages:     options.Packages,
+		Views:        files,
+		Translations: translations,
+		Users:        []laravel.UserProvider{laravel.Users[User](users{})},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{})
 			if options.Middleware != nil {

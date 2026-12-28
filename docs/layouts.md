@@ -115,6 +115,18 @@ The switch in the header saves the choice in the browser. Until then the page fo
 <button type="button" class="btn" data-bs-theme-value="auto">Follow my system</button>
 ```
 
+## Languages
+
+The views follow the language of the request, and come in English and Bengali. To change a text, or to add a language, put the English text in a translation file of your app, such as `lang/bn.json`. Your file wins:
+
+```json
+{
+    "Log Out": "বিদায়"
+}
+```
+
+[lang/bn.json](../lang/bn.json) holds every text there is to translate.
+
 ## Content Security Policy
 
 Every script that Tablar prints carries the nonce of the page, and no view has inline event handlers. Give your own scripts the nonce too:

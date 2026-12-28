@@ -21,6 +21,18 @@
     "alert-text": [
         "div > div > div[2]: extra text \"The disk is nearly full\""
     ],
+    "bengali": [
+        "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"মেনু খুলুন বা বন্ধ করুন\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute title is \"ডার্ক মোড চালু করুন\", want \"Enable dark mode\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"ডার্ক মোড চালু করুন\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute title is \"লাইট মোড চালু করুন\", want \"Enable light mode\"",
+        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: extra attribute aria-label with \"লাইট মোড চালু করুন\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: attribute aria-label is \"ব্যবহারকারীর মেনু খুলুন\", want \"Open user menu\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div > a[1]: text is \"প্রোফাইল\", want \"Profile\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div > a[2]: text is \"সেটিংস\", want \"Settings\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"লগ আউট\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > div: missing <a> with text \"লগ আউট\""
+    ],
     "brand": [
         "html > body > div[1] > aside > div: extra <div>",
         "html > body > div[1] > aside > div: missing <h1>",
@@ -40,6 +52,7 @@
         "html > body > div[1] > div > div > div > div[2] > a: attribute href is \"http://example.com/\", want \"./.\"",
         "html > body: missing <script> with text \"document.addEventListener('click', function (event) { var tr…\"",
         "html > head > title: text is \"Not Found · Test app\", want \"404\"",
+        "html > head > title: text is \"Not Found · Test app\", want \"Test app\"",
         "html > head: extra <script> with text \"(function () { var key = 'tablar.theme'; var dark = window.m…\""
     ],
     "footer-text": [
@@ -67,6 +80,24 @@
     "own-files": [
         "html > body: extra <script>",
         "html > head: extra <link>"
+    ],
+    "page-count": [
+        "p: missing <span> with text \"1\"",
+        "p: missing <span> with text \"10\"",
+        "p: missing <span> with text \"100\"",
+        "p: missing <span> with text \"11\"",
+        "p: missing <span> with text \"20\"",
+        "p: missing <span> with text \"200\"",
+        "p: missing <span> with text \"25\"",
+        "p: missing <span> with text \"91\"",
+        "p: missing <span> with text \"95\"",
+        "p: missing text \"entries\"",
+        "p: missing text \"of\"",
+        "p: missing text \"to\"",
+        "p: text is \"Showing 1 to 10 of 95 entries\", want \"Showing\"",
+        "p: text is \"Showing 11 to 20 of 25 entries\", want \"Showing\"",
+        "p: text is \"Showing 91 to 100 of 200 entries\", want \"Showing\"",
+        "p: text is \"Showing 91 to 95 of 95 entries\", want \"Showing\""
     ],
     "page-links": [
         "ul > li[11]: extra <span> with text \"10\"",
