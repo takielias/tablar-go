@@ -1,11 +1,15 @@
 package tablar_test
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/auth"
 	"go.laravel.com/laraveltest"
 
 	tablar "github.com/takielias/tablar-go"
@@ -146,8 +150,9 @@ func TestTheMenuCannotChangeAfterStartup(t *testing.T) {
 	var menu *tablar.Menu
 	startChanged(t, nil, func(m *tablar.Menu) { menu = m })
 	for name, change := range map[string]func(){
-		"Add":    func() { menu.Add(tablar.Item{Text: "A", URL: "/"}) },
-		"Remove": func() { menu.Remove("a") },
+		"Add":        func() { menu.Add(tablar.Item{Text: "A", URL: "/"}) },
+		"Remove":     func() { menu.Remove("a") },
+		"PerRequest": func() { menu.PerRequest(nil) },
 	} {
 		t.Run(name, func(t *testing.T) {
 			defer func() {
@@ -158,6 +163,101 @@ func TestTheMenuCannotChangeAfterStartup(t *testing.T) {
 			change()
 		})
 	}
+}
+
+func TestPerRequest(t *testing.T) {
+	broken := errors.New("the database is down")
+	client := startChanged(t, []tablar.Item{{Key: "home", Text: "Home", URL: "/"}}, func(m *tablar.Menu) {
+		m.PerRequest(func(ctx context.Context, m *tablar.Menu) error {
+			id := auth.ID(ctx)
+			switch id {
+			case "":
+				return nil
+			case testapp.Grace.Email:
+				m.Remove("home")
+			}
+			m.Add(tablar.Item{Key: "mine", Text: "Mine", Route: "users.show", Params: []any{id}, Active: []string{"regex:^users/a"}})
+
+			return nil
+		}).PerRequest(func(_ context.Context, m *tablar.Menu) error {
+			if m.Has("mine") {
+				m.AddIn("mine", tablar.Item{Text: "Child", URL: "/child"})
+			}
+
+			return nil
+		})
+	})
+	for name, test := range map[string]struct {
+		visitor *laraveltest.Client
+		want    string
+	}{
+		"guest":  {client.NewBrowser(), "Home=/"},
+		"member": {client.NewBrowser().ActingAs(testapp.Ada), "Home=/ Mine=/users/ada@example.com*[ Child=/child ]"},
+		"admin":  {client.NewBrowser().ActingAs(testapp.Grace), "Mine=/users/grace@example.com*[ Child=/child ]"},
+	} {
+		if got := treeAt(test.visitor, "/users/ada@example.com"); got != test.want {
+			t.Errorf("%s: got %s, want %s", name, got, test.want)
+		}
+	}
+
+	for name, change := range map[string]func(ctx context.Context, m *tablar.Menu) error{
+		"error": func(context.Context, *tablar.Menu) error { return broken },
+		"bad item": func(_ context.Context, m *tablar.Menu) error {
+			m.Add(tablar.Item{Text: "Secret", URL: "javascript:x"})
+			return nil
+		},
+		"PerRequest": func(_ context.Context, m *tablar.Menu) error { m.PerRequest(nil); return nil },
+	} {
+		t.Run(name, func(t *testing.T) {
+			response := startChanged(t, nil, func(m *tablar.Menu) { m.PerRequest(change) }).Get("/users")
+			if response.Status != 500 || strings.Contains(response.Body, "Secret") {
+				t.Errorf("status %d: %s", response.Status, response.Body)
+			}
+		})
+	}
+}
+
+// Each visitor sees their own menu, also when many ask at the same time. The race
+// detector would report a menu that two requests share and change.
+func TestRequestsAtTheSameTimeDoNotShareAMenu(t *testing.T) {
+	shared := tablar.Item{Key: "shared", Text: "Shared", Attrs: map[string]any{"data-a": "b"}, Children: make([]tablar.Item, 0, 8)}
+	client := startMenu(t, []tablar.Item{
+		{Key: "home", Text: "Home", URL: "/", Children: []tablar.Item{{Key: "child", Text: "Child", URL: "/child"}}},
+		{Text: "Admin", URL: "/admin", Active: []string{"regex:^admin"}, Can: []tablar.Ability{adminOnly}},
+	}, testapp.Options{Packages: []laravel.Package{changing(func(m *tablar.Menu) {
+		m.PerRequest(func(ctx context.Context, m *tablar.Menu) error {
+			path := auth.ID(ctx)
+			if path == testapp.Ada.Email {
+				m.Remove("child")
+			}
+			// Add comes last: it makes a new list, which would hide that these share one.
+			m.AddIn("home", tablar.Item{Text: "In " + path, URL: "/" + path}).AddBefore("home", tablar.Item{Text: "First " + path, URL: "/" + path})
+			m.Add(shared).AddIn("shared", tablar.Item{Text: "For " + path, URL: "/" + path, Active: []string{"regex:" + path}})
+
+			return nil
+		})
+	})}})
+
+	var group sync.WaitGroup
+	for i := range 60 {
+		user, other := testapp.Ada, testapp.Grace
+		if i%2 == 1 {
+			user, other = other, user
+		}
+		visitor := client.NewBrowser().ActingAs(user)
+		group.Go(func() {
+			got := treeAt(visitor, fmt.Sprintf("/show/%d", i))
+			for _, want := range []string{"For " + user.Email, "In " + user.Email, "First " + user.Email} {
+				if strings.Count(got, want) != 1 {
+					t.Errorf("want one %q in %s", want, got)
+				}
+			}
+			if strings.Contains(got, other.Email) || strings.Contains(got, "Admin") != user.Admin || strings.Contains(got, "Child") != user.Admin {
+				t.Errorf("%s sees the menu of somebody else: %s", user.Name, got)
+			}
+		})
+	}
+	group.Wait()
 }
 
 func TestTheMenuKeepsCopies(t *testing.T) {

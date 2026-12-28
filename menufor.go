@@ -1,6 +1,9 @@
 package tablar
 
 import (
+	"context"
+	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 
@@ -16,8 +19,9 @@ type Menu struct {
 	regexps map[string]*regexp.Regexp
 	errs    []error
 
-	state   menuState
-	changes []func() // made at startup, in order
+	state      menuState
+	changes    []func() // made at startup, in order
+	perRequest []func(ctx context.Context, m *Menu) error
 }
 
 type menuState int
@@ -25,6 +29,7 @@ type menuState int
 const (
 	starting menuState = iota
 	shared             // by all requests, so it can't change any more
+	ofRequest
 )
 
 // MenuFor returns the menu of the app that is starting, so that the app or
@@ -78,11 +83,35 @@ func hasKey(items []Item, key string) bool {
 	return slices.ContainsFunc(items, func(item Item) bool { return item.Key == key || hasKey(item.Children, key) })
 }
 
+// PerRequest calls change for each page that shows the menu, with a copy that
+// belongs to that page. Use it for items that depend on the visitor or on data:
+//
+//	tablar.MenuFor(app).PerRequest(func(ctx context.Context, m *tablar.Menu) error {
+//		if id := auth.ID(ctx); id != "" {
+//			m.Add(tablar.Item{Text: "My page", Route: "users.show", Params: []any{id}})
+//		}
+//
+//		return nil
+//	})
+//
+// An error stops the page. On the error page for a URL without a route,
+// auth.User panics and auth.ID is empty, unless the app has a fallback route.
+func (m *Menu) PerRequest(change func(ctx context.Context, m *Menu) error) *Menu {
+	if m.state != starting {
+		panic("tablar: PerRequest only works at startup, on the menu that MenuFor returns")
+	}
+	m.perRequest = append(m.perRequest, change)
+
+	return m
+}
+
 func (m *Menu) change(change func()) *Menu {
 	if m.state == shared {
-		panic("tablar: the menu can't change after startup, because all requests share it")
+		panic("tablar: the menu can't change after startup, because all requests share it. Use PerRequest")
 	}
-	m.changes = append(m.changes, change)
+	if m.state == starting {
+		m.changes = append(m.changes, change)
+	}
 	change()
 
 	return m
@@ -132,4 +161,23 @@ func (m *Menu) share() {
 		panic("tablar: " + err.Error())
 	}
 	m.state, m.changes = shared, nil
+}
+
+// forRequest returns the menu for the request of ctx.
+func (m *Menu) forRequest(ctx context.Context) (*Menu, error) {
+	if len(m.perRequest) == 0 {
+		return m, nil
+	}
+	own := &Menu{items: cloneItems(m.items), regexps: maps.Clone(m.regexps), state: ofRequest}
+	for _, change := range m.perRequest {
+		if err := change(ctx, own); err != nil {
+			return nil, err
+		}
+	}
+
+	if err := own.err(); err != nil {
+		return nil, fmt.Errorf("tablar: %w", err)
+	}
+
+	return own, nil
 }
