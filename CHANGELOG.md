@@ -9,8 +9,11 @@ Versions follow [semantic versioning](https://semver.org). Before v1.0.0 a minor
 - The header with buttons, a light and dark switch and a user menu, and the footer.
 - The menu, with any number of levels, permissions, labels and an active item. `tablar.MenuFor` changes it from code, at startup or per request, and `tablar.CheckMenu` finds bad routes in a test.
 - `tablar::alerts`, `tablar::pagination`, `tablar::error` and `tablar::errors.minimal`.
+- For the keyboard and screen readers: a link that skips the menu, real buttons, names for what has no text, and a focus that doesn't get lost.
+- Text with a contrast of at least 4.5 in both themes. Some colors of Tabler are changed for this. Its other colors, such as white text on a green button, are not.
 - Bengali texts.
 - `pageassets`, the template functions that let a component ask for its own CSS and JS.
 - `tablar.css` and `tablar.js`: Tabler 1.4.0 with Bootstrap 5.3.7, and Tabler Icons 3.63.0. An app needs no Node.
 - A click or Tab out of an open dropdown keeps the focus where the visitor put it. Bootstrap would move it back.
 - `THIRD_PARTY_NOTICES.md` with the licences of these libraries.
+- Guides in `docs/`, from a new app to the step from Tablar for PHP, and an example app.
