@@ -36,12 +36,8 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-body">
-                        <h2 class="card-title">User</h2>
-                        {{if auth}}
-                        <form method="POST" action="{{route "logout"}}">{{csrfField}}<button class="btn">Sign out</button></form>
-                        {{else}}
-                        <form method="POST" action="{{url "/login"}}">{{csrfField}}<button class="btn btn-primary">Sign in as Ada Lovelace</button></form>
-                        {{end}}
+                        <h2 class="card-title">Visitor</h2>
+                        {{template "switch" .}}
                     </div>
                 </div>
             </div>

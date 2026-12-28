@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"embed"
 	"encoding/base64"
+	"html/template"
 	"io/fs"
 	"os"
 
@@ -48,7 +49,8 @@ func options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(applyChoices))
 		},
-		Routes: laravel.Routes{Web: routes},
+		Routes:    laravel.Routes{Web: routes},
+		ViewFuncs: viewFuncs,
 	}
 }
 
@@ -62,7 +64,7 @@ func configure(c *tablar.Config) {
 	c.User = func(ctx context.Context) tablar.UserInfo {
 		user := auth.User[User](ctx)
 
-		return tablar.UserInfo{Name: user.Name, Subtitle: user.Email}
+		return tablar.UserInfo{Name: user.Name, Subtitle: user.Role()}
 	}
 }
 
@@ -83,6 +85,23 @@ func applyChoices(r *web.Request, next web.Next) *web.Response {
 	return next(r.WithContext(lang.WithLocale(r, choice("lang", "en", "bn"))))
 }
 
+// viewFuncs gives switch.html the people to choose from.
+func viewFuncs(ctx context.Context) template.FuncMap {
+	type person struct {
+		*User
+		Now bool
+	}
+
+	return template.FuncMap{"people": func() []person {
+		var list []person
+		for _, user := range people {
+			list = append(list, person{user, auth.ID(ctx) == user.Email})
+		}
+
+		return list
+	}}
+}
+
 func routes(route *routing.Router, _ *config.Config) {
 	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) })
 	route.Get("/users", showUsers)
@@ -90,8 +109,12 @@ func routes(route *routing.Router, _ *config.Config) {
 	route.Get("/settings", page("Settings")).Name("settings")
 	route.Get("/logo/{theme}", logo)
 
-	route.Post("/login", func(r *web.Request) *web.Response {
-		if err := auth.Login(r, ada, false); err != nil {
+	route.Post("/login/{email}", func(r *web.Request) *web.Response {
+		user, err := users{}.Find(r, r.PathValue("email"))
+		if err != nil {
+			return web.Abort(404)
+		}
+		if err := auth.Login(r, user, false); err != nil {
 			return web.Fail(err)
 		}
 
@@ -102,7 +125,7 @@ func routes(route *routing.Router, _ *config.Config) {
 			return web.Fail(err)
 		}
 
-		return web.Redirect("/")
+		return web.Back()
 	}).Name("logout")
 
 	route.Post("/alert/{kind}", showAlert)
@@ -174,23 +197,40 @@ func logo(r *web.Request) *web.Response {
 		WithHeader("Content-Type", "image/svg+xml")
 }
 
-// User is the only kind of user of the example.
-type User struct{ Name, Email string }
+// User is a member or an admin.
+type User struct {
+	Name, Email string
+	Admin       bool
+}
+
+// Role describes what the user may do.
+func (u User) Role() string {
+	if u.Admin {
+		return "admin"
+	}
+
+	return "member"
+}
 
 func (u User) AuthIdentifier() string    { return u.Email }
 func (u User) AuthPassword() string      { return "" }
 func (u User) AuthRememberToken() string { return "" }
 
-var ada = &User{Name: "Ada Lovelace", Email: "ada@example.com"}
+var people = []*User{
+	{Name: "Ada Lovelace", Email: "ada@example.com"},
+	{Name: "Grace Hopper", Email: "grace@example.com", Admin: true},
+}
 
 type users struct{}
 
 func (users) Find(_ context.Context, id string) (*User, error) {
-	if id != ada.Email {
-		return nil, auth.ErrUserNotFound
+	for _, user := range people {
+		if user.Email == id {
+			return user, nil
+		}
 	}
 
-	return ada, nil
+	return nil, auth.ErrUserNotFound
 }
 
 func (u users) FindForLogin(ctx context.Context, login string) (*User, error) {
