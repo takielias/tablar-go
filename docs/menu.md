@@ -30,12 +30,22 @@ tablar.New(func(c *tablar.Config) {
 | `Label`, `LabelColor` | A short text beside the item. The default color is `primary` |
 | `Active`, `ActiveRoutes` | More pages on which the item is active, see below |
 | `Can` | Who sees the item, see below |
+| `Key` | A name for code that changes the menu, see below |
 | `Target`, `ID`, `Class` | Attributes of the item |
 | `Attrs` | Other attributes, such as `map[string]any{"data-help": "users"}`. `true` gives an attribute without a value, `false` leaves it out |
 
 The app doesn't start when an item has a mistake that can be seen without its routes: no text, no address, a `javascript:` address, an event handler in `Attrs`, a bad pattern, or a key that another item has. Every value is escaped.
 
-An unknown route is only found when the menu is shown.
+An unknown route is only found when the menu is shown. Find it in a test instead:
+
+```go
+func TestMenu(t *testing.T) {
+	client := laraveltest.New(t, bootstrap.Options())
+	if err := tablar.CheckMenu(client.Context()); err != nil {
+		t.Error(err)
+	}
+}
+```
 
 ## The active item
 
@@ -81,6 +91,53 @@ route.Fallback(func(*web.Request) *web.Response { return web.Abort(404) })
 
 For error 500, use a page that stands alone, `tablar::errors.minimal`. When the menu itself is what failed, a page with the menu would fail again.
 
+## Change the menu in code
+
+A package, or another part of the app, can change the menu at startup. Do it in `Options.Register` or in the `Register` method of a package:
+
+```go
+func (b *Backups) Register(app *laravel.Registrar) error {
+	tablar.MenuFor(app).
+		AddIn("admin", tablar.Item{Key: "backups", Text: "Backups", Route: "backups"}).
+		Remove("reports")
+
+	return nil
+}
+```
+
+| Method | Effect |
+| --- | --- |
+| `Add(items…)` | Adds items at the end |
+| `AddBefore(key, items…)`, `AddAfter(key, items…)` | Adds items beside the one with the key, at any level |
+| `AddIn(key, items…)` | Adds items at the end of its children |
+| `Remove(key)` | Removes the item and its children |
+| `Has(key)` | Reports whether there is such an item |
+| `PerRequest(func)` | Changes the menu for one page, see below |
+
+The changes come after `Config.Menu`, in the order in which the packages are listed. When no item has the key, nothing happens, because the item may belong to a package that isn't installed. An item with a key and no address is hidden until something is added in it.
+
+For items that depend on the visitor or on data, use `PerRequest`. It runs for each page that shows the menu, on a copy that belongs to that page:
+
+```go
+tablar.MenuFor(app).PerRequest(func(ctx context.Context, m *tablar.Menu) error {
+	id := auth.ID(ctx)
+	if id == "" {
+		return nil // a guest, or a page without a route
+	}
+	projects, err := projectsOf(ctx, id)
+	if err != nil {
+		return err // stops the page
+	}
+	for _, project := range projects {
+		m.AddIn("projects", tablar.Item{Text: project.Name, Route: "projects.show", Params: []any{project.ID}})
+	}
+
+	return nil
+})
+```
+
+It runs often, so cache what is slow. `auth.User` panics on a page without a route; `auth.ID` doesn't.
+
 ## Keyboard and screen readers
 
 Items with children are buttons: Tab reaches them, Enter and Space open them, the arrow keys move between the children and Escape closes them. Screen readers hear whether they are open, the name of each group and which link is the current page. In the sidebar, the way to the current page starts open.
@@ -96,4 +153,5 @@ Items with children are buttons: Tab reaches them, Enter and Space open them, th
 | `'can' => 'manage-users'` | `Can: []tablar.Ability{manageUsers}` |
 | `'classes'`, `'data' => ['help' => 'x']` | `Class`, `Attrs: map[string]any{"data-help": "x"}` |
 | `'text' => 'users'` with `menu.users` in a language file | `Text: "Users"` with `"Users"` in `lang/bn.json` |
+| A listener for `BuildingMenu` | `MenuFor(app)` at startup, or `PerRequest` |
 | `header`, `search` and widget items, which the PHP views never show | Not there |

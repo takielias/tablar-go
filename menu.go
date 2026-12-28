@@ -72,20 +72,6 @@ type Ability interface {
 	Allowed(ctx context.Context) (bool, error)
 }
 
-// Menu is the menu of an app.
-type Menu struct {
-	items   []Item
-	regexps map[string]*regexp.Regexp
-	errs    []error
-}
-
-// start sets the items of the configuration.
-func (m *Menu) start(items []Item) error {
-	m.items = m.insert(nil, 0, items)
-
-	return m.err()
-}
-
 // menuLink is an item as one visitor sees it on one page. The menu views read
 // it.
 type menuLink struct {
@@ -306,6 +292,13 @@ func (m *Menu) err() error {
 // funcs returns the template function that the menu views call.
 func (m *Menu) funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
-		"tablarMenu": func() ([]menuLink, error) { return m.links(ctx, m.items) },
+		"tablarMenu": func() ([]menuLink, error) {
+			own, err := m.forRequest(ctx)
+			if err != nil {
+				return nil, err
+			}
+
+			return own.links(ctx, own.items)
+		},
 	}
 }
