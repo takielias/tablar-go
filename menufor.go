@@ -2,6 +2,7 @@ package tablar
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -103,6 +104,39 @@ func (m *Menu) PerRequest(change func(ctx context.Context, m *Menu) error) *Menu
 	m.perRequest = append(m.perRequest, change)
 
 	return m
+}
+
+// CheckMenu returns an error for each menu item whose route doesn't exist or
+// gets the wrong parameters, also for items that few visitors see. Call it in a
+// test of the app:
+//
+//	if err := tablar.CheckMenu(client.Context()); err != nil {
+//		t.Error(err)
+//	}
+//
+// The functions given to [Menu.PerRequest] only run when ctx has a user, as
+// auth.WithUser(client.Context(), &admin) does.
+func CheckMenu(ctx context.Context) error {
+	m := laravel.ServicesOf[*Menu](ctx)
+	if hasAuth(ctx) {
+		var err error
+		if m, err = m.forRequest(ctx); err != nil {
+			return err
+		}
+	}
+	var errs []error
+	var walk func(items []Item)
+	walk = func(items []Item) {
+		for _, item := range items {
+			if _, err := item.href(ctx); err != nil {
+				errs = append(errs, err)
+			}
+			walk(item.Children)
+		}
+	}
+	walk(m.items)
+
+	return errors.Join(errs...)
 }
 
 func (m *Menu) change(change func()) *Menu {

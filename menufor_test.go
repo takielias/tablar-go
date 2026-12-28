@@ -268,3 +268,31 @@ func TestTheMenuKeepsCopies(t *testing.T) {
 		t.Errorf("a later change of the app reached the menu: %s", got)
 	}
 }
+
+func TestCheckMenu(t *testing.T) {
+	items := []tablar.Item{
+		{Text: "Home", Route: "home"},
+		{Text: "Hidden", Can: []tablar.Ability{adminOnly}, Children: []tablar.Item{{Text: "Bad", Route: "nope"}, {Text: "Users", Route: "users.show"}}},
+	}
+	client := startChanged(t, items, func(m *tablar.Menu) {
+		m.PerRequest(func(ctx context.Context, m *tablar.Menu) error {
+			m.Add(tablar.Item{Text: "Mine", Route: auth.User[testapp.User](ctx).Name})
+
+			return nil
+		})
+	})
+	err := tablar.CheckMenu(client.Context())
+	if err == nil {
+		t.Fatal("no error")
+	}
+	has(t, err.Error(), `the menu item "Bad"`, `"nope"`, `the menu item "Users"`)
+	hasNot(t, err.Error(), "Home", "Mine")
+
+	err = tablar.CheckMenu(auth.WithUser(client.Context(), testapp.Ada))
+	has(t, err.Error(), `the menu item "Bad"`, `the menu item "Mine"`)
+
+	good := startMenu(t, items[:1], testapp.Options{})
+	if err := tablar.CheckMenu(good.Context()); err != nil {
+		t.Error(err)
+	}
+}
