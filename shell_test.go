@@ -137,7 +137,7 @@ func TestOptions(t *testing.T) {
 		"sidebar like page":  {func(c *tablar.Config) { c.Layout = "vertical" }, []string{`navbar-expand-lg">`}, nil},
 		"dark sidebar":       {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarTheme = "dark" }, []string{`navbar-expand-lg" data-bs-theme="dark">`}, nil},
 		"brand name":         {func(c *tablar.Config) { c.Brand.Name = "A & B"; c.Brand.URL = "/admin" }, []string{`<a href="http://example.com/admin">A &amp; B</a>`}, []string{"<img"}},
-		"logo":               {func(c *tablar.Config) { c.Brand.Logo = "/logo.svg" }, []string{`navbar-brand-autodark`, `<img src="http://example.com/logo.svg" alt="Test app"`}, []string{"hide-theme"}},
+		"logo":               {func(c *tablar.Config) { c.Brand.Logo = "/logo.svg" }, []string{`navbar-brand-autodark`, `<img src="http://example.com/logo.svg" alt="Test app"`}, []string{"navbar-brand-image hide-theme"}},
 		"logo on other host": {func(c *tablar.Config) { c.Brand.Logo = "https://cdn.example.com/logo.svg" }, []string{`<img src="https://cdn.example.com/logo.svg"`}, nil},
 		"two logos": {
 			func(c *tablar.Config) { c.Brand.Logo = "/a.svg"; c.Brand.DarkLogo = "/b.svg" },
@@ -150,7 +150,7 @@ func TestOptions(t *testing.T) {
 				c.Brand.Logo, c.Brand.DarkLogo = "/a.svg", "/b.svg"
 			},
 			[]string{"/b.svg"},
-			[]string{"/a.svg", "hide-theme-"},
+			[]string{"/a.svg", "navbar-brand-image hide-theme"},
 		},
 		"hostile text": {
 			func(c *tablar.Config) {

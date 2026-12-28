@@ -3,13 +3,15 @@
     "config": {
         "tablar.current_version": "v1.2.3",
         "tablar.footer_buttons": [
-            { "name": "Source code", "url": "https://example.com/source", "icon": "ti ti-brand-github" },
-            { "name": "Help & support", "url": "https://example.com/help" }
+            {
+                "name": "Source code",
+                "url": "https://example.com/source",
+                "icon": "ti ti-brand-github"
+            },
+            {
+                "name": "Help & support",
+                "url": "https://example.com/help"
+            }
         ]
-    },
-    "differences": {
-        "footer > div > div > div[2] > ul: missing <li> with text \"Laravel v13.49.0\"": "footer-text",
-        "footer > div > div > div[2] > ul > li[2]: missing <a> with text \"v1.2.3\"": "footer-text",
-        "footer > div > div > div[2] > ul > li[2]: extra text \"v1.2.3\"": "footer-text"
     }
 }

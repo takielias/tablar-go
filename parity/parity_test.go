@@ -6,10 +6,14 @@ package parity
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	laravel "go.laravel.com"
 
 	tablar "github.com/takielias/tablar-go"
 	"github.com/takielias/tablar-go/internal/htmlcmp"
@@ -17,41 +21,81 @@ import (
 )
 
 func TestSameHTMLAsPHP(t *testing.T) {
-	// The Go view for each case.
-	views := map[string]string{
-		"footer": read(t, "testdata/footer.html"),
-	}
+	accepted := acceptedDifferences(t)
+	unused := maps.Clone(accepted)
 
 	cases := names(t, "cases/*.json")
-	if len(cases) == 0 {
-		t.Fatal("there are no cases")
+	if len(cases) != len(pages) {
+		t.Errorf("there are %d cases, but pages_test.go has %d pages", len(cases), len(pages))
 	}
 	for _, name := range cases {
 		t.Run(name, func(t *testing.T) {
-			view, ok := views[name]
+			page, ok := pages[name]
 			if !ok {
-				t.Fatal("no Go view is set for this case")
+				t.Fatal("pages_test.go has no page for this case")
 			}
-			client := testapp.New(t, map[string]string{"view.html": view}, tablar.New())
-			got := client.Get("/view").AssertOK().Body
-
-			diffs, err := htmlcmp.Diff(read(t, "golden/"+name+".html"), got)
+			diffs, err := htmlcmp.Diff(read(t, "golden/"+name+".html"), page.render(t))
 			if err != nil {
 				t.Fatal(err)
 			}
-			expected := expectedDifferences(t, name)
 			for _, diff := range diffs {
-				if _, ok := expected[diff]; !ok {
+				if _, ok := accepted[diff]; !ok {
 					t.Errorf("not the same as PHP:\n%s", diff)
 				}
-				delete(expected, diff)
-			}
-			for diff := range expected {
-				t.Errorf("the case expects this difference, but it is gone:\n%s", diff)
+				delete(unused, diff)
 			}
 		})
 	}
+	for diff, reason := range unused {
+		t.Errorf("differences.json lists this under %q, but no case has it:\n%s", reason, diff)
+	}
 }
+
+// acceptedDifferences returns the reason for each difference in
+// differences.json. differences.md must explain every reason.
+func acceptedDifferences(t *testing.T) map[string]string {
+	t.Helper()
+	var byReason map[string][]string
+	if err := json.Unmarshal([]byte(read(t, "differences.json")), &byReason); err != nil {
+		t.Fatal(err)
+	}
+	explained := read(t, "differences.md")
+	accepted := map[string]string{}
+	for reason, diffs := range byReason {
+		if !strings.Contains(explained, "\n| `"+reason+"` |") {
+			t.Errorf("differences.md has no row %q", reason)
+		}
+		for _, diff := range diffs {
+			accepted[diff] = reason
+		}
+	}
+
+	return accepted
+}
+
+func (p goPage) render(t *testing.T) string {
+	t.Helper()
+	options := testapp.Options{
+		Views: map[string]string{"page.html": p.view},
+		Packages: []laravel.Package{tablar.New(likePHP, func(c *tablar.Config) {
+			if p.configure != nil {
+				p.configure(c)
+			}
+		})},
+	}
+	client := testapp.Start(t, options).WithSession(p.session)
+	if p.user {
+		client = client.ActingAs(testapp.Ada)
+	}
+	html := client.Get("/page").AssertOK().Body
+
+	return randomToken.ReplaceAllString(contentHash.ReplaceAllString(html, "?id=hash"), "${1}token${2}")
+}
+
+var (
+	contentHash = regexp.MustCompile(`\?id=[0-9a-f]+`)
+	randomToken = regexp.MustCompile(`(name="(?:csrf-token|_token)" (?:content|value)=")[^"]+(")`)
+)
 
 func TestEverySavedPageHasACase(t *testing.T) {
 	for _, name := range names(t, "golden/*.html") {
@@ -59,26 +103,6 @@ func TestEverySavedPageHasACase(t *testing.T) {
 			t.Errorf("golden/%s.html belongs to no case", name)
 		}
 	}
-}
-
-// expectedDifferences returns the differences a case accepts. Each one must
-// name a row of differences.md, which gives the reason.
-func expectedDifferences(t *testing.T, name string) map[string]string {
-	t.Helper()
-	var c struct {
-		Differences map[string]string `json:"differences"`
-	}
-	if err := json.Unmarshal([]byte(read(t, "cases/"+name+".json")), &c); err != nil {
-		t.Fatal(err)
-	}
-	reasons := read(t, "differences.md")
-	for diff, reason := range c.Differences {
-		if reason == "" || !strings.Contains(reasons, "\n| `"+reason+"` |") {
-			t.Errorf("differences.md has no row %q for:\n%s", reason, diff)
-		}
-	}
-
-	return c.Differences
 }
 
 func names(t *testing.T, pattern string) []string {

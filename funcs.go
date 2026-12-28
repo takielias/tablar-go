@@ -2,8 +2,14 @@ package tablar
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"html/template"
+	"strings"
+	"unicode"
 
+	"go.laravel.com/auth"
+	"go.laravel.com/urls"
 	"go.laravel.com/view"
 )
 
@@ -12,6 +18,8 @@ func (c Config) funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
 		"tablarConfig": func() Config { return c },
 		"tablarLayout": func() (layoutSpec, error) { return c.layoutOf(ctx) },
+		"tablarUser":   func() UserInfo { return c.user(ctx) },
+		"tablarLinks":  func() (Links, error) { return c.Links.resolve(ctx) },
 		"tablarVite": func() (template.HTML, error) {
 			if len(c.ViteEntries) == 0 {
 				return "", nil
@@ -20,4 +28,53 @@ func (c Config) funcs(ctx context.Context) template.FuncMap {
 			return view.Funcs(ctx)["vite"].(func(...string) (template.HTML, error))(c.ViteEntries...)
 		},
 	}
+}
+
+func (c Config) user(ctx context.Context) UserInfo {
+	if c.User == nil || !auth.Check(ctx) {
+		return UserInfo{}
+	}
+
+	return c.User(ctx)
+}
+
+// Initials returns the first letters of the first and the last name.
+func (u UserInfo) Initials() string {
+	names := strings.Fields(u.Name)
+	if len(names) > 2 {
+		names = []string{names[0], names[len(names)-1]}
+	}
+	var initials []rune
+	for _, name := range names {
+		initials = append(initials, unicode.ToUpper([]rune(name)[0]))
+	}
+
+	return string(initials)
+}
+
+// resolve turns the names of routes into URLs.
+func (l Links) resolve(ctx context.Context) (Links, error) {
+	var err error
+	resolve := func(field, link, byDefault string) string {
+		switch {
+		case link == "":
+			return ""
+		case strings.ContainsAny(link, "/:"):
+			return urls.To(ctx, link)
+		case link == byDefault && !urls.Has(ctx, link):
+			return ""
+		}
+		url, wrong := urls.Route(ctx, link)
+		if wrong != nil {
+			err = errors.Join(err, fmt.Errorf("tablar: Links.%s is neither a route nor a path like \"/account\": %w", field, wrong))
+		}
+
+		return url
+	}
+
+	return Links{
+		Profile:  resolve("Profile", l.Profile, defaultLinks.Profile),
+		Settings: resolve("Settings", l.Settings, defaultLinks.Settings),
+		Logout:   resolve("Logout", l.Logout, defaultLinks.Logout),
+	}, err
 }

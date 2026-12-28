@@ -1,0 +1,26 @@
+{{- if auth}}
+{{- $user := tablarUser}}{{$links := tablarLinks -}}
+<div class="nav-item dropdown">
+    <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
+        {{if $user.AvatarURL}}<img src="{{url $user.AvatarURL}}" alt="" class="avatar">
+        {{- else}}<span class="avatar">{{with $user.Initials}}{{.}}{{else}}<i class="ti ti-user"></i>{{end}}</span>{{end}}
+        {{- if $user.Name}}
+        <div class="d-none d-xl-block ps-2">
+            <div>{{$user.Name}}</div>
+            {{with $user.Subtitle}}<div class="mt-1 small text-muted">{{.}}</div>{{end}}
+        </div>
+        {{- end}}
+    </a>
+    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+        {{with $links.Profile}}<a href="{{.}}" class="dropdown-item"><i class="ti ti-user me-2"></i>Profile</a>{{end}}
+        {{with $links.Settings}}<a href="{{.}}" class="dropdown-item"><i class="ti ti-settings me-2"></i>Settings</a>{{end}}
+        {{- if $links.Logout}}
+        {{if or $links.Profile $links.Settings}}<div class="dropdown-divider"></div>{{end}}
+        <form action="{{$links.Logout}}" method="POST">
+            {{csrfField}}
+            <button type="submit" class="dropdown-item"><i class="ti ti-logout me-2 text-red"></i>Log Out</button>
+        </form>
+        {{- end}}
+    </div>
+</div>
+{{- end}}

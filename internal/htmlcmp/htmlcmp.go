@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -130,7 +131,7 @@ func diffChildren(place string, want, got *node) []string {
 		case i < len(w) && j < len(g) && w[i].tag == g[j].tag && cost[i][j] == pairCost(w[i], g[j])+cost[i+1][j+1]:
 			if w[i].tag == "" {
 				if w[i].text != g[j].text {
-					report("text is %q, want %q", g[j].text, w[i].text)
+					report("text is %s, want %s", quote(g[j].text), quote(w[i].text))
 				}
 			} else {
 				inside := strings.TrimPrefix(place+" > "+position(w, i), " > ")
@@ -152,18 +153,32 @@ func diffChildren(place string, want, got *node) []string {
 }
 
 // alone is the cost of a child that is missing or extra. A pair costs less than
-// two of those, and least when its text is the same.
+// two of those when it has the same text, the same kinds of children or a class
+// in common. Other elements with a class are not a pair.
 const alone = 2
 
 func pairCost(want, got *node) int {
+	wantClass, wantAny := want.attrs["class"]
+	gotClass, gotAny := got.attrs["class"]
 	switch {
 	case equal(want, got):
 		return 0
-	case want.allText() == got.allText():
+	case want.allText() == got.allText() && (want.allText() != "" || sameTags(want.children, got.children)):
 		return 1
-	default:
+	case !wantAny || !gotAny:
 		return 3
 	}
+	for _, class := range strings.Fields(wantClass) {
+		if slices.Contains(strings.Fields(gotClass), class) {
+			return 2
+		}
+	}
+
+	return 2*alone + 1
+}
+
+func sameTags(a, b []*node) bool {
+	return slices.EqualFunc(a, b, func(a, b *node) bool { return a.tag == b.tag })
 }
 
 func equal(a, b *node) bool {
@@ -218,13 +233,23 @@ func position(siblings []*node, index int) string {
 // String describes a node in one short line.
 func (n *node) String() string {
 	if n.tag == "" {
-		return fmt.Sprintf("text %q", n.text)
+		return "text " + quote(n.text)
 	}
 	if text := n.allText(); text != "" {
-		return fmt.Sprintf("<%s> with text %q", n.tag, text)
+		return fmt.Sprintf("<%s> with text %s", n.tag, quote(text))
 	}
 
 	return "<" + n.tag + ">"
+}
+
+// quote shortens a long text, such as a script, to its start.
+func quote(text string) string {
+	const most = 60
+	if letters := []rune(text); len(letters) > most {
+		text = string(letters[:most]) + "…"
+	}
+
+	return strconv.Quote(text)
 }
 
 func (n *node) allText() string {

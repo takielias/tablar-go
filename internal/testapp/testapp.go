@@ -41,7 +41,7 @@ func New(t testing.TB, views map[string]string, packages ...laravel.Package) *la
 	return Start(t, Options{Views: views, Packages: packages})
 }
 
-// Start starts an app. Its users are of the type [User].
+// Start starts an app. Its only user is [Ada].
 //
 // Debug mode is off, because Laravel would read the app's views from disk
 // instead.
@@ -64,7 +64,7 @@ func Build(options Options) laravel.Options {
 	return laravel.Options{
 		Packages: options.Packages,
 		Views:    files,
-		Users:    []laravel.UserProvider{laravel.Users[User](noUsers{})},
+		Users:    []laravel.UserProvider{laravel.Users[User](users{})},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{})
 			if options.Middleware != nil {
@@ -87,7 +87,7 @@ func Build(options Options) laravel.Options {
 	}
 }
 
-// User is somebody who can be signed in with [laraveltest.Client.ActingAs].
+// User is a user of a test app.
 type User struct {
 	Name, Email string
 }
@@ -96,13 +96,24 @@ func (u User) AuthIdentifier() string    { return u.Email }
 func (u User) AuthPassword() string      { return "" }
 func (u User) AuthRememberToken() string { return "" }
 
-// noUsers is a user provider for tests that sign a user in directly.
-type noUsers struct{}
+// Ada is the only user of a test app.
+var Ada = &User{Name: "Ada King Lovelace", Email: "ada@example.com"}
 
-func (noUsers) Find(context.Context, string) (*User, error)         { return nil, auth.ErrUserNotFound }
-func (noUsers) FindForLogin(context.Context, string) (*User, error) { return nil, auth.ErrUserNotFound }
-func (noUsers) FindByEmail(context.Context, string) (*User, error)  { return nil, auth.ErrUserNotFound }
-func (noUsers) UpdatePassword(context.Context, *User, string) error { return nil }
-func (noUsers) UpdateRememberToken(context.Context, *User, string) error {
-	return nil
+type users struct{}
+
+func (users) Find(_ context.Context, id string) (*User, error) {
+	if id != Ada.Email {
+		return nil, auth.ErrUserNotFound
+	}
+
+	return Ada, nil
 }
+
+func (u users) FindForLogin(ctx context.Context, login string) (*User, error) {
+	return u.Find(ctx, login)
+}
+func (u users) FindByEmail(ctx context.Context, email string) (*User, error) {
+	return u.Find(ctx, email)
+}
+func (users) UpdatePassword(context.Context, *User, string) error      { return nil }
+func (users) UpdateRememberToken(context.Context, *User, string) error { return nil }

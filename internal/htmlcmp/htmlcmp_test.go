@@ -2,6 +2,7 @@ package htmlcmp_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/takielias/tablar-go/internal/htmlcmp"
@@ -40,6 +41,14 @@ func TestDiff(t *testing.T) {
 		"elements are paired by their text": {
 			`<ul><li>one</li><li><a>two</a></li></ul>`, `<ul><li>two</li></ul>`,
 			[]string{`ul: missing <li> with text "one"`, `ul > li[2]: missing <a> with text "two"`, `ul > li[2]: extra text "two"`},
+		},
+		"elements are paired by their classes": {
+			`<div class="a b">1</div><div class="c"></div>`, `<div class="c">2</div>`,
+			[]string{`missing <div> with text "1"`, `div[2]: extra text "2"`},
+		},
+		"a long text is shortened": {
+			`<p>` + strings.Repeat("a", 61) + `</p>`, `<p></p>`,
+			[]string{`p: missing text "` + strings.Repeat("a", 60) + `…"`},
 		},
 		"an extra element": {`<br>`, `<br><hr>`, []string{`extra <hr>`}},
 		"table parts and list items on their own": {

@@ -1,0 +1,24 @@
+{{- with tablarConfig}}{{if or .FooterButtons .Version -}}
+<footer class="footer footer-transparent d-print-none">
+    <div class="container-xl">
+        <div class="row text-center align-items-center flex-row-reverse">
+            {{- with .FooterButtons}}
+            <div class="col-lg-auto ms-lg-auto">
+                <ul class="list-inline list-inline-dots mb-0">
+                    {{- range .}}
+                    <li class="list-inline-item"><a href="{{url .URL}}" target="_blank" class="link-secondary" rel="noopener">{{with .Icon}}<i class="{{.}} icon-inline me-1"></i>{{end}}{{.Text}}</a></li>
+                    {{- end}}
+                </ul>
+            </div>
+            {{- end}}
+            {{- with .Version}}
+            <div class="col-12 col-lg-auto mt-3 mt-lg-0">
+                <ul class="list-inline list-inline-dots mb-0 text-secondary">
+                    <li class="list-inline-item">{{.}}</li>
+                </ul>
+            </div>
+            {{- end}}
+        </div>
+    </div>
+</footer>
+{{- end}}{{end}}
