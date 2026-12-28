@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"strconv"
 	"time"
 
@@ -102,4 +103,27 @@ func updateUser(r *web.Request) *web.Response {
 	}
 
 	return web.RedirectRoute("users.index").With("success", user.Name+" is saved.")
+}
+
+// deleteUser allows admins to delete everybody but themselves.
+func deleteUser(target User) auth.Ability[User] {
+	return func(_ context.Context, user *User) error { return auth.Allow(user.Admin && user.ID != target.ID) }
+}
+
+func destroyUser(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, manageApp); err != nil {
+		return web.Fail(err)
+	}
+	user, err := model.FromRoute[User](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := auth.Authorize(r, deleteUser(user)); err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Delete(r, &user); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("users.index").With("success", user.Name+" is deleted.")
 }

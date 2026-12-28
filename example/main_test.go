@@ -114,3 +114,23 @@ func TestAnAdminEditsAUser(t *testing.T) {
 	admin.Put(fmt.Sprintf("/users/%d", grace.ID), url.Values{"name": {"Grace"}, "email": {"grace@example.com"}, "admin": {"0"}})
 	client.AssertDatabaseHas("users", db.Values{"name": "Grace", "admin": true})
 }
+
+func TestAnAdminDeletesAUser(t *testing.T) {
+	client, people := start(t)
+	ada, grace := people[0], people[1]
+	path, own := fmt.Sprintf("/users/%d", ada.ID), fmt.Sprintf("/users/%d", grace.ID)
+
+	client.NewBrowser().ActingAs(&ada).Delete(own).AssertForbidden()
+	client.NewBrowser().Delete(own).AssertRedirect("/login")
+	admin := client.NewBrowser().ActingAs(&grace)
+	admin.Delete(own).AssertForbidden()
+	if strings.Contains(admin.Get(own+"/edit").Body, "Delete") {
+		t.Error("admins are offered to delete themselves")
+	}
+	client.AssertDatabaseHas("users", db.Values{"id": grace.ID})
+
+	admin.Get(path + "/edit").AssertSee("Delete Ada Lovelace?")
+	admin.Delete(path).AssertRedirect("/users").AssertSee("Ada Lovelace is deleted.")
+	client.AssertDatabaseMissing("users", db.Values{"id": ada.ID})
+	admin.Delete(path).AssertNotFound()
+}

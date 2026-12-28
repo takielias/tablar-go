@@ -65,7 +65,10 @@ func options() laravel.Options {
 		Register: changeMenu,
 		Routes:   laravel.Routes{Web: routes},
 		ViewFuncs: func(context.Context) template.FuncMap {
-			return template.FuncMap{"manageApp": func() auth.Ability[User] { return manageApp }}
+			return template.FuncMap{
+				"manageApp":  func() auth.Ability[User] { return manageApp },
+				"deleteUser": deleteUser,
+			}
 		},
 	}
 }
@@ -118,6 +121,7 @@ func routes(route *routing.Router, _ *config.Config) {
 		route.Get("/users", listUsers).Name("users.index")
 		route.Get("/users/{user}/edit", editUser).Name("users.edit")
 		route.Put("/users/{user}", updateUser).Name("users.update")
+		route.Delete("/users/{user}", destroyUser).Name("users.destroy")
 		route.Get("/reports/{name}", page("Report")).Name("reports")
 		route.Get("/from-code", page("Added from code")).Name("code")
 		route.Get("/profile", page("Profile")).Name("profile")
