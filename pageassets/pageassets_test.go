@@ -13,7 +13,6 @@ import (
 	"time"
 
 	laravel "go.laravel.com"
-	"go.laravel.com/vite"
 
 	"github.com/takielias/tablar-go/internal/testapp"
 	"github.com/takielias/tablar-go/pageassets"
@@ -34,7 +33,7 @@ func (c component) Register(app *laravel.Registrar) error {
 
 const layout = `{{- $content := render "content" . -}}
 <head>{{range tablarStyles}}<link href="{{.}}">{{end}}</head>
-<body>{{$content}}{{range tablarScripts}}<script src="{{.}}" nonce="{{tablarNonce}}"></script>{{end}}</body>
+<body>{{$content}}{{range tablarScripts}}<script src="{{.}}" nonce="{{cspNonce}}"></script>{{end}}</body>
 {{define "content"}}{{end}}`
 
 // page returns the views of a page that shows the given markup in the layout.
@@ -105,18 +104,6 @@ func TestAWrongNameIsAnError(t *testing.T) {
 	}
 }
 
-func TestNonceComesFromTheRequest(t *testing.T) {
-	nonce := func(ctx context.Context) string {
-		return pageassets.Funcs(ctx)["tablarNonce"].(func() string)()
-	}
-	if got := nonce(vite.WithCSPNonce(t.Context(), "abc")); got != "abc" {
-		t.Errorf("got %q, want abc", got)
-	}
-	if got := nonce(t.Context()); got != "" {
-		t.Errorf("got %q without a policy", got)
-	}
-}
-
 // Released component packages call these functions from views, which the
 // compiler doesn't check. Add to this list, but don't change what is in it.
 func TestPublishedFunctionsStay(t *testing.T) {
@@ -124,7 +111,6 @@ func TestPublishedFunctionsStay(t *testing.T) {
 		"tablarUse":     (func(...string) (string, error))(nil),
 		"tablarStyles":  (func() []string)(nil),
 		"tablarScripts": (func() []string)(nil),
-		"tablarNonce":   (func() string)(nil),
 	}
 	funcs := pageassets.Funcs(t.Context())
 	for name, want := range published {

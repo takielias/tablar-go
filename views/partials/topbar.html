@@ -1,0 +1,17 @@
+<header class="{{tablarLayout.NavClass}}{{if tablarConfig.StickyTop}} sticky-top{{end}}">
+    <div class="container-xl">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="navbar-brand{{if not tablarConfig.Brand.DarkLogo}} navbar-brand-autodark{{end}} d-none-navbar-horizontal pe-0 pe-md-3">{{template "tablar::partials.logo" ""}}</div>
+    </div>
+</header>
+<header class="navbar-expand-md">
+    <div class="collapse navbar-collapse" id="navbar-menu">
+        <div class="navbar navbar-light">
+            <div class="container-xl">
+                <ul class="navbar-nav">{{template "tablar::partials.menu" .}}</ul>
+            </div>
+        </div>
+    </div>
+</header>

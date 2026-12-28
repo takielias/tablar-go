@@ -1,0 +1,34 @@
+{{- /* Runs before the page is drawn, so that a dark page never flashes white. */ -}}
+<script nonce="{{cspNonce}}">
+(function () {
+    var key = 'tablar.theme';
+    var dark = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function saved() {
+        try { return localStorage.getItem(key) || 'auto'; } catch (e) { return 'auto'; }
+    }
+
+    function apply(value) {
+        var theme = value === 'light' || value === 'dark' ? value : (dark.matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-bs-theme', theme);
+    }
+
+    apply(saved());
+    dark.addEventListener('change', function () { apply(saved()); });
+
+    // A settings page can show a theme without saving it:
+    // window.dispatchEvent(new CustomEvent('tablar:theme-change', {detail: {value: 'dark'}}))
+    window.addEventListener('tablar:theme-change', function (e) {
+        if (e.detail && typeof e.detail.value === 'string') { apply(e.detail.value); }
+    });
+
+    document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('[data-bs-theme-value]');
+        if (!trigger || trigger.matches('input, label')) { return; }
+        e.preventDefault();
+        var value = trigger.getAttribute('data-bs-theme-value');
+        try { localStorage.setItem(key, value); } catch (err) { /* the choice lasts for this page */ }
+        apply(value);
+    });
+})();
+</script>

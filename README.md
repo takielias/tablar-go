@@ -2,7 +2,7 @@
 
 [Tabler](https://tabler.io) admin layouts for [Laravel Go](https://laravel.com/go): a Go version of [takielias/tablar](https://github.com/takielias/tablar).
 
-**Early work, nothing is released yet.** The repository holds the foundation only. Layouts, the menu and the docs come next.
+**Early work, nothing is released yet.** The layouts are being built now. The menu, sign-in pages and the installer come later.
 
 ## Use
 
@@ -19,14 +19,21 @@ import (
 Packages: []laravel.Package{tablar.New()},
 ```
 
-Until the layouts arrive, a page can load the files itself:
+A page then fills the blocks of the layout:
 
 ```html
-<link rel="stylesheet" href="{{vendorAsset "tablar" "tablar.css"}}">
-<script type="module" src="{{vendorAsset "tablar" "tablar.js"}}"></script>
+{{template "tablar::page" .}}
+
+{{define "head"}}{{head "Users"}}{{end}}
+
+{{define "content"}}
+<div class="page-body"><div class="container-xl">…</div></div>
+{{end}}
 ```
 
-They hold Tabler, Bootstrap and the Tabler icons. Your app needs no Node and must not load Bootstrap again.
+Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
+
+[docs/layouts.md](docs/layouts.md) explains the two layouts, the blocks and the options.
 
 Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 

@@ -1,0 +1,12 @@
+{{- $theme := print tablarConfig.SidebarTheme -}}
+<aside class="{{tablarLayout.NavClass}}"{{with $theme}} data-bs-theme="{{.}}"{{end}}>
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="navbar-brand{{if not tablarConfig.Brand.DarkLogo}} navbar-brand-autodark{{end}}">{{template "tablar::partials.logo" $theme}}</div>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+            <ul class="navbar-nav pt-lg-3">{{template "tablar::partials.menu" .}}</ul>
+        </div>
+    </div>
+</aside>
