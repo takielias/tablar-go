@@ -251,6 +251,15 @@ func TestAHiddenChildDoesNotShowInItsParent(t *testing.T) {
 	}
 }
 
+func TestMenuTextsAreTranslated(t *testing.T) {
+	client := startMenu(t, []tablar.Item{{Text: "Users", URL: "/a"}, {Text: "Other", URL: "/b"}}, testapp.Options{
+		Env: map[string]string{"APP_LOCALE": "bn"}, Texts: map[string]string{"Users": "ব্যবহারকারী"},
+	})
+	if got := treeAt(client, "/"); got != "ব্যবহারকারী=/a Other=/b" {
+		t.Error(got)
+	}
+}
+
 func TestAMenuWithMistakesStopsTheApp(t *testing.T) {
 	for want, item := range map[string]tablar.Item{
 		`"without a text" needs a Text`:                      {URL: "/"},

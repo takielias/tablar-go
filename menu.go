@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/lang"
 	"go.laravel.com/urls"
 )
 
@@ -23,7 +24,7 @@ type Item struct {
 	// but no address and no children is hidden, until something is added in it.
 	Key string
 
-	// Text is what the visitor reads.
+	// Text is what the visitor reads. It is translated like {{__ "Text"}}.
 	Text string
 
 	// Icon holds the classes of a Tabler icon, such as "ti ti-users", and
@@ -227,6 +228,10 @@ func (m *Menu) links(ctx context.Context, items []Item) ([]menuLink, error) {
 			return nil, err
 		}
 		link := menuLink{Item: item, Children: children, Href: href}
+		link.Text = lang.Get(ctx, item.Text)
+		if item.Label != "" {
+			link.Label = lang.Get(ctx, item.Label)
+		}
 		link.Current = isCurrent(ctx, href)
 		link.Active = link.Current || m.matches(ctx, item) ||
 			slices.ContainsFunc(children, func(child menuLink) bool { return child.Active })
