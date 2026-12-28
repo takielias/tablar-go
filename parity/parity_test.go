@@ -6,6 +6,7 @@ package parity
 
 import (
 	"encoding/json"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -14,6 +15,10 @@ import (
 	"testing"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/pagination"
+	"go.laravel.com/routing"
+	"go.laravel.com/validation"
+	"go.laravel.com/web"
 
 	tablar "github.com/takielias/tablar-go"
 	"github.com/takielias/tablar-go/internal/htmlcmp"
@@ -77,6 +82,21 @@ func (p goPage) render(t *testing.T) string {
 	t.Helper()
 	options := testapp.Options{
 		Views: map[string]string{"page.html": p.view},
+		Web: func(route *routing.Router) {
+			route.Get("/page", func(r *web.Request) *web.Response {
+				var form validation.Errors
+				for _, message := range p.errors {
+					form.Add("field", message)
+				}
+				page := r.Page(10)
+				items := make([]int, min(page.Size, max(0, p.total-page.Offset())))
+
+				return web.View("page", map[string]any{
+					"Paginator": pagination.New(items, p.total, page),
+					"Status":    404, "Title": "Not Found", "Message": "Not Found",
+				}).WithErrors(&web.InputError{Fields: form})
+			})
+		},
 		Packages: []laravel.Package{tablar.New(likePHP, func(c *tablar.Config) {
 			if p.configure != nil {
 				p.configure(c)
@@ -87,7 +107,7 @@ func (p goPage) render(t *testing.T) string {
 	if p.user {
 		client = client.ActingAs(testapp.Ada)
 	}
-	html := client.Get("/page").AssertOK().Body
+	html := client.Get(fmt.Sprintf("/page?page=%d", max(1, p.page))).AssertOK().Body
 
 	return randomToken.ReplaceAllString(contentHash.ReplaceAllString(html, "?id=hash"), "${1}token${2}")
 }

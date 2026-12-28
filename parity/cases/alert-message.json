@@ -1,0 +1,6 @@
+{
+    "view": "tablar::common.alert",
+    "session": {
+        "message": "For your information"
+    }
+}

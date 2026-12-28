@@ -1,4 +1,26 @@
 {
+    "alert-close": [
+        "div: extra <button>",
+        "div: missing <a>",
+        "div[1]: extra <button>",
+        "div[1]: missing <a>",
+        "div[2]: extra <button>",
+        "div[2]: missing <a>",
+        "div[3]: extra <button>",
+        "div[3]: missing <a>"
+    ],
+    "alert-first-only": [
+        "extra <div> with text \"But the email failed\""
+    ],
+    "alert-space": [
+        "div > div: attribute class is \"d-flex gap-2\", want \"d-flex\"",
+        "div[1] > div: attribute class is \"d-flex gap-2\", want \"d-flex\"",
+        "div[2] > div: attribute class is \"d-flex gap-2\", want \"d-flex\"",
+        "div[3] > div: attribute class is \"d-flex gap-2\", want \"d-flex\""
+    ],
+    "alert-text": [
+        "div > div > div[2]: extra text \"The disk is nearly full\""
+    ],
     "brand": [
         "html > body > div[1] > aside > div: extra <div>",
         "html > body > div[1] > aside > div: missing <h1>",
@@ -11,6 +33,14 @@
     "empty-parts": [
         "html > body > div[1] > aside > div > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > header[1] > div > div: missing <div>"
+    ],
+    "error-page": [
+        "html > body > div: extra <div> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
+        "html > body > div: missing <div> with text \"Oops… You just found an error page We are sorry but the page…\"",
+        "html > body > div[1] > div > div > div > div[2] > a: attribute href is \"http://example.com/\", want \"./.\"",
+        "html > body: missing <script> with text \"document.addEventListener('click', function (event) { var tr…\"",
+        "html > head > title: text is \"Not Found · Test app\", want \"404\"",
+        "html > head: extra <script> with text \"(function () { var key = 'tablar.theme'; var dark = window.m…\""
     ],
     "footer-text": [
         "footer > div > div > div[2] > ul > li[2]: extra text \"v1.2.3\"",
@@ -37,6 +67,52 @@
     "own-files": [
         "html > body: extra <script>",
         "html > head: extra <link>"
+    ],
+    "page-links": [
+        "ul > li[11]: extra <span> with text \"10\"",
+        "ul > li[11]: extra attribute aria-current with \"page\"",
+        "ul > li[11]: missing <a> with text \"10\"",
+        "ul > li[12] > a: extra attribute rel with \"next\"",
+        "ul > li[12]: extra <span> with text \"Next\"",
+        "ul > li[12]: extra attribute aria-disabled with \"true\"",
+        "ul > li[12]: missing <a> with text \"Next\"",
+        "ul > li[15] > a: extra attribute rel with \"next\"",
+        "ul > li[1] > a: attribute aria-disabled is missing, want \"true\"",
+        "ul > li[1] > a: attribute tabindex is missing, want \"-1\"",
+        "ul > li[1] > a: extra attribute rel with \"prev\"",
+        "ul > li[1]: extra <span> with text \"Previous\"",
+        "ul > li[1]: extra attribute aria-disabled with \"true\"",
+        "ul > li[1]: missing <a> with text \"Previous\"",
+        "ul > li[2]: extra <span> with text \"1\"",
+        "ul > li[2]: extra attribute aria-current with \"page\"",
+        "ul > li[2]: missing <a> with text \"1\"",
+        "ul > li[3]: extra <span> with text \"2\"",
+        "ul > li[3]: extra attribute aria-current with \"page\"",
+        "ul > li[3]: missing <a> with text \"2\"",
+        "ul > li[5] > a: extra attribute rel with \"next\"",
+        "ul > li[8]: extra <span> with text \"10\"",
+        "ul > li[8]: extra attribute aria-current with \"page\"",
+        "ul > li[8]: missing <a> with text \"10\""
+    ],
+    "page-numbers": [
+        "ul > li[10]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[11]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[12] > a: attribute class is \"page-link text-nowrap\", want \"page-link\"",
+        "ul > li[12]: attribute class is \"d-md-block d-none disabled page-item\", want \"disabled page-item\"",
+        "ul > li[13]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[14]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[15] > a: attribute class is \"page-link text-nowrap\", want \"page-link\"",
+        "ul > li[1] > a: attribute class is \"page-link text-nowrap\", want \"page-link\"",
+        "ul > li[2]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[3]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[4]: attribute class is \"d-md-block d-none disabled page-item\", want \"disabled page-item\"",
+        "ul > li[4]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[5] > a: attribute class is \"page-link text-nowrap\", want \"page-link\"",
+        "ul > li[5]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[6]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[7]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[8]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",
+        "ul > li[9]: attribute class is \"d-md-block d-none page-item\", want \"page-item\""
     ],
     "sign-out": [
         "html > body > div[1] > aside > div > div[1] > div[3] > div > form: attribute id is missing, want \"logout-form\"",

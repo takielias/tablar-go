@@ -1,0 +1,7 @@
+{
+    "view": "tablar::common.alert",
+    "session": {
+        "success": "It is saved",
+        "error": "But the email failed"
+    }
+}

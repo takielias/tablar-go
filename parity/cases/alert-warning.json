@@ -1,0 +1,6 @@
+{
+    "view": "tablar::common.alert",
+    "session": {
+        "warning": "The disk is nearly full"
+    }
+}

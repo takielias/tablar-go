@@ -99,6 +99,9 @@ array_map(unlink(...), glob("$golden/*.html"));
 foreach (glob(dirname(__DIR__).'/cases/*.json') as $file) {
     $case = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     $name = basename($file, '.json');
-    file_put_contents("$golden/$name.html", trim(render($work, $name, $case))."\n");
+    $html = str_replace("\r\n", "\n", trim(render($work, $name, $case)));
+    // The drawing on the error page has no clear licence, so don't save it.
+    $html = preg_replace('~(<svg class="img"[^>]*>).*?(</svg>)~s', '$1$2', $html);
+    file_put_contents("$golden/$name.html", "$html\n");
     echo "$name\n";
 }

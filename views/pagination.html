@@ -1,0 +1,28 @@
+{{- /*
+Takes a paginator, and prints nothing when there is only one page. A phone has
+no room for the numbers of the other pages.
+*/ -}}
+{{- with tablarPages .}}{{if or .Previous .Next -}}
+{{if .Total}}<p class="m-0 text-muted">Showing <span>{{.From}}</span> to <span>{{.To}}</span> of <span>{{.Total}}</span> entries</p>{{end}}
+<ul class="pagination m-0 ms-auto">
+    {{- if .Previous}}
+    <li class="page-item"><a class="page-link text-nowrap" href="{{.Previous}}" rel="prev"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="15 6 9 12 15 18"/></svg> Previous</a></li>
+    {{- else}}
+    <li class="page-item disabled" aria-disabled="true"><span class="page-link text-nowrap"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="15 6 9 12 15 18"/></svg> Previous</span></li>
+    {{- end}}
+    {{- range .Links}}
+    {{- if .Active}}
+    <li class="page-item active" aria-current="page"><span class="page-link">{{.Label}}</span></li>
+    {{- else if .URL}}
+    <li class="page-item d-none d-md-block"><a class="page-link" href="{{.URL}}">{{.Label}}</a></li>
+    {{- else}}
+    <li class="page-item disabled d-none d-md-block" aria-disabled="true"><span class="page-link">{{.Label}}</span></li>
+    {{- end}}
+    {{- end}}
+    {{- if .Next}}
+    <li class="page-item"><a class="page-link text-nowrap" href="{{.Next}}" rel="next">Next <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="9 6 15 12 9 18"/></svg></a></li>
+    {{- else}}
+    <li class="page-item disabled" aria-disabled="true"><span class="page-link text-nowrap">Next <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="9 6 15 12 9 18"/></svg></span></li>
+    {{- end}}
+</ul>
+{{- end}}{{end}}

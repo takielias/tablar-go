@@ -20,6 +20,8 @@ func (c Config) funcs(ctx context.Context) template.FuncMap {
 		"tablarLayout": func() (layoutSpec, error) { return c.layoutOf(ctx) },
 		"tablarUser":   func() UserInfo { return c.user(ctx) },
 		"tablarLinks":  func() (Links, error) { return c.Links.resolve(ctx) },
+		"tablarAlerts": newAlerts,
+		"tablarPages":  newPages,
 		"tablarVite": func() (template.HTML, error) {
 			if len(c.ViteEntries) == 0 {
 				return "", nil
