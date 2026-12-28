@@ -2,13 +2,17 @@ package tablar
 
 import (
 	"cmp"
+	"context"
 	"errors"
 	"fmt"
+	"html/template"
 	"maps"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
+
+	"go.laravel.com/urls"
 )
 
 // Item is a link in the menu, or, when it has Children, a heading that opens
@@ -60,6 +64,14 @@ func (m *Menu) start(items []Item) error {
 	m.items = m.insert(nil, 0, items)
 
 	return m.err()
+}
+
+// menuLink is an item as one visitor sees it on one page. The menu views read
+// it.
+type menuLink struct {
+	Item
+	Children []menuLink
+	Href     string
 }
 
 // insert returns siblings with items added at i. It keeps copies, so that later
@@ -162,7 +174,66 @@ func refusedAttr(name string) string {
 	return ""
 }
 
+// links returns what the visitor of ctx sees of items.
+func (m *Menu) links(ctx context.Context, items []Item) ([]menuLink, error) {
+	var links []menuLink
+	for _, item := range items {
+		children, err := m.links(ctx, item.Children)
+		if err != nil {
+			return nil, err
+		}
+		if len(children) == 0 && (len(item.Children) > 0 || item.Route == "" && item.URL == "") {
+			continue
+		}
+		href, err := item.href(ctx)
+		if err != nil {
+			return nil, err
+		}
+		link := menuLink{Item: item, Children: children, Href: href}
+		if len(children) > 0 {
+			link.Attrs = withoutToggleAttrs(item.Attrs)
+		}
+		links = append(links, link)
+	}
+
+	return links, nil
+}
+
+// withoutToggleAttrs leaves out the attributes that open and close the
+// children, which the view sets.
+func withoutToggleAttrs(attrs map[string]any) map[string]any {
+	attrs = maps.Clone(attrs)
+	maps.DeleteFunc(attrs, func(name string, _ any) bool {
+		return slices.Contains([]string{"type", "role", "aria-expanded", "data-bs-toggle", "data-bs-auto-close"}, strings.ToLower(name))
+	})
+
+	return attrs
+}
+
+func (i Item) href(ctx context.Context) (string, error) {
+	if i.Route == "" {
+		if i.URL == "" {
+			return "", nil
+		}
+
+		return urls.To(ctx, i.URL), nil
+	}
+	link, err := urls.Route(ctx, i.Route, i.Params...)
+	if err != nil {
+		return "", fmt.Errorf("tablar: the menu item %q: %w", i.Text, err)
+	}
+
+	return link, nil
+}
+
 // err returns everything that is wrong with the menu.
 func (m *Menu) err() error {
 	return errors.Join(slices.Concat(m.errs, repeatedKeys(m.items, map[string]bool{}))...)
+}
+
+// funcs returns the template function that the menu views call.
+func (m *Menu) funcs(ctx context.Context) template.FuncMap {
+	return template.FuncMap{
+		"tablarMenu": func() ([]menuLink, error) { return m.links(ctx, m.items) },
+	}
 }

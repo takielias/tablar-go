@@ -5,10 +5,62 @@ import (
 	"testing"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
 
 	tablar "github.com/takielias/tablar-go"
 	"github.com/takielias/tablar-go/internal/testapp"
 )
+
+// tree prints the menu that a view gets as Text=address, with
+// its children in brackets.
+const tree = `{{define "items"}}{{range .}} {{.Text}}={{.Href}}{{if .Children}}[{{template "items" .Children}} ]{{end}}{{end}}{{end -}}
+{{template "items" tablarMenu}}`
+
+// startMenu starts an app that shows the tree of its menu at every address. A
+// page below /none has no route, and one below /forbidden is a 403.
+func startMenu(t *testing.T, items []tablar.Item, options testapp.Options) *laraveltest.Client {
+	t.Helper()
+	show := func(*web.Request) *web.Response { return web.View("tree", nil) }
+	routes := options.Web
+	options.Web = func(route *routing.Router) {
+		route.Get("/users", show).Name("users.index")
+		route.Get("/users/{user}", show).Name("users.show")
+		route.Get("/forbidden/{page}", func(*web.Request) *web.Response { return web.Abort(403) }).Name("forbidden")
+		route.Get("/show/{path...}", show)
+		route.Get("/", show).Name("home")
+		if routes != nil {
+			routes(route)
+		}
+	}
+	options.Views = map[string]string{"errors/403.html": tree, "errors/404.html": tree, "tree.html": tree}
+	for _, name := range []string{"home", "about", "menu", "admin"} {
+		options.Views[name+".html"] = tree
+	}
+
+	return start(t, options, func(c *tablar.Config) { c.Menu = items })
+}
+
+func treeAt(client *laraveltest.Client, address string) string {
+	return strings.TrimSpace(strings.ReplaceAll(client.Get(address).Body, "http://example.com", ""))
+}
+
+// These are the cases of BuilderTest in the PHP package about addresses.
+func TestMenuAddresses(t *testing.T) {
+	client := startMenu(t, []tablar.Item{
+		{Text: "Home", URL: "/"},
+		{Text: "About", URL: "/about", Children: []tablar.Item{{Text: "Test", URL: "/test"}}},
+		{Text: "Users", Route: "users.index"},
+		{Text: "User", Route: "users.show", Params: []any{"user", 7, "tab", "log"}},
+		{Text: "Tabler", URL: "https://tabler.io/icons"},
+		{Text: "Mail", URL: "mailto:ada@example.com"},
+	}, testapp.Options{})
+	want := "Home=/ About=/about[ Test=/test ] Users=/users User=/users/7?tab=log Tabler=https://tabler.io/icons Mail=mailto:ada@example.com"
+	if got := treeAt(client, "/"); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
 
 func TestAMenuWithMistakesStopsTheApp(t *testing.T) {
 	for want, item := range map[string]tablar.Item{
@@ -37,5 +89,19 @@ func TestAMenuWithMistakesStopsTheApp(t *testing.T) {
 				t.Errorf("got %v", err)
 			}
 		})
+	}
+}
+
+func TestAnItemWithoutChildrenIsHidden(t *testing.T) {
+	client := startMenu(t, []tablar.Item{{Text: "Reports", Key: "reports"}, {Text: "Home", URL: "/"}}, testapp.Options{})
+	if got := treeAt(client, "/users"); got != "Home=/" {
+		t.Error(got)
+	}
+}
+
+func TestAnUnknownRouteStopsThePage(t *testing.T) {
+	client := startMenu(t, []tablar.Item{{Text: "A", Route: "nope"}}, testapp.Options{})
+	if got := client.Get("/users").Status; got != 500 {
+		t.Errorf("status %d", got)
 	}
 }
