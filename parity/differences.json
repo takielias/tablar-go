@@ -1,13 +1,17 @@
 {
     "alert-close": [
-        "div: extra <button>",
-        "div: missing <a>",
-        "div[1]: extra <button>",
-        "div[1]: missing <a>",
-        "div[2]: extra <button>",
-        "div[2]: missing <a>",
-        "div[3]: extra <button>",
-        "div[3]: missing <a>"
+        "div > a: attribute aria-label is \"Close\", want \"close\"",
+        "div > a: extra attribute type with \"button\"",
+        "div > a: tag is <button>, want <a>",
+        "div[1] > a: attribute aria-label is \"Close\", want \"close\"",
+        "div[1] > a: extra attribute type with \"button\"",
+        "div[1] > a: tag is <button>, want <a>",
+        "div[2] > a: attribute aria-label is \"Close\", want \"close\"",
+        "div[2] > a: extra attribute type with \"button\"",
+        "div[2] > a: tag is <button>, want <a>",
+        "div[3] > a: attribute aria-label is \"Close\", want \"close\"",
+        "div[3] > a: extra attribute type with \"button\"",
+        "div[3] > a: tag is <button>, want <a>"
     ],
     "alert-first-only": [
         "extra <div> with text \"But the email failed\""
@@ -22,7 +26,6 @@
         "div > div > div[2]: extra text \"The disk is nearly full\""
     ],
     "bengali": [
-        "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"মেনু খুলুন বা বন্ধ করুন\"",
         "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute title is \"ডার্ক মোড চালু করুন\", want \"Enable dark mode\"",
         "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"ডার্ক মোড চালু করুন\"",
         "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute title is \"লাইট মোড চালু করুন\", want \"Enable light mode\"",
@@ -34,10 +37,18 @@
         "html > body > div[1] > header[1] > div > div > div[3] > div: missing <a> with text \"লগ আউট\""
     ],
     "brand": [
-        "html > body > div[1] > aside > div: extra <div>",
-        "html > body > div[1] > aside > div: missing <h1>",
-        "html > body > div[1] > header[1] > div: extra <div>",
-        "html > body > div[1] > header[1] > div: missing <h1>"
+        "html > body > div[1] > aside > div > h1 > a > img: attribute alt is \"Test app\", want \"http://example.com/Test app\"",
+        "html > body > div[1] > aside > div > h1 > a > img: attribute src is \"http://example.com/assets/logo.svg\", want \"http://example.com/assets/tablar-logo.png\"",
+        "html > body > div[1] > aside > div > h1 > a > img: attribute width is missing, want \"110\"",
+        "html > body > div[1] > aside > div > h1 > a: attribute href is \"http://example.com/\", want \"#\"",
+        "html > body > div[1] > aside > div > h1 > a: extra attribute aria-label with \"Test app\"",
+        "html > body > div[1] > aside > div > h1: tag is <div>, want <h1>",
+        "html > body > div[1] > header[1] > div > h1 > a > img: attribute alt is \"Test app\", want \"http://example.com/Test app\"",
+        "html > body > div[1] > header[1] > div > h1 > a > img: attribute src is \"http://example.com/assets/logo.svg\", want \"http://example.com/assets/tablar-logo.png\"",
+        "html > body > div[1] > header[1] > div > h1 > a > img: attribute width is missing, want \"110\"",
+        "html > body > div[1] > header[1] > div > h1 > a: attribute href is \"http://example.com/\", want \"#\"",
+        "html > body > div[1] > header[1] > div > h1 > a: extra attribute aria-label with \"Test app\"",
+        "html > body > div[1] > header[1] > div > h1: tag is <div>, want <h1>"
     ],
     "demo-dialog": [
         "html > body: missing <div> with text \"New report Name Report type Simple Provide only basic data n…\""
@@ -75,7 +86,8 @@
     "navigation-button": [
         "html > body > div[1] > header[1] > div > button: extra attribute aria-controls with \"navbar-menu\"",
         "html > body > div[1] > header[1] > div > button: extra attribute aria-expanded with \"false\"",
-        "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"Toggle navigation\""
+        "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"Toggle navigation\"",
+        "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"মেনু খুলুন বা বন্ধ করুন\""
     ],
     "own-files": [
         "html > body: extra <script>",
@@ -100,30 +112,30 @@
         "p: text is \"Showing 91 to 95 of 95 entries\", want \"Showing\""
     ],
     "page-links": [
-        "ul > li[11]: extra <span> with text \"10\"",
+        "ul > li[11] > a: attribute href is missing, want \"#\"",
+        "ul > li[11] > a: tag is <span>, want <a>",
         "ul > li[11]: extra attribute aria-current with \"page\"",
-        "ul > li[11]: missing <a> with text \"10\"",
+        "ul > li[12] > a: attribute href is missing, want \"#\"",
         "ul > li[12] > a: extra attribute rel with \"next\"",
-        "ul > li[12]: extra <span> with text \"Next\"",
+        "ul > li[12] > a: tag is <span>, want <a>",
         "ul > li[12]: extra attribute aria-disabled with \"true\"",
-        "ul > li[12]: missing <a> with text \"Next\"",
         "ul > li[15] > a: extra attribute rel with \"next\"",
         "ul > li[1] > a: attribute aria-disabled is missing, want \"true\"",
+        "ul > li[1] > a: attribute href is missing, want \"#\"",
         "ul > li[1] > a: attribute tabindex is missing, want \"-1\"",
         "ul > li[1] > a: extra attribute rel with \"prev\"",
-        "ul > li[1]: extra <span> with text \"Previous\"",
+        "ul > li[1] > a: tag is <span>, want <a>",
         "ul > li[1]: extra attribute aria-disabled with \"true\"",
-        "ul > li[1]: missing <a> with text \"Previous\"",
-        "ul > li[2]: extra <span> with text \"1\"",
+        "ul > li[2] > a: attribute href is missing, want \"#\"",
+        "ul > li[2] > a: tag is <span>, want <a>",
         "ul > li[2]: extra attribute aria-current with \"page\"",
-        "ul > li[2]: missing <a> with text \"1\"",
-        "ul > li[3]: extra <span> with text \"2\"",
+        "ul > li[3] > a: attribute href is missing, want \"#\"",
+        "ul > li[3] > a: tag is <span>, want <a>",
         "ul > li[3]: extra attribute aria-current with \"page\"",
-        "ul > li[3]: missing <a> with text \"2\"",
         "ul > li[5] > a: extra attribute rel with \"next\"",
-        "ul > li[8]: extra <span> with text \"10\"",
-        "ul > li[8]: extra attribute aria-current with \"page\"",
-        "ul > li[8]: missing <a> with text \"10\""
+        "ul > li[8] > a: attribute href is missing, want \"#\"",
+        "ul > li[8] > a: tag is <span>, want <a>",
+        "ul > li[8]: extra attribute aria-current with \"page\""
     ],
     "page-numbers": [
         "ul > li[10]: attribute class is \"d-md-block d-none page-item\", want \"page-item\"",

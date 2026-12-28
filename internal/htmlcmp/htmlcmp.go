@@ -115,7 +115,7 @@ func diffChildren(place string, want, got *node) []string {
 				cost[i][j] = alone * (len(w) - i)
 			default:
 				cost[i][j] = alone + min(cost[i+1][j], cost[i][j+1])
-				if w[i].tag == g[j].tag {
+				if canPair(w[i], g[j]) {
 					cost[i][j] = min(cost[i][j], pairCost(w[i], g[j])+cost[i+1][j+1])
 				}
 			}
@@ -128,13 +128,16 @@ func diffChildren(place string, want, got *node) []string {
 	}
 	for i, j := 0, 0; i < len(w) || j < len(g); {
 		switch {
-		case i < len(w) && j < len(g) && w[i].tag == g[j].tag && cost[i][j] == pairCost(w[i], g[j])+cost[i+1][j+1]:
+		case i < len(w) && j < len(g) && canPair(w[i], g[j]) && cost[i][j] == pairCost(w[i], g[j])+cost[i+1][j+1]:
 			if w[i].tag == "" {
 				if w[i].text != g[j].text {
 					report("text is %s, want %s", quote(g[j].text), quote(w[i].text))
 				}
 			} else {
 				inside := strings.TrimPrefix(place+" > "+position(w, i), " > ")
+				if w[i].tag != g[j].tag {
+					diffs = append(diffs, fmt.Sprintf("%s: tag is <%s>, want <%s>", inside, g[j].tag, w[i].tag))
+				}
 				diffs = append(diffs, diffAttrs(inside, w[i].attrs, g[j].attrs)...)
 				diffs = append(diffs, diffChildren(inside, w[i], g[j])...)
 			}
@@ -152,6 +155,12 @@ func diffChildren(place string, want, got *node) []string {
 	return diffs
 }
 
+// canPair reports whether two nodes may stand for each other: elements with the
+// same tag, or two that differ in little more than their tag.
+func canPair(want, got *node) bool {
+	return want.tag == got.tag || want.tag != "" && got.tag != "" && pairCost(want, got) < 2*alone
+}
+
 // alone is the cost of a child that is missing or extra. A pair costs less than
 // two of those when it has the same text, the same kinds of children or a class
 // in common. Other elements with a class are not a pair.
@@ -161,6 +170,12 @@ func pairCost(want, got *node) int {
 	wantClass, wantAny := want.attrs["class"]
 	gotClass, gotAny := got.attrs["class"]
 	switch {
+	case want.tag != got.tag:
+		if sharesClass(wantClass, gotClass) {
+			return 3
+		}
+
+		return 2*alone + 1
 	case equal(want, got):
 		return 0
 	case want.allText() == got.allText() && (want.allText() != "" || sameTags(want.children, got.children)):
@@ -168,13 +183,17 @@ func pairCost(want, got *node) int {
 	case !wantAny || !gotAny:
 		return 3
 	}
-	for _, class := range strings.Fields(wantClass) {
-		if slices.Contains(strings.Fields(gotClass), class) {
-			return 2
-		}
+	if sharesClass(wantClass, gotClass) {
+		return 2
 	}
 
 	return 2*alone + 1
+}
+
+func sharesClass(want, got string) bool {
+	return slices.ContainsFunc(strings.Fields(want), func(class string) bool {
+		return slices.Contains(strings.Fields(got), class)
+	})
 }
 
 func sameTags(a, b []*node) bool {
