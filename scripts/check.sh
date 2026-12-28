@@ -30,12 +30,17 @@ no_replace() {
     }
 }
 
+example() {
+    (cd example && go mod tidy -diff && go vet ./... && go test ./...)
+}
+
 check format formatted
 check go.mod no_replace
 check tidy go mod tidy -diff
 check vet go vet ./...
 check staticcheck go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 check tests go test -race -shuffle=on ./...
+check example example
 check vulnerabilities go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
 if ((${#failed[@]})); then

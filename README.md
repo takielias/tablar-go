@@ -37,6 +37,14 @@ Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no 
 
 Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 
+## See it
+
+```shell
+scripts/demo.sh         # then open http://localhost:8000
+```
+
+The example app shows both layouts, light and dark, a guest and a user, alerts, page links and error pages. It is a module of its own in `example/`, so your app doesn't download it.
+
 ## Work on it
 
 You need Go 1.27 or later.
