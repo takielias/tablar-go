@@ -56,6 +56,14 @@ scripts/check.sh        # everything CI checks for the Go code
 go test -race ./...     # tests only
 ```
 
+The browser tests open the example app in Chromium, Firefox and WebKit, on a desktop and a phone-sized screen. You need Node 24 for them:
+
+```shell
+scripts/check-browser.sh
+```
+
+WebKit is the engine of Safari, but it is not Safari itself. Look at a real Mac and iPhone too before a release.
+
 Every week CI also tests with the newest Laravel Go, both the last release and the development branch. To do so yourself:
 
 ```shell
