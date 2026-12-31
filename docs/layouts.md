@@ -127,14 +127,6 @@ The views follow the language of the request, and come in English and Bengali. T
 
 [lang/bn.json](../lang/bn.json) holds every text there is to translate.
 
-## Content Security Policy
-
-Every script that Tablar prints carries the nonce of the page, and no view has inline event handlers. Give your own scripts the nonce too:
-
-```html
-<script nonce="{{cspNonce}}">…</script>
-```
-
 ## The menu
 
 [menu.md](menu.md) explains the menu.
@@ -143,7 +135,11 @@ Messages, page links and error pages are in [messages.md](messages.md).
 
 ## Replace a view
 
-A file in `resources/views/vendor/tablar` replaces the view of the same name in this package. Replace the smallest one that does the job, because you then have to follow later changes to it yourself.
+A file in `resources/views/vendor/tablar` replaces the view of the same name in this package. Replace the smallest one that does the job, because you then have to follow later changes to it yourself. This copies one into your app:
+
+```shell
+laravel vendor:publish tablar partials.logo
+```
 
 | File | Shows |
 | --- | --- |

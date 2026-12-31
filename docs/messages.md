@@ -55,6 +55,8 @@ Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add th
 {{template "tablar::errors.minimal" .}}
 ```
 
+An app made by `laravel new` shows its error pages with React instead. To use yours, remove the line `ErrorPage: "Error",` from `bootstrap/app.go`.
+
 Laravel sets the title of an error page itself, in English in every language. The message on the page is translated.
 
 An address without a route has no session, so its 404 page shows the header of a guest, also to somebody who is signed in. To change that, give the web routes a fallback:

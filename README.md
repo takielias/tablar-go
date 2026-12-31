@@ -2,11 +2,11 @@
 
 [Tabler](https://tabler.io) admin layouts for [Laravel Go](https://laravel.com/go): a Go version of [takielias/tablar](https://github.com/takielias/tablar).
 
-**Early work, nothing is released yet.** The layouts and the menu are ready to try. Sign-in pages and the installer come later.
+**Early work, nothing is released yet.** The layouts and the menu are ready to try. Sign-in pages come later.
 
 ## Use
 
-The import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
+[docs/install.md](docs/install.md) goes from a new app to a page with a menu and a form. In short, the import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
 
 ```go
 import (
@@ -33,9 +33,15 @@ A page then fills the blocks of the layout:
 
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
-[docs/layouts.md](docs/layouts.md) explains the two layouts, the blocks and the options. [docs/menu.md](docs/menu.md) explains the menu. [docs/messages.md](docs/messages.md) covers alerts, page links and error pages.
+- [Install](docs/install.md)
+- [Layouts](docs/layouts.md): the two layouts, the blocks and the options
+- [The menu](docs/menu.md)
+- [Alerts, page links and error pages](docs/messages.md)
+- [Forms and dialogs](docs/forms.md)
+- [Run it](docs/running.md): files, an app below a path, and a Content Security Policy
+- [Coming from Tablar for PHP](docs/from-php.md)
 
-Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
+Components for forms, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
 
 ## See it
 
