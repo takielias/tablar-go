@@ -29,6 +29,10 @@
         var value = trigger.getAttribute('data-bs-theme-value');
         try { localStorage.setItem(key, value); } catch (err) { /* the choice lasts for this page */ }
         apply(value);
+        // The switch that was used is hidden now, so its counterpart takes the focus.
+        if (!trigger.getClientRects().length) {
+            trigger.parentElement.querySelectorAll('[data-bs-theme-value]').forEach(function (other) { other.focus(); });
+        }
     });
 })();
 </script>

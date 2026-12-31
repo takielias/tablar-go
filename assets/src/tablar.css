@@ -14,6 +14,73 @@ body.modal-open {
     padding-right: 0 !important;
 }
 
+/* The link that jumps over the menu shows only while it has the focus. */
+.skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1080;
+}
+
+/* The colors below give text a contrast of at least 4.5 with what is behind it.
+   In the dark theme, Tabler shows links and quiet text in the colors of the light one. */
+[data-bs-theme=dark] {
+    --tblr-link-color: color-mix(in srgb, var(--tblr-primary), white 40%);
+    --tblr-link-hover-color: color-mix(in srgb, var(--tblr-primary), white 55%);
+    --tblr-muted: var(--tblr-gray-400);
+}
+
+/* Tabler has one fixed blue here, for both themes. */
+.btn-link {
+    color: var(--tblr-link-color);
+}
+
+.btn-link:hover {
+    color: var(--tblr-link-hover-color);
+}
+
+/* Tabler's text on red is not quite white. */
+:root,
+[data-bs-theme] {
+    --tblr-danger-fg: #fff;
+    --tblr-red-fg: #fff;
+    --tblr-pink-fg: #fff;
+}
+
+/* Under the mouse, Tabler makes these buttons lighter and not darker. */
+:root,
+[data-bs-theme] {
+    --tblr-primary-darken: color-mix(in srgb, var(--tblr-primary), black 20%);
+    --tblr-danger-darken: color-mix(in srgb, var(--tblr-danger), black 20%);
+}
+
+:is(#navbar-menu, #sidebar-menu) .dropdown-item:hover {
+    color: var(--tblr-body-color);
+}
+
+/* Tabler has white text on every color, also on the light ones. */
+.alert-important:is(.alert-success, .alert-warning) {
+    color: var(--tblr-dark);
+}
+
+.alert-important .btn-close {
+    --tblr-btn-close-opacity: 0.85;
+    --tblr-btn-close-hover-opacity: 1;
+}
+
+.menu-label {
+    --tblr-success-fg: var(--tblr-dark);
+    --tblr-warning-fg: var(--tblr-dark);
+    --tblr-info-fg: var(--tblr-dark);
+    --tblr-azure-fg: var(--tblr-dark);
+    --tblr-orange-fg: var(--tblr-dark);
+    --tblr-yellow-fg: var(--tblr-dark);
+    --tblr-lime-fg: var(--tblr-dark);
+    --tblr-green-fg: var(--tblr-dark);
+    --tblr-teal-fg: var(--tblr-dark);
+    --tblr-cyan-fg: var(--tblr-dark);
+}
+
 /* The menu marks the page in it with the same colors at every level and width.
    Tabler has a dark grey for a phone and a sidebar, on which text is hard to read. */
 :is(#navbar-menu, #sidebar-menu) .dropdown-item.active {

@@ -26,11 +26,6 @@
         "div > div > div[2]: extra text \"The disk is nearly full\""
     ],
     "bengali": [
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute title is \"ডার্ক মোড চালু করুন\", want \"Enable dark mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"ডার্ক মোড চালু করুন\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute title is \"লাইট মোড চালু করুন\", want \"Enable light mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: extra attribute aria-label with \"লাইট মোড চালু করুন\"",
-        "html > body > div[1] > header[1] > div > div > div[3] > a: attribute aria-label is \"ব্যবহারকারীর মেনু খুলুন\", want \"Open user menu\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[1]: text is \"প্রোফাইল\", want \"Profile\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[2]: text is \"সেটিংস\", want \"Settings\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"লগ আউট\"",
@@ -54,13 +49,13 @@
         "html > body: missing <div> with text \"New report Name Report type Simple Provide only basic data n…\""
     ],
     "empty-parts": [
+        "html > body > div[1] > aside > div > div[1] > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > aside > div > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > header[1] > div > div: missing <div>"
     ],
     "error-page": [
         "html > body > div: extra <div> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
         "html > body > div: missing <div> with text \"Oops… You just found an error page We are sorry but the page…\"",
-        "html > body > div[1] > div > div > div > div[2] > a: attribute href is \"http://example.com/\", want \"./.\"",
         "html > body: missing <script> with text \"document.addEventListener('click', function (event) { var tr…\"",
         "html > head > title: text is \"Not Found · Test app\", want \"404\"",
         "html > head > title: text is \"Not Found · Test app\", want \"Test app\"",
@@ -79,9 +74,15 @@
     ],
     "header-beside-sidebar": [
         "html > body > div[1] > header > div > div[1]: attribute class is \"flex-row ms-auto navbar-nav order-md-last\", want \"flex-row navbar-nav order-md-last\"",
-        "html > body > div[1] > header > div > div[1]: extra <div> with text \"Source code Help & support\"",
         "html > body > div[1] > header > div: missing <button>",
         "html > body > div[1] > header > div: missing <div>"
+    ],
+    "main-landmark": [
+        "html > body > div: tag is <main>, want <div>",
+        "html > body > div[1] > div: extra <main> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
+        "html > body > div[1] > div: extra <main> with text \"Hello\"",
+        "html > body > div[1] > div: missing <div> with text \"404 Oops… You just found an error page Not Found Take me hom…\"",
+        "html > body > div[1] > div: missing <p> with text \"Hello\""
     ],
     "menu-button": [
         "* > ul > li[*] > a: attribute class is \"dropdown-toggle nav-link w-100\", want \"dropdown-toggle mb-2 nav-link\"",
@@ -186,6 +187,9 @@
         "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"Toggle navigation\"",
         "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"মেনু খুলুন বা বন্ধ করুন\""
     ],
+    "one-header": [
+        "html > body > div[1] > header[2]: tag is <div>, want <header>"
+    ],
     "own-files": [
         "html > body: extra <script>",
         "html > head: extra <link>"
@@ -268,38 +272,70 @@
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"Log Out\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div: missing <a> with text \"Log Out\""
     ],
+    "skip-link": [
+        "html > body > div[1]: extra <a> with text \"Skip to content\"",
+        "html > body > div[1]: extra <a> with text \"মূল অংশে যান\""
+    ],
+    "theme-button": [
+        "html > body > div[1] > aside > div > div[1] > div[1]: attribute class is \"d-flex me-3\", want \"d-lg-flex d-none me-3 nav-item\"",
+        "html > body > div[1] > aside > div > div[1] > div[1]: extra <button>",
+        "html > body > div[1] > aside > div > div[1]: extra <div>",
+        "html > body > div[1] > aside > div > div[1]: missing <div>",
+        "html > body > div[1] > header > div > div[1] > div[1]: attribute class is \"d-md-flex d-none me-3 nav-item\", want \"d-md-flex d-none\"",
+        "html > body > div[1] > header > div > div[1] > div[1]: extra <div> with text \"Source code Help & support\"",
+        "html > body > div[1] > header > div > div[1] > div[1]: missing <a>",
+        "html > body > div[1] > header > div > div[1]: extra <div>",
+        "html > body > div[1] > header[1] > div > div: extra <div>"
+    ],
     "theme-script": [
         "html > head > script: extra attribute nonce with \"\"",
         "html > head > script: text is \"(function () { var key = 'tablar.theme'; var dark = window.m…\", want \"(function () { var media = window.matchMedia ? window.matchM…\""
-    ],
-    "theme-switch": [
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > aside > div > div[1] > div[2] > a[2]: extra attribute aria-label with \"Enable light mode\"",
-        "html > body > div[1] > aside > div > div[1] > div[2]: attribute class is \"d-flex me-3\", want \"d-lg-flex d-none\"",
-        "html > body > div[1] > aside > div > div[1] > div[2]: attribute class is \"d-flex\", want \"d-lg-flex d-none\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header > div > div[1] > div[1] > a[2]: extra attribute aria-label with \"Enable light mode\"",
-        "html > body > div[1] > header > div > div[1] > div[1]: attribute class is \"d-flex me-3\", want \"d-md-flex d-none\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[1]: extra attribute aria-label with \"Enable dark mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute data-bs-placement is missing, want \"bottom\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: attribute data-bs-toggle is missing, want \"tooltip\"",
-        "html > body > div[1] > header[1] > div > div > div[2] > a[2]: extra attribute aria-label with \"Enable light mode\"",
-        "html > body > div[1] > header[1] > div > div > div[2]: attribute class is \"d-flex me-3\", want \"d-md-flex d-none\"",
-        "html > body > div[1] > header[1] > div > div > div[2]: attribute class is \"d-flex\", want \"d-md-flex d-none\""
     ],
     "user-details": [
         "html > body > div[1] > aside > div > div[1] > div[3] > a > span: text is \"AL\", want \"SE\"",
         "html > body > div[1] > header > div > div[1] > div[2] > a > span: text is \"AL\", want \"SE\"",
         "html > body > div[1] > header[1] > div > div > div[3] > a > span: text is \"AL\", want \"SE\""
+    ],
+    "user-menu-button": [
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > div > div[2]: attribute class is \"d-block mt-1 small text-muted\", want \"mt-1 small text-muted\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > div > div[2]: tag is <span>, want <div>",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > div: extra <span> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > div: missing <div> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > div: tag is <span>, want <div>",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a > span: extra attribute aria-hidden with \"true\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: attribute aria-label is missing, want \"Open user menu\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: attribute class is \"d-flex lh-1 nav-link p-0 text-reset text-start\", want \"d-flex lh-1 nav-link p-0 text-reset\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: attribute href is missing, want \"#\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: extra <span> with text \"Open user menu\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: extra attribute aria-expanded with \"false\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: extra attribute type with \"button\"",
+        "html > body > div[1] > aside > div > div[1] > div[3] > a: tag is <button>, want <a>",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > div > div[2]: attribute class is \"d-block mt-1 small text-muted\", want \"mt-1 small text-muted\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > div > div[2]: tag is <span>, want <div>",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > div: extra <span> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > div: missing <div> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > div: tag is <span>, want <div>",
+        "html > body > div[1] > header > div > div[1] > div[2] > a > span: extra attribute aria-hidden with \"true\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: attribute aria-label is missing, want \"Open user menu\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: attribute class is \"d-flex lh-1 nav-link p-0 text-reset text-start\", want \"d-flex lh-1 nav-link p-0 text-reset\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: attribute href is missing, want \"#\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: extra <span> with text \"Open user menu\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: extra attribute aria-expanded with \"false\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: extra attribute type with \"button\"",
+        "html > body > div[1] > header > div > div[1] > div[2] > a: tag is <button>, want <a>",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > div > div[2]: attribute class is \"d-block mt-1 small text-muted\", want \"mt-1 small text-muted\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > div > div[2]: tag is <span>, want <div>",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > div: extra <span> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > div: missing <div> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > div: tag is <span>, want <div>",
+        "html > body > div[1] > header[1] > div > div > div[3] > a > span: extra attribute aria-hidden with \"true\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: attribute aria-label is missing, want \"Open user menu\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: attribute class is \"d-flex lh-1 nav-link p-0 text-reset text-start\", want \"d-flex lh-1 nav-link p-0 text-reset\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: attribute href is missing, want \"#\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: extra <span> with text \"Open user menu\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: extra <span> with text \"ব্যবহারকারীর মেনু খুলুন\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: extra attribute aria-expanded with \"false\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: extra attribute type with \"button\"",
+        "html > body > div[1] > header[1] > div > div > div[3] > a: tag is <button>, want <a>"
     ]
 }
