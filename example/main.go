@@ -1,5 +1,5 @@
 // The example app shows every part of tablar-go. Start it with
-// scripts/demo.sh. It has no database and keeps nothing on disk.
+// scripts/demo.sh, which also creates its SQLite database.
 package main
 
 import (
@@ -10,12 +10,15 @@ import (
 	"html/template"
 	"io/fs"
 	"os"
+	"time"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/db"
+	"go.laravel.com/db/sqlite"
 	"go.laravel.com/lang"
-	"go.laravel.com/pagination"
+	"go.laravel.com/model"
 	"go.laravel.com/routing"
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
@@ -29,35 +32,54 @@ var files embed.FS
 func main() {
 	key := make([]byte, 32)
 	rand.Read(key)
-	os.Setenv("APP_KEY", "base64:"+base64.StdEncoding.EncodeToString(key))
-	os.Setenv("APP_NAME", "Tablar example")
-	os.Setenv("APP_DEBUG", "false") // so that errors show their page and not the details
+	for name, value := range map[string]string{
+		"APP_ENV":      "local",
+		"APP_KEY":      "base64:" + base64.StdEncoding.EncodeToString(key),
+		"APP_NAME":     "Tablar example",
+		"APP_DEBUG":    "false", // so that errors show their page and not the details
+		"DATABASE_URL": "sqlite:database.sqlite",
+	} {
+		if _, set := os.LookupEnv(name); !set {
+			os.Setenv(name, value)
+		}
+	}
 
-	laravel.Run(options())
+	laravel.Run(options(os.Getenv("EXAMPLE_PATH")))
 }
 
-func options() laravel.Options {
+// options returns the app. All of its pages are below base, such as "/shop", or
+// at the root when base is empty.
+func options(base string) laravel.Options {
 	views, err := fs.Sub(files, "views")
 	if err != nil {
 		panic(err)
 	}
 
 	return laravel.Options{
-		Packages: []laravel.Package{tablar.New(configure)},
-		Views:    views,
-		Users:    []laravel.UserProvider{laravel.Users[User](users{})},
+		Packages:   []laravel.Package{tablar.New(func(c *tablar.Config) { configure(c, base) })},
+		Views:      views,
+		Drivers:    []db.Driver{sqlite.Driver},
+		Migrations: migrations,
+		Seeders:    seeders,
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(auth.Session[User]{}, web.MiddlewareFunc(applyChoices))
 		},
-		Register:  changeMenu,
-		Routes:    laravel.Routes{Web: routes},
-		ViewFuncs: viewFuncs,
+		Register: changeMenu,
+		Routes: laravel.Routes{Web: func(route *routing.Router, _ *config.Config) {
+			route.Prefix(base).Group(routes)
+		}},
+		ViewFuncs: func(context.Context) template.FuncMap {
+			return template.FuncMap{
+				"manageApp":  func() auth.Ability[User] { return manageApp },
+				"deleteUser": deleteUser,
+			}
+		},
 	}
 }
 
-func configure(c *tablar.Config) {
-	c.Menu = menu
-	c.Brand.Logo, c.Brand.DarkLogo = "/logo/light", "/logo/dark"
+func configure(c *tablar.Config, base string) {
+	c.Menu = menu(base)
+	c.Brand.URL, c.Brand.Logo, c.Brand.DarkLogo = base+"/", base+"/logo/light", base+"/logo/dark"
 	c.Version = "Example v1.0"
 	c.HeaderButtons = []tablar.Button{
 		{Text: "Source code", URL: "https://github.com/takielias/tablar-go", Icon: "ti ti-brand-github"},
@@ -87,64 +109,77 @@ func applyChoices(r *web.Request, next web.Next) *web.Response {
 	return next(r.WithContext(lang.WithLocale(r, choice("lang", "en", "bn"))))
 }
 
-// viewFuncs gives switch.html the people to choose from.
-func viewFuncs(ctx context.Context) template.FuncMap {
-	type person struct {
-		*User
-		Now bool
-	}
-
-	return template.FuncMap{"people": func() []person {
-		var list []person
-		for _, user := range people {
-			list = append(list, person{user, auth.ID(ctx) == user.Email})
-		}
-
-		return list
-	}}
-}
-
-func routes(route *routing.Router, _ *config.Config) {
-	route.Get("/", func(*web.Request) *web.Response { return web.View("home", nil) }).Name("home")
-	route.Get("/users", showUsers).Name("users")
-	route.Get("/reports/{name}", page("Report")).Name("reports")
-	route.Get("/from-code", page("Added from code")).Name("code")
-	route.Get("/admin/{name}", func(r *web.Request) *web.Response {
-		if err := auth.Authorize(r, manageApp); err != nil {
-			return web.Fail(err)
-		}
-
-		return page("Only for admins")(r)
-	}).Name("admin")
-	route.Get("/profile", page("Profile")).Name("profile")
-	route.Get("/settings", page("Settings")).Name("settings")
+func routes(route *routing.Router) {
+	route.Get("/parts", func(*web.Request) *web.Response { return web.View("parts", nil) }).Name("parts")
 	route.Get("/logo/{theme}", logo)
-
-	route.Post("/login/{email}", func(r *web.Request) *web.Response {
-		user, err := users{}.Find(r, r.PathValue("email"))
-		if err != nil {
-			return web.Abort(404)
-		}
-		if err := auth.Login(r, user, false); err != nil {
-			return web.Fail(err)
-		}
-
-		return web.Back()
+	route.Post("/logout", signOut).Name("logout")
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", func(*web.Request) *web.Response { return web.View("login", nil) }).Name("login")
+		route.Post("/login", signIn)
 	})
-	route.Post("/logout", func(r *web.Request) *web.Response {
-		if err := auth.Logout(r); err != nil {
-			return web.Fail(err)
+
+	// The menu hides these from guests, but only this middleware keeps guests
+	// out of the pages.
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/", showDashboard).Name("dashboard")
+		route.Get("/users", listUsers).Name("users.index")
+		route.Get("/users/{user}/edit", editUser).Name("users.edit")
+		route.Put("/users/{user}", updateUser).Name("users.update")
+		route.Delete("/users/{user}", destroyUser).Name("users.destroy")
+		route.Get("/reports/{name}", page("Report")).Name("reports")
+		route.Get("/from-code", page("Added from code")).Name("code")
+		route.Get("/profile", page("Profile")).Name("profile")
+		route.Get("/settings", page("Settings")).Name("settings")
+		route.Get("/admin/{name}", func(r *web.Request) *web.Response {
+			if err := auth.Authorize(r, manageApp); err != nil {
+				return web.Fail(err)
+			}
+
+			return page("Only for admins")(r)
+		}).Name("admin")
+	})
+
+	route.Post("/alert/{kind}", showAlert).Name("alert")
+	route.Get("/error/{status}", func(r *web.Request) *web.Response {
+		if r.PathValue("status") == "500" {
+			return web.Abort(500)
 		}
 
-		return web.Back()
-	}).Name("logout")
-
-	route.Post("/alert/{kind}", showAlert)
-	route.Get("/error/500", func(*web.Request) *web.Response { return web.Abort(500) })
+		return web.Abort(404)
+	}).Name("error")
 
 	// Without this, the page for an unknown address wouldn't know who is signed
 	// in, and would show the menu of a guest.
 	route.Fallback(func(*web.Request) *web.Response { return web.Abort(404) })
+}
+
+func showDashboard(r *web.Request) *web.Response {
+	type number struct {
+		Title string
+		Value int
+	}
+	users := model.Query[User]()
+	all, err := users.Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	admins, err := users.WhereEq("admin", true).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	recent, err := users.WhereGt("created_at", time.Now().AddDate(0, 0, -30)).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	newest, err := users.Latest("created_at").Limit(5).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("dashboard", map[string]any{
+		"Numbers": []number{{"Users", all}, {"Admins", admins}, {"Joined in the last 30 days", recent}},
+		"Newest":  newest,
+	})
 }
 
 func page(title string) web.Handler {
@@ -155,7 +190,7 @@ func page(title string) web.Handler {
 
 func showAlert(r *web.Request) *web.Response {
 	texts := map[string]string{
-		"message": "The example app keeps nothing on disk.",
+		"message": "This app is an example.",
 		"success": "The user is saved.",
 		"warning": "The disk is nearly full.",
 		"error":   "The email could not be sent.",
@@ -183,21 +218,6 @@ func showAlert(r *web.Request) *web.Response {
 	return back
 }
 
-// showUsers makes up 195 users. With ?total= there are more or fewer.
-func showUsers(r *web.Request) *web.Response {
-	total := 195
-	if r.URL.Query().Get("total") == "few" {
-		total = 8
-	}
-	page := r.Page(10)
-	var numbers []int
-	for number := page.Offset() + 1; number <= min(total, page.Offset()+page.Size); number++ {
-		numbers = append(numbers, number)
-	}
-
-	return web.View("users", map[string]any{"Users": pagination.New(numbers, total, page).WithQueryString()})
-}
-
 func logo(r *web.Request) *web.Response {
 	color := "#182433"
 	if r.PathValue("theme") == "dark" {
@@ -209,48 +229,3 @@ func logo(r *web.Request) *web.Response {
 		`<text x="38" y="22" font-family="sans-serif" font-size="18" font-weight="600" fill="`+color+`">Example</text></svg>`).
 		WithHeader("Content-Type", "image/svg+xml")
 }
-
-// User is a member or an admin.
-type User struct {
-	Name, Email string
-	Admin       bool
-}
-
-// Role describes what the user may do.
-func (u User) Role() string {
-	if u.Admin {
-		return "admin"
-	}
-
-	return "member"
-}
-
-func (u User) AuthIdentifier() string    { return u.Email }
-func (u User) AuthPassword() string      { return "" }
-func (u User) AuthRememberToken() string { return "" }
-
-var people = []*User{
-	{Name: "Ada Lovelace", Email: "ada@example.com"},
-	{Name: "Grace Hopper", Email: "grace@example.com", Admin: true},
-}
-
-type users struct{}
-
-func (users) Find(_ context.Context, id string) (*User, error) {
-	for _, user := range people {
-		if user.Email == id {
-			return user, nil
-		}
-	}
-
-	return nil, auth.ErrUserNotFound
-}
-
-func (u users) FindForLogin(ctx context.Context, login string) (*User, error) {
-	return u.Find(ctx, login)
-}
-func (u users) FindByEmail(ctx context.Context, email string) (*User, error) {
-	return u.Find(ctx, email)
-}
-func (users) UpdatePassword(context.Context, *User, string) error      { return nil }
-func (users) UpdateRememberToken(context.Context, *User, string) error { return nil }

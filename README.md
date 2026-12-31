@@ -43,7 +43,9 @@ Form inputs, cards and dialogs will be a separate package, [tablar-kit-go](https
 scripts/demo.sh         # then open http://localhost:8000
 ```
 
-The example app shows both layouts, light and dark, the menu of a guest, a member and an admin, alerts, page links and error pages. It is a module of its own in `example/`, so your app doesn't download it.
+The example app has a sign-in page, a dashboard, and a list of users that admins can edit and delete. It also shows both layouts, light and dark, alerts and error pages. Sign in as `grace@example.com`, an admin, or `ada@example.com`, a member. The password is `password`. Its SQLite database starts new each time.
+
+The example is a module of its own in `example/`, so your app doesn't download it.
 
 ## Work on it
 

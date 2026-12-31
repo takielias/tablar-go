@@ -8,13 +8,17 @@
 </div>
 <div class="page-body">
     <div class="container-xl">
+        {{template "tablar::alerts" .}}
         <div class="card">
-            <div class="table-responsive">
+            <div class="table-responsive position-relative">
                 <table class="table table-vcenter card-table">
-                    <thead><tr><th>Number</th><th>Name</th><th>Email</th></tr></thead>
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th>{{if can manageApp}}<th><span class="visually-hidden">Actions</span></th>{{end}}</tr></thead>
                     <tbody>
                         {{range .Users.Items}}
-                        <tr><td>{{.}}</td><td>User {{.}}</td><td class="text-secondary">user{{.}}@example.com</td></tr>
+                        <tr>
+                            <td>{{.Name}}</td><td>{{.Email}}</td><td>{{.Role}}</td><td>{{.CreatedAt.Format "2 January 2006"}}</td>
+                            {{if can manageApp}}<td class="text-end"><a href="{{route "users.edit" .ID}}" aria-label="Edit {{.Name}}">Edit</a></td>{{end}}
+                        </tr>
                         {{end}}
                     </tbody>
                 </table>

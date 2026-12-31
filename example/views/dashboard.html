@@ -1,0 +1,42 @@
+{{template "tablar::page" .}}
+
+{{define "head"}}{{head "Dashboard"}}{{end}}
+
+{{define "content"}}
+<div class="page-header d-print-none">
+    <div class="container-xl"><h1 class="page-title">Dashboard</h1></div>
+</div>
+<div class="page-body">
+    <div class="container-xl">
+        {{template "tablar::alerts" .}}
+        <div class="row row-cards">
+            {{range .Numbers}}
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="subheader">{{.Title}}</div>
+                        <div class="h1 mb-0">{{.Value}}</div>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Newest users</h2></div>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+                            <tbody>
+                                {{range .Newest}}
+                                <tr><td>{{.Name}}</td><td>{{.Email}}</td><td>{{.CreatedAt.Format "2 January 2006"}}</td></tr>
+                                {{end}}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer"><a href="{{route "users.index"}}">All users</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
