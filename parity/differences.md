@@ -66,6 +66,7 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 | `classes_body` has no effect, because the layouts print a plain `<body>` | `BodyClass` works |
 | `tablar::pagination` fails with a paginator that doesn't count its items | It shows Previous and Next |
 | The title of an error page is a `<p>` | It is an `<h1>` that looks the same, so screen readers find it |
+| A long menu at the top makes the whole page wider than the screen, and the last items open outside it | The menu goes on to the next line, and those items open to the left |
 | A layout that doesn't exist gives an empty page | The app doesn't start, and the error lists the names. A view or a handler with a wrong name gives an error |
 | `layout_light_sidebar` also works in `vertical-transparent`, and makes white text on a white page | The sidebar follows the page there |
 | `layout_light_topbar` only works in the condensed layout | That layout, and this option, come in a later version |
