@@ -16,9 +16,10 @@ What is different to work with:
 | `title`, `title_prefix`, `title_postfix` | `APP_NAME` in `.env`, and `{{head "Users"}}` in a page |
 | `logo`, `logo_img_alt` | `Brand.Logo`, `Brand.DarkLogo` and `Brand.Name` |
 | `dashboard_url` | `Brand.URL` |
-| `layout` | `Layout`, with the same names. `condensed`, `navbar-overlap` and `rtl` are not there yet |
+| `layout` | `Layout`, with the same names. `rtl` comes in v0.2.0, as an option for every layout |
 | `@extends('tablar::page', ['layout' => 'fluid'])` | `{{define "layout"}}fluid{{end}}` in the view, or `tablar.UseLayout` in the handler |
 | `layout_light_sidebar` | `SidebarTheme` |
+| `layout_light_topbar` | `TopbarTheme`, in every layout with a bar at the top |
 | `layout_enable_top_header` | `SidebarHeader`, now on by default |
 | `sticky_top_nav_bar` | `StickyTop` |
 | `classes_body` | `BodyClass` |
@@ -31,7 +32,7 @@ What is different to work with:
 | `vite` | `ViteEntries`, only for files of your own |
 | `views_path` | A file in `resources/views/vendor/tablar` |
 | `bottom_title`, `use_route_url` | Not needed |
-| `layout_light_topbar`, `enable_notifications` | Not there yet |
+| `enable_notifications` | Not there yet |
 | `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | Sign-in pages are not there yet. [Sign in and sign out](sign-in.md) shows how to make one |
 | `livewire` | Not there |
 
