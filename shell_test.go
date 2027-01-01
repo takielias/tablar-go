@@ -128,8 +128,9 @@ func TestLayouts(t *testing.T) {
 
 func TestWrongConfigurationIsReported(t *testing.T) {
 	for want, configure := range map[string]func(*tablar.Config){
-		`there's no layout named "vertcal", choose one of: boxed, combo, fluid, fluid-vertical, horizontal, navbar-sticky, vertical, vertical-right, vertical-transparent`: func(c *tablar.Config) { c.Layout = "vertcal" },
+		`there's no layout named "vertcal", choose one of: boxed, combo, condensed, fluid, fluid-vertical, horizontal, navbar-overlap, navbar-sticky, vertical, vertical-right, vertical-transparent`: func(c *tablar.Config) { c.Layout = "vertcal" },
 		`SidebarTheme is "blue", want "light", "dark" or nothing`: func(c *tablar.Config) { c.SidebarTheme = "blue" },
+		`TopbarTheme is "blue", want "light", "dark" or nothing`:  func(c *tablar.Config) { c.TopbarTheme = "blue" },
 	} {
 		options := testapp.Build(testapp.Options{Packages: []laravel.Package{tablar.New(configure)}})
 		if _, err := laravel.New(options); err == nil || !strings.Contains(err.Error(), want) {
@@ -155,13 +156,31 @@ func TestOptions(t *testing.T) {
 		has       []string
 		hasNot    []string
 	}{
-		"body class":         {func(c *tablar.Config) { c.BodyClass = "one two" }, []string{`<body class="one two">`}, nil},
-		"no body class":      {func(*tablar.Config) {}, []string{"<body>"}, nil},
-		"both body classes":  {func(c *tablar.Config) { c.Layout = "boxed"; c.BodyClass = "one" }, []string{`<body class="layout-boxed one">`}, nil},
-		"all sticky":         {func(c *tablar.Config) { c.Layout = "navbar-sticky" }, []string{`<div class="sticky-top"><header`}, nil},
-		"sticky top":         {func(c *tablar.Config) { c.StickyTop = true }, []string{`d-print-none sticky-top"`}, nil},
-		"sidebar like page":  {func(c *tablar.Config) { c.Layout = "vertical" }, []string{`navbar-expand-lg">`}, nil},
-		"dark sidebar":       {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarTheme = "dark" }, []string{`navbar-expand-lg" data-bs-theme="dark">`}, nil},
+		"body class":        {func(c *tablar.Config) { c.BodyClass = "one two" }, []string{`<body class="one two">`}, nil},
+		"no body class":     {func(*tablar.Config) {}, []string{"<body>"}, nil},
+		"both body classes": {func(c *tablar.Config) { c.Layout = "boxed"; c.BodyClass = "one" }, []string{`<body class="layout-boxed one">`}, nil},
+		"all sticky":        {func(c *tablar.Config) { c.Layout = "navbar-sticky" }, []string{`<div class="sticky-top"><header`}, nil},
+		"sticky top":        {func(c *tablar.Config) { c.StickyTop = true }, []string{`d-print-none sticky-top"`}, nil},
+		"sidebar like page": {func(c *tablar.Config) { c.Layout = "vertical" }, []string{`navbar-expand-lg">`}, nil},
+		"dark sidebar":      {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarTheme = "dark" }, []string{`navbar-expand-lg" data-bs-theme="dark">`}, nil},
+		"dark top bar": {
+			func(c *tablar.Config) { c.TopbarTheme = "dark"; c.Brand.Logo, c.Brand.DarkLogo = "/a.svg", "/b.svg" },
+			[]string{`d-print-none" data-bs-theme="dark">`, `<div class="navbar-expand-md" data-bs-theme="dark">`, "/b.svg"},
+			[]string{"/a.svg"},
+		},
+		"dark bar beside the sidebar": {
+			func(c *tablar.Config) { c.Layout = "vertical"; c.TopbarTheme = "dark" },
+			[]string{`navbar-expand-lg">`, `d-lg-flex d-print-none" data-bs-theme="dark">`}, nil,
+		},
+		"one bar": {
+			func(c *tablar.Config) { c.Layout = "condensed"; c.StickyTop = true },
+			[]string{`<header class="navbar navbar-expand-xl d-print-none sticky-top">`, `id="navbar-menu"`, "</header>"},
+			[]string{`<div class="navbar-expand-md"`, "data-bs-theme="},
+		},
+		"overlap is dark and not sticky": {
+			func(c *tablar.Config) { c.Layout = "navbar-overlap"; c.StickyTop = true; c.TopbarTheme = "light" },
+			[]string{`navbar-overlap" data-bs-theme="dark">`}, nil,
+		},
 		"clear sidebar":      {func(c *tablar.Config) { c.Layout = "vertical-transparent"; c.SidebarTheme = "dark" }, []string{`navbar-transparent">`}, []string{`data-bs-theme="dark"`}},
 		"no sidebar header":  {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarHeader = false }, []string{"<aside"}, []string{"<header"}},
 		"combo has a header": {func(c *tablar.Config) { c.Layout = "combo"; c.SidebarHeader = false }, []string{"<aside", "<header"}, nil},

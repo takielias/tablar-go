@@ -80,6 +80,7 @@ func options(base string) laravel.Options {
 func configure(c *tablar.Config, base string) {
 	c.Menu = menu(base)
 	c.Brand.URL, c.Brand.Logo, c.Brand.DarkLogo = base+"/", base+"/logo/light", base+"/logo/dark"
+	c.TopbarTheme = tablar.Theme(os.Getenv("EXAMPLE_TOPBAR"))
 	c.Version = "Example v1.0"
 	c.HeaderButtons = []tablar.Button{
 		{Text: "Source code", URL: "https://github.com/takielias/tablar-go", Icon: "ti ti-brand-github"},
@@ -100,6 +101,8 @@ var layouts = []layout{
 	{string(tablar.LayoutBoxed), "Top, in a box"},
 	{string(tablar.LayoutFluid), "Top, full width"},
 	{string(tablar.LayoutNavbarSticky), "Top, always in view"},
+	{string(tablar.LayoutCondensed), "Top, in one bar"},
+	{string(tablar.LayoutNavbarOverlap), "Top, behind the page"},
 	{string(tablar.LayoutVertical), "Menu at the side"},
 	{string(tablar.LayoutFluidVertical), "Side, full width"},
 	{string(tablar.LayoutVerticalRight), "Side, on the right"},

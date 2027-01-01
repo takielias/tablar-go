@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const example = (port, path = '') => ({
+const example = (port, path = '', topbar = '') => ({
     command: `go run . migrate:fresh --seed && go run . serve --port=${port}`,
     cwd: '../example',
-    env: { GOWORK: 'off', APP_ENV: 'testing', DATABASE_URL: `sqlite:browser-${port}.sqlite`, EXAMPLE_PATH: path },
+    env: { GOWORK: 'off', APP_ENV: 'testing', DATABASE_URL: `sqlite:browser-${port}.sqlite`, EXAMPLE_PATH: path, EXAMPLE_TOPBAR: topbar },
     url: `http://localhost:${port}${path}/login`,
     timeout: 180_000,
 })
@@ -19,6 +19,7 @@ export default defineConfig({
     webServer: [
         example(4801),
         example(4802, '/shop'),
+        example(4804, '', 'dark'),
         { command: 'node proxy.js 4803 4802', url: 'http://localhost:4803' },
     ],
 

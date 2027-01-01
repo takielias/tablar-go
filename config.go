@@ -2,6 +2,7 @@ package tablar
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 
@@ -25,6 +26,11 @@ type Config struct {
 	// SidebarTheme keeps the sidebar light or dark. By default it follows the
 	// rest of the page.
 	SidebarTheme Theme
+
+	// TopbarTheme keeps the bar at the top light or dark, also the one beside a
+	// sidebar. By default it follows the rest of the page. In LayoutNavbarOverlap
+	// the bar is always dark.
+	TopbarTheme Theme
 
 	// SidebarHeader shows a bar above the page beside the sidebar on large screens.
 	// It holds the header buttons, the theme switch and the user menu, which
@@ -53,7 +59,8 @@ type Config struct {
 	// UserLinks are the addresses in the user menu.
 	UserLinks UserLinks
 
-	// StickyTop keeps the top bar in view while the page scrolls.
+	// StickyTop keeps the top bar in view while the page scrolls, except in
+	// LayoutNavbarOverlap.
 	StickyTop bool
 
 	// BodyClass holds extra classes for the body element.
@@ -125,6 +132,14 @@ const (
 	ThemeDark  Theme = "dark"
 )
 
+func (t Theme) check(field string) error {
+	if !slices.Contains([]Theme{"", ThemeLight, ThemeDark}, t) {
+		return fmt.Errorf("%s is %q, want %q, %q or nothing", field, t, ThemeLight, ThemeDark)
+	}
+
+	return nil
+}
+
 // defaults returns the configuration before the app changes it.
 func defaults(app *laravel.Registrar) Config {
 	return Config{
@@ -139,9 +154,6 @@ func (c Config) check() error {
 	if _, err := c.Layout.spec(); err != nil {
 		return err
 	}
-	if !slices.Contains([]Theme{"", ThemeLight, ThemeDark}, c.SidebarTheme) {
-		return fmt.Errorf("SidebarTheme is %q, want %q, %q or nothing", c.SidebarTheme, ThemeLight, ThemeDark)
-	}
 
-	return nil
+	return errors.Join(c.SidebarTheme.check("SidebarTheme"), c.TopbarTheme.check("TopbarTheme"))
 }

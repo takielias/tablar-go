@@ -27,6 +27,13 @@ const (
 	// LayoutNavbarSticky is LayoutHorizontal with the navigation always in view.
 	LayoutNavbarSticky Layout = "navbar-sticky"
 
+	// LayoutCondensed has the brand, the menu and the user in one bar at the top.
+	LayoutCondensed Layout = "condensed"
+
+	// LayoutNavbarOverlap is LayoutCondensed with a dark bar that reaches behind
+	// the start of the page.
+	LayoutNavbarOverlap Layout = "navbar-overlap"
+
 	// LayoutVertical has the navigation in a sidebar.
 	LayoutVertical Layout = "vertical"
 
@@ -55,6 +62,13 @@ type layoutSpec struct {
 	// Sticky keeps the whole navigation in view.
 	Sticky bool
 
+	// OneBar has the menu in the same bar as the brand.
+	OneBar bool
+
+	// Overlap shows the page on top of the bar. The bar is then always dark, and
+	// can't stay in view, because it would cover the page.
+	Overlap bool
+
 	Sidebar bool
 
 	// Header is the bar beside the sidebar, also without SidebarHeader.
@@ -67,6 +81,7 @@ type layoutSpec struct {
 
 const (
 	topClass  = "navbar navbar-expand-md d-print-none"
+	oneClass  = "navbar navbar-expand-xl d-print-none"
 	sideClass = "navbar navbar-vertical navbar-expand-lg"
 )
 
@@ -75,6 +90,8 @@ var layouts = map[Layout]layoutSpec{
 	LayoutBoxed:               {NavClass: topClass, BodyClass: "layout-boxed"},
 	LayoutFluid:               {NavClass: topClass, BodyClass: "layout-fluid"},
 	LayoutNavbarSticky:        {NavClass: topClass, Sticky: true},
+	LayoutCondensed:           {NavClass: oneClass, OneBar: true},
+	LayoutNavbarOverlap:       {NavClass: oneClass + " navbar-overlap", OneBar: true, Overlap: true},
 	LayoutVertical:            {NavClass: sideClass, Sidebar: true},
 	LayoutFluidVertical:       {NavClass: sideClass, Sidebar: true, BodyClass: "layout-fluid"},
 	LayoutVerticalRight:       {NavClass: sideClass + " navbar-right", Sidebar: true},
