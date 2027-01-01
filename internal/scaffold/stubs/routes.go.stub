@@ -19,7 +19,13 @@ func Auth(route *routing.Router) {
 	})
 	route.Post("/logout", signin.Logout).Name("logout")
 
-	// A link in an email has to work for a user who is signed in, too.
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/email/verify", signin.ShowVerifyEmail).Name("verification.notice")
+		route.Post("/email/verify", signin.SendVerificationLink).Middleware(perMinute(6, "send-verification")).Name("verification.send")
+		route.Get("/email/verify/{id}/{hash}", signin.VerifyEmail).Middleware(perMinute(6, "verify-email")).Name("verification.verify")
+	})
+
+	// This link in an email has to work for a user who is signed in, too.
 	route.Get("/forgot-password", signin.ShowForgotPassword).Name("password.request")
 	route.Post("/forgot-password", signin.SendResetLink).Middleware(perMinute(6, "forgot-password")).Name("password.email")
 	route.Get("/reset-password/{token}", signin.ShowResetPassword).Name("password.reset")

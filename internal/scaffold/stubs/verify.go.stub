@@ -1,0 +1,47 @@
+package signin
+
+import (
+	"errors"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/lang"
+	"go.laravel.com/urls"
+	"go.laravel.com/web"
+
+	"app/models"
+)
+
+func ShowVerifyEmail(r *web.Request) *web.Response {
+	user := r.User[models.User]()
+	if user.HasVerifiedEmail() {
+		return auth.RedirectIntended(home(r))
+	}
+
+	return web.View("tablar::auth.verify-email", map[string]any{"Email": user.Email})
+}
+
+func SendVerificationLink(r *web.Request) *web.Response {
+	user := r.User[models.User]()
+	if user.HasVerifiedEmail() {
+		return auth.RedirectIntended(home(r))
+	}
+	if err := auth.SendVerificationLink(r, user); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("verification.notice").With("success", lang.Get(r, "We sent a new link to your email address."))
+}
+
+// VerifyEmail opens from the link in the email, which is only for the user who got it.
+func VerifyEmail(r *web.Request) *web.Response {
+	_, err := auth.VerifyEmail[models.User](r)
+	if errors.Is(err, urls.ErrExpired) || errors.Is(err, urls.ErrInvalidSignature) || errors.Is(err, auth.ErrInvalidVerificationLink) {
+		return web.RedirectRoute("verification.notice").
+			With("error", lang.Get(r, "This link has expired or belongs to another account. Send a new one."))
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return auth.RedirectIntended(home(r)).With("success", lang.Get(r, "Your email address is verified."))
+}

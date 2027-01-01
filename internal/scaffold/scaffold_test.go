@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	user = "package models\n\ntype User struct{}\n"
+	user = "package models\n\ntype User struct {\n\tName, Email, Password string\n\tEmailVerifiedAt *time.Time\n}\n"
 	web  = "package routes\n\nfunc Web(route *routing.Router) {\n\troute.Get(\"/\", welcome.Show)\n}\n"
 )
 
@@ -169,6 +169,7 @@ func TestWritesNothingWhenSomethingIsInTheWay(t *testing.T) {
 		"a function Auth":  {"routes/more.go", "package routes\n\nfunc Auth() {}\n", "routes/more.go, which has an Auth of its own"},
 		"the user's mail":  {"models/user_mail.go", "package models\n", "models/user_mail.go"},
 		"no User":          {"models/user.go", "package models\n", "need the type User"},
+		"a smaller User":   {"models/user.go", "package models\n\ntype User struct{ Name, Email, Password string }\n", "need the field EmailVerifiedAt"},
 		"a broken Go file": {"routes/more.go", "package", "routes"},
 		"no go.mod module": {"go.mod", "go 1.27\n", "no module line"},
 	} {

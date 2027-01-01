@@ -37,6 +37,7 @@ var files = map[string]string{
 	handlers + "/login.go":    "login.go.stub",
 	handlers + "/register.go": "register.go.stub",
 	handlers + "/password.go": "password.go.stub",
+	handlers + "/verify.go":   "verify.go.stub",
 	routes + "/auth.go":       "routes.go.stub",
 }
 
@@ -47,6 +48,16 @@ var userMethods = []struct{ name, code string }{
 	{"MailAddress", `// MailAddress is where the user gets email.
 func (u User) MailAddress() mail.Address {
 	return mail.Address{Name: u.Name, Email: u.Email}
+}
+`},
+	{"HasVerifiedEmail", `// HasVerifiedEmail reports whether the user opened the link in our email.
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+`},
+	{"EmailForVerification", `// EmailForVerification is the address that a link verifies.
+func (u User) EmailForVerification() string {
+	return u.Email
 }
 `},
 }
@@ -166,6 +177,11 @@ func (a *app) prepare() error {
 	if !slices.ContainsFunc(parsed, func(file goFile) bool { return file.declares("User") }) {
 		return errors.New("the sign-in pages need the type User in the folder models, as in a new Laravel app")
 	}
+	for _, field := range []string{"Name", "Email", "EmailVerifiedAt", "Password"} {
+		if !slices.ContainsFunc(parsed, func(file goFile) bool { return file.userHolds(field) }) {
+			return fmt.Errorf("the sign-in pages need the field %s in the type User, as in a new Laravel app", field)
+		}
+	}
 	var missing []string
 	for _, method := range userMethods {
 		if !slices.ContainsFunc(parsed, func(file goFile) bool { return file.userHas(method.name) }) {
@@ -264,6 +280,26 @@ func (f goFile) declares(name string) bool {
 
 		return false
 	})
+}
+
+// userHolds reports whether the file has the type User with the field.
+func (f goFile) userHolds(field string) bool {
+	found := false
+	ast.Inspect(f.syntax, func(node ast.Node) bool {
+		declared, ok := node.(*ast.TypeSpec)
+		if !ok || declared.Name.Name != "User" {
+			return true
+		}
+		if fields, ok := declared.Type.(*ast.StructType); ok {
+			found = slices.ContainsFunc(fields.Fields.List, func(list *ast.Field) bool {
+				return slices.ContainsFunc(list.Names, func(name *ast.Ident) bool { return name.Name == field })
+			})
+		}
+
+		return false
+	})
+
+	return found
 }
 
 // userHas reports whether the file has the method for the type User.
