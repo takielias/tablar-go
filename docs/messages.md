@@ -38,6 +38,12 @@ Give the view a paginator, for example in the footer of a card:
 
 It works with every paginator of Laravel. One that counts its items also shows the page numbers and "Showing 11 to 20 of 95 entries". When everything fits on one page, the view prints nothing. To leave out the footer too, put `{{if gt .Users.LastPage 1}}` around it. A phone shows only the number of the current page.
 
+The links keep only the number of the page. When the address has more, such as a search or a category, add `WithQueryString()` in the handler. Otherwise page 2 shows everything again:
+
+```go
+return web.View("products", map[string]any{"Products": products.WithQueryString()})
+```
+
 ## Error pages
 
 Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add these two files to your app.
