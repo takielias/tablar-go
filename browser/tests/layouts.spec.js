@@ -66,6 +66,28 @@ test('the sticky navigation stays in view, and a long menu scrolls', async ({ pa
     await page.waitForURL('/error/404')
 })
 
+for (const layout of topLayouts) {
+    test(`a long menu with three levels stays on the screen, ${layout}`, async ({ page, browserName }) => {
+        onlyMain(layout, browserName)
+        await page.goto(`/users?layout=${layout}`)
+        await openMenu(page)
+        await menu(page).getByRole('button', { name: 'Reports' }).evaluate((button) => {
+            for (let i = 0; i < 7; i++) {
+                button.parentElement.parentElement.append(button.parentElement.cloneNode(true))
+            }
+        })
+        for (let i = 0; i < 8; i++) {
+            await menu(page).getByRole('button', { name: 'Reports' }).nth(i).click()
+            await menu(page).getByRole('button', { name: 'Sales' }).filter({ visible: true }).click()
+            const link = menu(page).getByRole('link', { name: 'By country' }).filter({ visible: true })
+            await link.scrollIntoViewIfNeeded()
+            await expect(link).toBeInViewport({ ratio: 1 })
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+            await menu(page).getByRole('button', { name: 'Reports' }).nth(i).click()
+        }
+    })
+}
+
 test('the theme stays after a reload', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
     await page.goto('/parts')
