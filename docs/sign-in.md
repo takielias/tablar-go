@@ -15,7 +15,8 @@ This writes some files, which are yours to change:
 | `handlers/signin/login.go` | Signing in, with "remember me", and signing out |
 | `handlers/signin/register.go` | Making an account |
 | `handlers/signin/password.go` | Asking for a link to reset a password, and choosing a new one |
-| `models/user_mail.go` | The method `MailAddress` of `User`, for the emails. If your `User` has it, this file isn't written |
+| `handlers/signin/verify.go` | Checking that an email address belongs to the user |
+| `models/user_mail.go` | The methods `MailAddress`, `HasVerifiedEmail` and `EmailForVerification` of `User`. Those that your `User` has are left out |
 | `routes/auth.go` | The routes, which have the names that Laravel and Tablar look for, such as `login` and `password.reset` |
 
 The command doesn't change your own files. It tells you what to add: this line in the function `Web` in `routes/web.go`, above `route.Fallback`:
@@ -24,7 +25,7 @@ The command doesn't change your own files. It tells you what to add: this line i
 Auth(route)
 ```
 
-If you don't want everybody to make an account, remove `handlers/signin/register.go` and its two lines in `routes/auth.go`. A link to a page shows only when the app has its route.
+If you don't want everybody to make an account, remove `handlers/signin/register.go` and its two lines in `routes/auth.go`. Without `handlers/signin/verify.go` you can leave out the verification: remove its routes too, and the call to `auth.SendVerificationLink` in `register.go`. A link to a page shows only when the app has its route.
 
 The command never overwrites or deletes a file. When something is in the way, such as another `routes/auth.go`, it names it and writes nothing. You can run it twice: when all files are there, it changes nothing.
 
@@ -39,6 +40,7 @@ The command never overwrites or deletes a file. When something is in the way, su
 
 {{define "content"}}
 <div class="page-header"><div class="container-xl"><h1 class="page-title">Dashboard</h1></div></div>
+<div class="page-body"><div class="container-xl">{{template "tablar::alerts" .}}</div></div>
 {{end}}
 ```
 
@@ -50,7 +52,13 @@ route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 })
 ```
 
-Put every page that needs a user in this group. A guest who opens one goes to the sign-in page, and comes back after signing in. Others go to the route `dashboard`, or to `/` when the app has no such route. For pages that only some users may see, check a [policy](menu.md#who-sees-an-item) too.
+Put every page that needs a user in this group. A guest who opens one goes to the sign-in page, and comes back after signing in. Others go to the route `dashboard`, or to `/` when the app has no such route. Registering sends an email with a link, which proves that the address belongs to the user. To keep a page closed until the user opens that link, add `auth.RequireVerifiedEmail{}` to its route:
+
+```go
+route.Get("/orders", orders.Index).Middleware(auth.RequireVerifiedEmail{})
+```
+
+For pages that only some users may see, check a [policy](menu.md#who-sees-an-item) too.
 
 ## The menu
 
@@ -139,7 +147,8 @@ A page of your own can have the same look without navigation. Start it with `{{t
 - A wrong password and an unknown account get the same answer. After five mistakes in a minute, signing in to that account from that network has to wait.
 - The page for a forgotten password gives the same answer whether there is an account or not. The page to register can't: it has to say when an address is taken.
 - A link to reset a password works once and for one hour. A new password signs the user out on every device.
-- One visitor can send the form to register and the one for a new password ten times a minute, and ask for a link six times. After that they see error 429. The numbers are in `routes/auth.go`.
+- A link to verify an address works for an hour, and only for the user who got it, at that address.
+- One visitor can send the form to register and the one for a new password ten times a minute, and ask for a link of either kind six times. After that they see error 429. The numbers are in `routes/auth.go`.
 - Signing in starts a new session. Signing out ends it, and makes the "remember me" cookies of this user useless on every device. Other devices stay signed in until their session ends.
 - Every form has a CSRF token. A password is never shown again after a mistake. The pages work with a [strict Content Security Policy](running.md#content-security-policy).
 - Behind a proxy, tell Laravel [which proxies to trust](https://laravel.com/go/docs/middleware#trusting-proxies). Otherwise all visitors seem to come from one network, and share the limits.
