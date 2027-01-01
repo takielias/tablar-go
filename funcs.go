@@ -24,6 +24,14 @@ func (c Config) funcs(ctx context.Context) template.FuncMap {
 
 			return strings.TrimSpace(layout.BodyClass + " " + c.BodyClass), err
 		},
+		"tablarTopbarTheme": func() (string, error) {
+			layout, err := c.layoutOf(ctx)
+			if layout.Overlap {
+				return string(ThemeDark), err
+			}
+
+			return string(c.TopbarTheme), err
+		},
 		"tablarUser":      func() UserInfo { return c.user(ctx) },
 		"tablarUserLinks": func() (UserLinks, error) { return c.UserLinks.resolve(ctx) },
 		"tablarAlerts":    newAlerts,

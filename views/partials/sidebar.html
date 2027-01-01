@@ -16,7 +16,7 @@
     </div>
 </aside>
 {{- if or tablarConfig.SidebarHeader tablarLayout.Header}}
-<header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
+<header class="navbar navbar-expand-md d-none d-lg-flex d-print-none"{{with tablarTopbarTheme}} data-bs-theme="{{.}}"{{end}}>
     <div class="container-xl">
         {{template "tablar::partials.header" .}}
     </div>
