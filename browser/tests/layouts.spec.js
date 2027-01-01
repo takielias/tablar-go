@@ -1,9 +1,10 @@
-import { expect, menu, openMenu, state, test } from './helpers.js'
+import { expect, layouts, menu, onlyMain, openMenu, state, test, topLayouts } from './helpers.js'
 
 test.use({ storageState: state('admin') })
 
-for (const layout of ['horizontal', 'vertical']) {
-    test(`every page fits the screen, ${layout}`, async ({ page }) => {
+for (const layout of layouts) {
+    test(`every page fits the screen, ${layout}`, async ({ page, browserName }) => {
+        onlyMain(layout, browserName)
         await page.goto(`/parts?layout=${layout}`)
         for (const path of ['/parts', '/', '/users?page=3', '/users/1/edit', '/reports/month', '/nothing/here', '/error/500']) {
             await page.goto(path)
@@ -21,7 +22,7 @@ for (const layout of ['horizontal', 'vertical']) {
         await menu(page).getByRole('link', { name: 'By country' }).click()
         await page.waitForURL('/reports/country')
         await openMenu(page)
-        if (layout === 'horizontal') {
+        if (topLayouts.includes(layout)) {
             await menu(page).getByRole('button', { name: 'Reports' }).click()
             await menu(page).getByRole('button', { name: 'Sales' }).click()
         }
@@ -30,6 +31,40 @@ for (const layout of ['horizontal', 'vertical']) {
         await expect(link).toBeInViewport({ ratio: 1 })
     })
 }
+
+test('each layout has its own shape', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on a phone they are nearly the same')
+    await page.setViewportSize({ width: 1600, height: 800 })
+    const box = async (layout, element) => {
+        await page.goto(`/parts?layout=${layout}`)
+
+        return page.locator(element).first().boundingBox()
+    }
+    const content = '#page-content .page-body > .container-xl'
+    expect((await box('horizontal', content)).width).toBe(1320)
+    expect((await box('fluid', content)).width).toBeGreaterThan(1550)
+    expect((await box('vertical', content)).width).toBe(1320)
+    expect((await box('fluid-vertical', content)).width).toBeGreaterThan(1320)
+    expect((await box('boxed', '.page')).width).toBe(1320)
+    expect((await box('vertical', 'aside')).x).toBe(0)
+    expect((await box('vertical-right', 'aside')).x).toBeGreaterThan(1300)
+    await expect(page.getByRole('banner')).toBeVisible()
+})
+
+test('the sticky navigation stays in view, and a long menu scrolls', async ({ page }) => {
+    await page.goto('/users?layout=navbar-sticky')
+    await page.setViewportSize({ width: page.viewportSize().width, height: 400 })
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await openMenu(page)
+    const errors = menu(page).getByRole('button', { name: 'Error pages' })
+    await menu(page).getByRole('button', { name: 'Reports' }).click()
+    await errors.scrollIntoViewIfNeeded()
+    await expect(errors).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+    await errors.click()
+    await menu(page).getByRole('link', { name: '404: with a route' }).click()
+    await page.waitForURL('/error/404')
+})
 
 test('the theme stays after a reload', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })

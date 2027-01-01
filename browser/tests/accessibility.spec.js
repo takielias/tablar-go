@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, openMenu, state, test } from './helpers.js'
+import { expect, layouts, openMenu, state, test, topLayouts } from './helpers.js'
 
 // axe finds missing names and roles, and text with too little contrast. It can't
 // tell whether a page makes sense to somebody who listens to it.
@@ -24,7 +24,10 @@ for (const colorScheme of ['light', 'dark']) {
             await check(page)
         })
 
-        for (const layout of ['horizontal', 'vertical']) {
+        for (const layout of layouts) {
+            // The pages are the same in every layout, so two show all of them.
+            const main = ['horizontal', 'vertical'].includes(layout)
+
             test.describe(layout, () => {
                 test.use({ storageState: state('admin') })
 
@@ -33,7 +36,7 @@ for (const colorScheme of ['light', 'dark']) {
                     await page.getByRole('button', { name: 'all' }).click()
                     await expect(page.getByRole('alert')).toHaveCount(4)
                     await check(page)
-                    for (const path of ['/', '/users?page=3', '/users/3/edit', '/nothing/here', '/error/500']) {
+                    for (const path of main ? ['/', '/users?page=3', '/users/3/edit', '/nothing/here', '/error/500'] : ['/users?page=3', '/nothing/here']) {
                         await page.goto(path)
                         await check(page)
                     }
@@ -42,7 +45,7 @@ for (const colorScheme of ['light', 'dark']) {
                 test('what opens is accessible', async ({ page }) => {
                     await page.goto(`/reports/month?layout=${layout}`)
                     await openMenu(page)
-                    if (layout === 'horizontal') {
+                    if (topLayouts.includes(layout)) {
                         await page.getByRole('button', { name: 'Reports' }).click()
                         await page.getByRole('button', { name: 'Sales' }).click()
                     }
@@ -54,6 +57,9 @@ for (const colorScheme of ['light', 'dark']) {
                     await expect(page.getByRole('button', { name: 'Log Out' }).filter({ visible: true })).toBeVisible()
                     await check(page)
 
+                    if (!main) {
+                        return
+                    }
                     await page.goto('/users/3/edit')
                     for (const button of [page.getByRole('link', { name: 'Cancel' }), page.getByRole('button', { name: 'Save' }), page.getByRole('button', { name: 'Delete…' })]) {
                         await button.hover()
