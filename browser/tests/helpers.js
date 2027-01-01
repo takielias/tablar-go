@@ -18,7 +18,7 @@ export const test = base.extend({
     }, { auto: true }],
 })
 
-export const topLayouts = ['horizontal', 'boxed', 'fluid', 'navbar-sticky']
+export const topLayouts = ['horizontal', 'boxed', 'fluid', 'navbar-sticky', 'condensed', 'navbar-overlap']
 export const sideLayouts = ['vertical', 'fluid-vertical', 'vertical-right', 'vertical-transparent', 'combo']
 export const layouts = [...topLayouts, ...sideLayouts]
 

@@ -25,8 +25,9 @@ for (const colorScheme of ['light', 'dark']) {
         })
 
         for (const layout of layouts) {
-            // The pages are the same in every layout, so two show all of them.
-            const main = ['horizontal', 'vertical'].includes(layout)
+            // The pages are the same in every layout, so three show all of them. The last
+            // has the start of each page on a dark bar.
+            const main = ['horizontal', 'vertical', 'navbar-overlap'].includes(layout)
 
             test.describe(layout, () => {
                 test.use({ storageState: state('admin') })
