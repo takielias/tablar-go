@@ -40,8 +40,9 @@ type Item struct {
 	// Route.
 	URL string
 
-	// An item is active on its own address, and when one of its children is.
-	// Active lists more paths where it is, such as "users/*", and ActiveRoutes
+	// An item is active on its own address, and when one of its children is. Of
+	// several items for the same path, the one with the most matching values in
+	// its query is. Active lists other paths, such as "users/*", and ActiveRoutes
 	// names of routes, such as "users.*". A * stands for any text. A path that
 	// starts with "regex:" is a regular expression.
 	Active, ActiveRoutes []string
@@ -80,6 +81,9 @@ type menuLink struct {
 	Href     string
 	Active   bool
 	Current  bool // the page is that of the link itself
+
+	fit     int  // see fitOf
+	matched bool // Item.Active or Item.ActiveRoutes has this page
 }
 
 // insert returns siblings with items added at i. It keeps copies, so that later
@@ -193,7 +197,8 @@ func refusedAttr(name string) string {
 	return ""
 }
 
-// links returns what the visitor of ctx sees of items.
+// links returns what the visitor of ctx sees of items. Which of them are active
+// is left to mark, because that depends on the whole menu.
 func (m *Menu) links(ctx context.Context, items []Item) ([]menuLink, error) {
 	var links []menuLink
 	for _, item := range items {
@@ -218,9 +223,7 @@ func (m *Menu) links(ctx context.Context, items []Item) ([]menuLink, error) {
 		if item.Label != "" {
 			link.Label = lang.Get(ctx, item.Label)
 		}
-		link.Current = isCurrent(ctx, href)
-		link.Active = link.Current || m.matches(ctx, item) ||
-			slices.ContainsFunc(children, func(child menuLink) bool { return child.Active })
+		link.fit, link.matched = fitOf(ctx, href), m.matches(ctx, item)
 		if len(children) > 0 {
 			link.Attrs = withoutToggleAttrs(item.Attrs)
 		}
@@ -298,7 +301,10 @@ func (m *Menu) funcs(ctx context.Context) template.FuncMap {
 				return nil, err
 			}
 
-			return own.links(ctx, own.items)
+			links, err := own.links(ctx, own.items)
+			mark(links, bestFit(links))
+
+			return links, err
 		},
 	}
 }

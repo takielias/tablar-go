@@ -109,6 +109,10 @@ func TestActiveItems(t *testing.T) {
 		"query, pattern with wildcard": {"/menu?param=option", pattern("menu?param=*"), true},
 		"query, link with":             {"/menu?param=option", link("menu?param=option"), true},
 		"query, link with another":     {"/menu?param=option", link("menu?param=foo"), false},
+		"query, page with more":        {"/menu?param=option&page=2", link("menu?param=option"), true},
+		"query, page with less":        {"/menu?a=1", link("menu?a=1&b=2"), false},
+		"query with a list":            {"/menu?a=1&a=2", link("menu?a=1&a=2"), true},
+		"query with a longer list":     {"/menu?a=1&a=2", link("menu?a=1"), false},
 		"query in another order":       {"/menu?b=2&a=1", link("menu?a=1&b=2"), true},
 		"query missing":                {"/menu", link("menu?param=option"), false},
 		"query on a sub page":          {"/show/item1?param=option", link("show/item1"), true},
@@ -131,6 +135,42 @@ func TestActiveItems(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			if got := isActive(t, test.address, test.item); got != test.want {
 				t.Errorf("active is %v at %s, want %v", got, test.address, test.want)
+			}
+		})
+	}
+}
+
+func TestTheItemWithTheBestQueryIsActive(t *testing.T) {
+	items := []tablar.Item{
+		{Text: "All", URL: "/menu", Active: []string{"menu*", "about"}},
+		{Text: "Group", Children: []tablar.Item{
+			{Text: "Office", URL: "/menu?category=office"},
+			{Text: "Sale", URL: "/menu?category=office&sale=1"},
+			{Text: "Secret", URL: "/menu?category=secret", Can: []tablar.Ability{adminOnly}},
+		}},
+	}
+	for address, want := range map[string]string{
+		"/menu":                              "All",
+		"/menu?other=1":                      "All",
+		"/menu?page=2":                       "All",
+		"/menu?category=garden":              "All",
+		"/menu?category=secret":              "All", // the visitor can't see the better one
+		"/menu?category=office":              "Group Office",
+		"/menu?page=2&category=office":       "Group Office",
+		"/menu?sale=1&category=office&b=2":   "Group Sale",
+		"/menu?category=office&category=two": "All",
+		"/about":                             "All",
+		"/home":                              "",
+	} {
+		t.Run(address, func(t *testing.T) {
+			var active []string
+			for _, item := range strings.Fields(treeAt(startMenu(t, items, testapp.Options{}), address)) {
+				if name, _, _ := strings.Cut(item, "="); strings.Contains(item, "*") {
+					active = append(active, name)
+				}
+			}
+			if got := strings.Join(active, " "); got != want {
+				t.Errorf("active: %q, want %q", got, want)
 			}
 		})
 	}

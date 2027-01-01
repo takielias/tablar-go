@@ -57,7 +57,21 @@ An item is active on its own address, and when one of its children is. To make i
 {Text: "Posts", URL: "/posts", Active: []string{`regex:^posts/[0-9]+$`}}
 ```
 
-The query of the page only counts when the address or the pattern has one. After `regex:` comes a [Go regular expression](https://pkg.go.dev/regexp/syntax), which has no look-ahead. It is matched against the path without its first slash.
+**Addresses with a query.** An item fits a page when the page has everything in the item's query. The page may have more, such as `page=2`. When several items fit, the one with the longest query wins:
+
+```go
+{Text: "Products", URL: "/products"}
+{Text: "Office", URL: "/products?category=office"}
+```
+
+| Page | Active item |
+| --- | --- |
+| `/products`, `/products?sort=name` | Products |
+| `/products?category=office`, `/products?category=office&page=2` | Office |
+
+Patterns are for other pages: they don't make Products active on the page of Office. A pattern with a query is compared with the whole query of the page, so end it with `*` to allow more.
+
+After `regex:` comes a [Go regular expression](https://pkg.go.dev/regexp/syntax), which has no look-ahead. It is matched against the path without its first slash.
 
 ## Who sees an item
 
