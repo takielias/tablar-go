@@ -1,0 +1,59 @@
+// Package signin has the handlers of the sign-in pages. Change them as you like.
+package signin
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/urls"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+type loginForm struct {
+	Email    string `json:"email" transform:"lowercase"`
+	Password string `json:"password"`
+	Remember bool   `json:"remember"`
+}
+
+func (f *loginForm) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Email, rule.Required, rule.Email),
+		rule.Field(&f.Password, rule.Required),
+	)
+}
+
+func ShowLogin(*web.Request) *web.Response {
+	return web.View("tablar::auth.login", nil)
+}
+
+func Login(r *web.Request) *web.Response {
+	form, err := r.Validate[loginForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
+		return web.Fail(err)
+	}
+
+	return auth.RedirectIntended(home(r))
+}
+
+// Logout also makes the "remember me" cookies of the user useless, on every
+// device.
+func Logout(r *web.Request) *web.Response {
+	if err := auth.Logout(r); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("login")
+}
+
+// home returns the page to open after signing in: the route "dashboard", or the
+// start page when the app has no such route.
+func home(r *web.Request) string {
+	if url, err := urls.Route(r, "dashboard"); err == nil {
+		return url
+	}
+
+	return urls.To(r, "/")
+}

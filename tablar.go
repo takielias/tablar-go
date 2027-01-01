@@ -34,6 +34,7 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/web"
 
+	"github.com/takielias/tablar-go/internal/scaffold"
 	"github.com/takielias/tablar-go/pageassets"
 )
 
@@ -91,6 +92,7 @@ func (t *Tablar) Register(app *laravel.Registrar) error {
 	app.Views("tablar", viewFiles)
 	app.Assets("tablar", assetFiles)
 	app.Translations(texts)
+	app.Commands(&scaffold.Auth{})
 	app.ViewFuncs(pageassets.Funcs)
 	app.ViewFuncs(config.funcs)
 	app.ViewFuncs(menu.funcs)

@@ -1,0 +1,18 @@
+package routes
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/routing"
+
+	"app/handlers/signin"
+)
+
+// Auth adds the sign-in pages. Call it in Web, above the fallback.
+func Auth(route *routing.Router) {
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", signin.ShowLogin).Name("login")
+		route.Post("/login", signin.Login)
+	})
+
+	route.Post("/logout", signin.Logout).Name("logout")
+}
