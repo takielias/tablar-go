@@ -54,6 +54,8 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 | `url` and `active` can hold a full address with wildcards, such as `https://*.example.com/*` | `URL` is matched as it is, and `Active` holds paths |
 | `regex:` patterns are PCRE between delimiters | They are Go regular expressions, without delimiters and look-ahead |
 | The query must be in the same order as in `url` | The order doesn't matter |
+| An item with a query loses its mark when the page has more in its query, such as `page=2` | It keeps its mark. The visitor is still in the same list |
+| On `/products?category=office`, an item for `/products` is marked beside the one for that category | Only the one that fits best is marked. Two current pages confuse, most of all in a screen reader |
 | The page for an address without a route shows what a guest may see | It hides every item with `Can`, also one for guests, because the framework can't ask a policy there. A fallback route solves both |
 | `can` takes names, and a value that is not a name shows the item to everybody | `Can` takes policies, so a mistake doesn't compile |
 | Bootstrap moves the focus back to the menu when a visitor leaves it with Tab or a click | The focus stays where the visitor put it |

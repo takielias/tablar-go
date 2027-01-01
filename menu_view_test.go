@@ -39,6 +39,27 @@ func TestTheMenuOpensWithButtonsThatHaveNames(t *testing.T) {
 	}
 }
 
+func TestOneLinkIsCurrentWhenAnotherOneHasAQuery(t *testing.T) {
+	items := []tablar.Item{{Text: "Catalog", Children: []tablar.Item{
+		{Text: "Products", URL: "/sales", Active: []string{"sales*"}},
+		{Text: "By category", Children: []tablar.Item{{Text: "Office", URL: "/sales?category=office"}}},
+	}}}
+	const products, office = `<a class="dropdown-item active" href="http://example.com/sales" aria-current="page"`, `<a class="dropdown-item active" href="http://example.com/sales?category=office" aria-current="page"`
+	for _, layout := range []tablar.Layout{tablar.LayoutVertical, tablar.LayoutHorizontal} {
+		for query, want := range map[string]string{
+			"": products, "?sort=name": products, "?category=office": office, "?category=office&page=2": office,
+		} {
+			t.Run(string(layout)+query, func(t *testing.T) {
+				html := menuPage(t, layout, "/sales"+query, items...)
+				has(t, html, `<li class="nav-item dropdown active">`, want)
+				if got := strings.Count(html, "aria-current"); got != 1 {
+					t.Errorf("%d links are current, want 1", got)
+				}
+			})
+		}
+	}
+}
+
 func TestMenuValuesAreEscaped(t *testing.T) {
 	const evil = `"><script>alert(1)</script>`
 	item := tablar.Item{
