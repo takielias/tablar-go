@@ -46,7 +46,7 @@ Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add th
 
 ```html
 {{template "tablar::page" .}}
-{{define "content"}}{{template "tablar::error" .}}{{end}}
+{{define "content"}}{{template "tablar::error-message" .}}{{end}}
 ```
 
 `resources/views/errors/5xx.html` stands alone, because the menu or the user could be what caused the error:

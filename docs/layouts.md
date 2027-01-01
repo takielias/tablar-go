@@ -154,5 +154,5 @@ laravel vendor:publish tablar partials.logo
 | `partials/menu.html` | The first level of the menu |
 | `partials/menu-item.html` | The levels below it |
 | `partials/menu-icon.html`, `partials/menu-label.html` | The icon and the label of an item |
-| `alerts.html`, `pagination.html`, `error.html`, `errors/minimal.html` | See [messages.md](messages.md) |
+| `alerts.html`, `pagination.html`, `error-message.html`, `errors/minimal.html` | See [messages.md](messages.md) |
 | `partials/theme-script.html` | The script that sets the light or dark theme |

@@ -56,7 +56,7 @@ var pages = map[string]goPage{
 	"pagination-few":          {view: paginator, total: 25, page: 2},
 	"pagination-middle":       {view: paginator, total: 200, page: 10},
 	"pagination-last":         {view: paginator, total: 95, page: 10},
-	"error-in-layout":         {notFound: true, view: `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error" .}}{{end}}`},
+	"error-in-layout":         {notFound: true, view: `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error-message" .}}{{end}}`},
 	"error-alone":             {notFound: true, view: `{{template "tablar::errors.minimal" .}}`},
 	"page-vertical-header":    {view: simplePage, configure: sidebar("", true), user: true},
 }
