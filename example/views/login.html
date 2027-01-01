@@ -1,33 +1,5 @@
-{{template "tablar::page" .}}
+{{template "tablar::auth.login" .}}
 
-{{define "head"}}{{head "Sign in"}}{{end}}
-
-{{define "header"}}{{""}}{{end}}
-
-{{define "content"}}
-<div class="container container-tight py-4">
-    <h1 class="text-center mb-4">Tablar example</h1>
-    <form class="card card-md" method="POST" action="{{route "login"}}" novalidate>
-        {{csrfField}}
-        <div class="card-body">
-            <h2 class="card-title text-center mb-4">Sign in</h2>
-            <div class="mb-3">
-                <label class="form-label required" for="email">Email address</label>
-                <input class="form-control{{if error "email"}} is-invalid{{end}}" id="email" name="email" type="email" value="{{old "email"}}" autocomplete="username" required{{if error "email"}} aria-invalid="true" aria-describedby="email-error"{{end}}>
-                {{with error "email"}}<div class="invalid-feedback" id="email-error">{{.}}</div>{{end}}
-            </div>
-            <div class="mb-3">
-                <label class="form-label required" for="password">Password</label>
-                <input class="form-control{{if error "password"}} is-invalid{{end}}" id="password" name="password" type="password" autocomplete="current-password" required{{if error "password"}} aria-invalid="true" aria-describedby="password-error"{{end}}>
-                {{with error "password"}}<div class="invalid-feedback" id="password-error">{{.}}</div>{{end}}
-            </div>
-            <label class="form-check">
-                <input class="form-check-input" name="remember" type="checkbox" value="1"{{if checked "remember" 1 false}} checked{{end}}>
-                <span class="form-check-label">Remember me on this device</span>
-            </label>
-            <button class="btn btn-primary w-100 mt-3">Sign in</button>
-        </div>
-    </form>
-    <p class="text-secondary text-center mt-3">Try <strong>grace@example.com</strong>, an admin, or <strong>ada@example.com</strong>, a member. The password is <strong>password</strong>.</p>
-</div>
+{{define "below"}}
+<p class="text-secondary text-center mt-3">Try <strong>grace@example.com</strong>, an admin, or <strong>ada@example.com</strong>, a member. The password is <strong>password</strong>.</p>
 {{end}}
