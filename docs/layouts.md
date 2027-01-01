@@ -35,6 +35,8 @@ func Report(r *web.Request) *web.Response {
 
 The app doesn't start with a layout that doesn't exist. The error lists the ones that do.
 
+To let visitors choose, see [below](#let-the-visitor-choose).
+
 ## Options
 
 Set these on `tablar.Config`. Each has a default that works.
@@ -126,6 +128,69 @@ The views follow the language of the request, and come in English and Bengali. T
 ```
 
 [lang/bn.json](../lang/bn.json) holds every text there is to translate.
+
+## Let the visitor choose
+
+The theme needs no code of yours: [the switch](#light-and-dark) keeps it in the browser. Keep the layout and the language in the session. A middleware then uses them on every page.
+
+`appearance/appearance.go`:
+
+```go
+package appearance
+
+import (
+	"slices"
+
+	"go.laravel.com/lang"
+	"go.laravel.com/web"
+
+	tablar "github.com/takielias/tablar-go"
+)
+
+var choices = map[string][]string{
+	"layout":   {"horizontal", "vertical"},
+	"language": {"en", "bn"},
+}
+
+// Apply shows the page as the visitor chose before.
+func Apply(r *web.Request, next web.Next) *web.Response {
+	tablar.UseLayout(r, tablar.Layout(r.Session().ValueOr("layout", "horizontal")))
+
+	return next(r.WithContext(lang.WithLocale(r, r.Session().ValueOr("language", "en"))))
+}
+
+// Save keeps a choice and goes back to the page.
+func Save(r *web.Request) *web.Response {
+	name, value := r.PathValue("name"), r.PathValue("value")
+	if !slices.Contains(choices[name], value) {
+		return web.Abort(404)
+	}
+	r.Session().Put(name, value)
+
+	return web.Back()
+}
+```
+
+In `bootstrap/app.go`, import `app/appearance` and add the middleware. It must come after the session, and `Append` in the `Web` group does that:
+
+```go
+m.Web.Append(auth.Session[models.User]{}, web.MiddlewareFunc(appearance.Apply))
+```
+
+In `routes/web.go`:
+
+```go
+route.Post("/appearance/{name}/{value}", appearance.Save).Name("appearance")
+```
+
+And a button for each choice, on any page:
+
+```html
+<form method="POST" action="{{route "appearance" "name" "layout" "value" "vertical"}}">{{csrfField}}<button class="btn">Menu at the side</button></form>
+<form method="POST" action="{{route "appearance" "name" "language" "value" "bn"}}">{{csrfField}}<button class="btn" lang="bn">বাংলা</button></form>
+```
+
+A page for an address without a route has no session, so it has the default layout and language. A [fallback route](messages.md#error-pages) solves that.
 
 ## The menu
 

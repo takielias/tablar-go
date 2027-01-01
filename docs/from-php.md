@@ -31,7 +31,7 @@ What is different to work with:
 | `views_path` | A file in `resources/views/vendor/tablar` |
 | `bottom_title`, `use_route_url` | Not needed |
 | `layout_light_topbar`, `enable_notifications` | Not there yet |
-| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | Sign-in pages are not there yet. The [example app](../example/views/login.html) has a simple one |
+| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | Sign-in pages are not there yet. [Sign in and sign out](sign-in.md) shows how to make one |
 | `livewire` | Not there |
 
 ## Components

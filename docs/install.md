@@ -150,6 +150,7 @@ Open <http://localhost:8000/contact>. While `APP_DEBUG` is `true`, error 500 sho
 
 ## Next
 
+- [Sign in and sign out](sign-in.md): a sign-in page, protected pages, and the menu for guests and users.
 - [Layouts](layouts.md): the sidebar, the logo, the user menu, languages and your own views.
 - [The menu](menu.md): levels, permissions, and a test that finds wrong routes.
 - [Alerts, page links and error pages](messages.md)

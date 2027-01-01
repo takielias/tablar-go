@@ -34,6 +34,7 @@ A page then fills the blocks of the layout:
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
 - [Install](docs/install.md)
+- [Sign in and sign out](docs/sign-in.md)
 - [Layouts](docs/layouts.md): the two layouts, the blocks and the options
 - [The menu](docs/menu.md)
 - [Alerts, page links and error pages](docs/messages.md)
