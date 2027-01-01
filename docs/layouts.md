@@ -101,8 +101,8 @@ Without an `AvatarURL` the menu shows the initials of the name. Without `c.User`
 The menu links to the routes named `profile`, `settings` and `logout`, and leaves out the ones your app doesn't have. To use others, give the name of a route, a path or a URL, or an empty text to hide the item:
 
 ```go
-c.Links.Profile = "account.show"
-c.Links.Settings = ""
+c.UserLinks.Profile = "account.show"
+c.UserLinks.Settings = ""
 ```
 
 Signing out sends a `POST` request with a CSRF token, so make the route a `route.Post`.

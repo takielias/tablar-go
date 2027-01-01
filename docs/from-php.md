@@ -23,7 +23,7 @@ What is different to work with:
 | `classes_body` | `BodyClass` |
 | `current_version` | `Version` |
 | `header_buttons`, `footer_buttons` | `HeaderButtons`, `FooterButtons`, empty by default |
-| `profile_url`, `setting_url`, `logout_url` | `Links` |
+| `profile_url`, `setting_url`, `logout_url` | `UserLinks` |
 | `menu` | `Menu`, see [the menu](menu.md#coming-from-php) |
 | `filters` | `Can`, `Active` and `tablar.MenuFor`, see [the menu](menu.md) |
 | `display_alert` | Put `{{template "tablar::alerts" .}}` where you want the alerts |

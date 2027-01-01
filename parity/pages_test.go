@@ -110,7 +110,7 @@ func likePHP(c *tablar.Config) {
 		{Text: "Help & support", URL: "https://example.com/help"},
 	}
 	c.FooterButtons = c.HeaderButtons
-	c.Links = tablar.Links{Profile: "/profile", Settings: "/settings", Logout: "/logout"}
+	c.UserLinks = tablar.UserLinks{Profile: "/profile", Settings: "/settings", Logout: "/logout"}
 	c.User = func(ctx context.Context) tablar.UserInfo {
 		return tablar.UserInfo{Name: auth.User[testapp.User](ctx).Name, Subtitle: "Software Engineer"}
 	}
