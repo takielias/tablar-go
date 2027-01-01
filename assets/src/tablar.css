@@ -97,3 +97,17 @@ body.modal-open {
     position: static;
     transform: none;
 }
+
+/* On a phone, a long menu that is always in view has to scroll by itself. */
+@media (max-width: 767.98px) {
+    .sticky-top #navbar-menu {
+        max-height: calc(100vh - 3.5rem);
+        max-height: calc(100dvh - 3.5rem);
+        overflow-y: auto;
+    }
+}
+
+/* Tabler rounds the navigation only when nothing stands before it, such as our link. */
+.layout-boxed .page > .skip-link + .navbar {
+    border-radius: var(--tblr-theme-boxed-border-radius) var(--tblr-theme-boxed-border-radius) 0 0;
+}
