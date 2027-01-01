@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '../tests/helpers.js'
 
@@ -62,4 +63,61 @@ test('sign in, with the keyboard, and sign out', async ({ page, browserName }) =
     await expect(page).toHaveURL('/login')
     await page.goto('/dashboard')
     await expect(page).toHaveURL('/login')
+})
+
+// lastLink returns the newest link in the emails that the app wrote to its log.
+function lastLink(browserName, path) {
+    const log = readFileSync(`${process.env.SIGNIN_APP}/storage/logs/${browserName}.log`, 'utf8')
+    return log.match(new RegExp(`http://localhost:\\d+/${path}/[\\w/-]+\\?[\\w%&=.;-]+`, 'g')).at(-1).replaceAll('&amp;', '&')
+}
+
+test('register, and reset a forgotten password', async ({ page, browserName }) => {
+    await page.goto('/login')
+    await page.getByRole('link', { name: 'Sign up' }).click()
+    await check(page, browserName)
+    await page.getByLabel('Email address').fill('test@example.com')
+    await passwordField(page).fill('typed-by-mistake')
+    await page.getByRole('button', { name: 'Create new account' }).click()
+    const name = page.getByLabel('Name', { exact: true })
+    await expect(name).toBeFocused()
+    await expect(name).toHaveAccessibleDescription('The name field is required.')
+    await expect(page.getByLabel('Email address')).toHaveAccessibleDescription('The email has already been taken.')
+    await expect(passwordField(page)).toHaveValue('')
+    await check(page, browserName)
+
+    await name.fill('Grace Hopper')
+    await page.getByLabel('Email address').fill('Grace@Example.com')
+    await passwordField(page).fill('typed-by-mistake')
+    await passwordField(page, 'Confirm password').fill('typed-by-mistake')
+    await passwordField(page, 'Confirm password').press('Enter')
+    await page.waitForURL('/dashboard')
+
+    await page.context().clearCookies()
+    await page.goto('/login')
+    await page.getByRole('link', { name: 'Forgot password?' }).click()
+    await check(page, browserName)
+    await page.getByLabel('Email address').fill('grace@example.com')
+    await page.getByRole('button', { name: 'Send reset link' }).click()
+    await expect(page.getByRole('status')).toContainText('we sent it a reset link')
+    await check(page, browserName)
+
+    const link = lastLink(browserName, 'reset-password')
+    await page.goto(link)
+    await expect(page.getByLabel('Email address')).toHaveValue('grace@example.com')
+    await expect(passwordField(page, 'New password')).toBeFocused()
+    await check(page, browserName)
+    await passwordField(page, 'New password').fill('typed-by-mistake-2')
+    await page.getByRole('button', { name: 'Reset password' }).click()
+    await expect(passwordField(page, 'New password')).toHaveAccessibleDescription('The password field confirmation does not match.')
+    await check(page, browserName)
+    await passwordField(page, 'New password').fill('typed-by-mistake-2')
+    await passwordField(page, 'Confirm password').fill('typed-by-mistake-2')
+    await page.getByRole('button', { name: 'Reset password' }).click()
+    await expect(page.getByRole('status')).toContainText('Your password has been reset.')
+    await check(page, browserName)
+
+    await page.goto(link)
+    await expect(page).toHaveURL('/forgot-password')
+    await expect(page.getByRole('alert')).toContainText('This reset link has expired or was already used.')
+    await check(page, browserName)
 })

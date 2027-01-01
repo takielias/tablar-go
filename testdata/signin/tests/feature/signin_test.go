@@ -9,6 +9,7 @@ import (
 
 	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/mailtest"
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
@@ -225,7 +226,7 @@ func TestRedirectsStayInTheApp(t *testing.T) {
 }
 
 // forms are the forms of the pages, by address.
-var forms = []string{"/login", "/logout"}
+var forms = []string{"/login", "/logout", "/register", "/forgot-password", "/reset-password"}
 
 func TestEveryFormNeedsItsToken(t *testing.T) {
 	client, _ := start(t)
@@ -257,9 +258,12 @@ func TestThePasswordIsNotShownAgain(t *testing.T) {
 
 func sendPasswords(client *laraveltest.Client, typed string, check func(string, *webtest.Response)) {
 	check("/login", client.From("/login").Post("/login", credentials("ada@example.com", typed)))
+	check("/register", client.From("/register").Post("/register", withPassword(typed, "name", "", "email", "bob@example.com")))
+	link := resetLink(client, mailtest.New(client), "ada@example.com")
+	check(link, client.From(link).Post("/reset-password", withPassword(typed, "token", "", "email", "ada@example.com")))
 }
 
-func TestBengali(t *testing.T) {
+func TestBengaliSignIn(t *testing.T) {
 	client, _ := start(t, "APP_LOCALE", "bn", "APP_NAME", "অ্যাপ")
 	page := client.Get("/login").AssertOK()
 	has(t, page.Body, `<html lang="bn">`, "আপনার অ্যাকাউন্টে সাইন ইন করুন")
@@ -271,7 +275,12 @@ func TestBengali(t *testing.T) {
 	}
 	page = client.From("/login").Post("/login", credentials("ada@example.com", "wrong"))
 	has(t, page.Body, "অনেকবার চেষ্টা করা হয়েছে।")
-	if english := regexp.MustCompile(`>[^<]*[a-z]{3}[^<]*<`).FindAllString(text(page.Body), -1); english != nil {
+	hasNoEnglish(t, page.Body)
+}
+
+func hasNoEnglish(t *testing.T, html string) {
+	t.Helper()
+	if english := regexp.MustCompile(`>[^<]*[a-z]{3}[^<]*<`).FindAllString(text(html), -1); english != nil {
 		t.Errorf("there is English on the page: %q", english)
 	}
 }
