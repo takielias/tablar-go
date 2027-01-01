@@ -107,6 +107,24 @@ body.modal-open {
     }
 }
 
+/* In the bar at the top, menu items that don't fit go to the next line. Tabler would
+   make the whole page wider than the screen. */
+@media (min-width: 768px) {
+    .navbar-expand-md #navbar-menu .navbar-nav {
+        flex-wrap: wrap;
+        white-space: nowrap;
+    }
+
+    #navbar-menu .dropdown-menu.opens-left {
+        right: 0;
+        left: auto;
+    }
+
+    #navbar-menu .dropend > .dropdown-menu.opens-left {
+        right: 100%;
+    }
+}
+
 /* Tabler rounds the navigation only when nothing stands before it, such as our link. */
 .layout-boxed .page > .skip-link + .navbar {
     border-radius: var(--tblr-theme-boxed-border-radius) var(--tblr-theme-boxed-border-radius) 0 0;
