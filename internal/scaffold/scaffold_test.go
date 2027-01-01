@@ -4,6 +4,8 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	laravel "go.laravel.com"
@@ -68,7 +70,7 @@ func TestWritesTheFiles(t *testing.T) {
 
 	result := run(t, root).AssertSuccessful().AssertErrorOutputContains("\tAuth(route)")
 	after := contents(t, root)
-	for name := range files {
+	for _, name := range append(slices.Collect(maps.Keys(files)), userFile) {
 		result.AssertErrorOutputContains("Created " + name)
 		if after[name] == "" {
 			t.Errorf("there is no %s", name)
@@ -137,6 +139,22 @@ func TestFinishesWhatAnEarlierRunBegan(t *testing.T) {
 	}
 }
 
+func TestWritesOnlyTheMethodsThatUserNeeds(t *testing.T) {
+	const method = "\nfunc (u *User) MailAddress() mail.Address { return mail.Address{} }\n"
+	root := newApp(t, map[string]string{"models/user.go": user + method})
+	run(t, root).AssertSuccessful()
+	if content := contents(t, root)[userFile]; strings.Contains(content, "MailAddress") {
+		t.Errorf("User has two methods MailAddress:\n%s", content)
+	}
+
+	// A method of another type is not that of User.
+	root = newApp(t, map[string]string{"models/team.go": "package models\n\ntype Team struct{}\n" + strings.ReplaceAll(method, "User", "Team")})
+	run(t, root).AssertSuccessful()
+	if content := contents(t, root)[userFile]; !strings.Contains(content, "func (u User) MailAddress()") {
+		t.Errorf("User has no MailAddress:\n%s", content)
+	}
+}
+
 func TestSaysNothingAboutALineThatIsThere(t *testing.T) {
 	root := newApp(t, map[string]string{"routes/web.go": "package routes\n\nfunc Web(route *routing.Router) {\n\tAuth(route)\n}\n"})
 	result := run(t, root).AssertSuccessful()
@@ -149,6 +167,7 @@ func TestWritesNothingWhenSomethingIsInTheWay(t *testing.T) {
 		"the routes":       {"routes/auth.go", "package routes\n", "routes/auth.go"},
 		"a strange file":   {"handlers/signin/mine.go", "package signin\n", "handlers/signin/mine.go"},
 		"a function Auth":  {"routes/more.go", "package routes\n\nfunc Auth() {}\n", "routes/more.go, which has an Auth of its own"},
+		"the user's mail":  {"models/user_mail.go", "package models\n", "models/user_mail.go"},
 		"no User":          {"models/user.go", "package models\n", "need the type User"},
 		"a broken Go file": {"routes/more.go", "package", "routes"},
 		"no go.mod module": {"go.mod", "go 1.27\n", "no module line"},

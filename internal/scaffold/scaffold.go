@@ -29,12 +29,26 @@ var stubs embed.FS
 const (
 	handlers = "handlers/signin"
 	routes   = "routes"
+	models   = "models"
 )
 
 // files holds the stub of each file, by its place in the app.
 var files = map[string]string{
-	handlers + "/login.go": "login.go.stub",
-	routes + "/auth.go":    "routes.go.stub",
+	handlers + "/login.go":    "login.go.stub",
+	handlers + "/register.go": "register.go.stub",
+	handlers + "/password.go": "password.go.stub",
+	routes + "/auth.go":       "routes.go.stub",
+}
+
+// userFile holds the methods that the type User of the app doesn't have yet.
+const userFile = models + "/user_mail.go"
+
+var userMethods = []struct{ name, code string }{
+	{"MailAddress", `// MailAddress is where the user gets email.
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.Name, Email: u.Email}
+}
+`},
 }
 
 // Auth is the command tablar:auth.
@@ -77,6 +91,9 @@ func (*Auth) Run(ctx context.Context, c *console.Console) error {
 type app struct {
 	root, module string
 
+	// files holds the content of each file.
+	files map[string][]byte
+
 	// missing are the files to write. inTheWay are those with another content, and
 	// what would clash with the files.
 	missing, inTheWay []string
@@ -97,15 +114,11 @@ func read(root string) (*app, error) {
 	}
 	a.module = string(module[1])
 
-	models, err := a.parse("models")
-	if err != nil {
+	if err := a.prepare(); err != nil {
 		return nil, err
 	}
-	if !slices.ContainsFunc(models, func(file goFile) bool { return file.declares("User") }) {
-		return nil, errors.New("the sign-in pages need the type User in the folder models, as in a new Laravel app")
-	}
-	for name := range files {
-		if err := a.check(name); err != nil {
+	for name, content := range a.files {
+		if err := a.check(name, content); err != nil {
 			return nil, err
 		}
 	}
@@ -115,7 +128,7 @@ func read(root string) (*app, error) {
 		return nil, err
 	}
 	for _, other := range others {
-		if files[other.name] == "" {
+		if a.files[other.name] == nil {
 			a.inTheWay = append(a.inTheWay, other.name)
 		}
 	}
@@ -124,7 +137,7 @@ func read(root string) (*app, error) {
 		return nil, err
 	}
 	for _, file := range routeFiles {
-		if files[file.name] == "" && file.declares("Auth") {
+		if a.files[file.name] == nil && file.declares("Auth") {
 			a.inTheWay = append(a.inTheWay, file.name+", which has an Auth of its own")
 		}
 		a.callsAuth = a.callsAuth || callsAuth(file)
@@ -135,12 +148,44 @@ func read(root string) (*app, error) {
 	return a, nil
 }
 
-// check compares a file of the app with the stub.
-func (a *app) check(name string) error {
-	want, err := a.content(name)
+// prepare fills the files.
+func (a *app) prepare() error {
+	a.files = map[string][]byte{}
+	for name, stub := range files {
+		content, err := stubs.ReadFile("stubs/" + stub)
+		if err != nil {
+			return err
+		}
+		a.files[name] = bytes.ReplaceAll(content, []byte(`"app/`), []byte(`"`+a.module+`/`))
+	}
+
+	parsed, err := a.parse(models)
 	if err != nil {
 		return err
 	}
+	if !slices.ContainsFunc(parsed, func(file goFile) bool { return file.declares("User") }) {
+		return errors.New("the sign-in pages need the type User in the folder models, as in a new Laravel app")
+	}
+	var missing []string
+	for _, method := range userMethods {
+		if !slices.ContainsFunc(parsed, func(file goFile) bool { return file.userHas(method.name) }) {
+			missing = append(missing, method.code)
+		}
+	}
+	if missing == nil {
+		return nil
+	}
+	imports := ""
+	if strings.Contains(missing[0], "mail.") {
+		imports = "import \"go.laravel.com/mail\"\n\n"
+	}
+	a.files[userFile] = []byte("package models\n\n" + imports + strings.Join(missing, "\n"))
+
+	return nil
+}
+
+// check compares a file of the app with what it should be.
+func (a *app) check(name string, want []byte) error {
 	switch got, err := os.ReadFile(a.path(name)); {
 	case errors.Is(err, fs.ErrNotExist):
 		a.missing = append(a.missing, name)
@@ -153,18 +198,8 @@ func (a *app) check(name string) error {
 	return nil
 }
 
-func (a *app) content(name string) ([]byte, error) {
-	stub, err := stubs.ReadFile("stubs/" + files[name])
-
-	return bytes.ReplaceAll(stub, []byte(`"app/`), []byte(`"`+a.module+`/`)), err
-}
-
 // write creates a file, and fails when there is one.
 func (a *app) write(name string) error {
-	content, err := a.content(name)
-	if err != nil {
-		return err
-	}
 	if err := os.MkdirAll(filepath.Dir(a.path(name)), 0o755); err != nil {
 		return err
 	}
@@ -172,7 +207,7 @@ func (a *app) write(name string) error {
 	if err != nil {
 		return err
 	}
-	_, err = file.Write(content)
+	_, err = file.Write(a.files[name])
 	if err = errors.Join(err, file.Close()); err != nil {
 		// Only this run can have made the file. Without this, the next run would take
 		// the half of it for a file of the app.
@@ -228,6 +263,23 @@ func (f goFile) declares(name string) bool {
 		}
 
 		return false
+	})
+}
+
+// userHas reports whether the file has the method for the type User.
+func (f goFile) userHas(method string) bool {
+	return slices.ContainsFunc(f.syntax.Decls, func(declaration ast.Decl) bool {
+		function, ok := declaration.(*ast.FuncDecl)
+		if !ok || function.Recv == nil || function.Name.Name != method {
+			return false
+		}
+		receiver := function.Recv.List[0].Type
+		if pointer, ok := receiver.(*ast.StarExpr); ok {
+			receiver = pointer.X
+		}
+		name, ok := receiver.(*ast.Ident)
+
+		return ok && name.Name == "User"
 	})
 }
 
