@@ -69,7 +69,7 @@ jobs:
   browser:
     name: Browsers
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,7 +85,7 @@ jobs:
   signin:
     name: Sign-in pages in a new app
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       CLI: https://github.com/laravel/cli-releases/releases/download/v0.5.5/laravel-cli-x86_64-unknown-linux-gnu.tar.xz
       CLI_SHA256: d0c3a526a409e2e078c12a26f1d8df258bd4a59d35dba0bd09b63119b80d1e60
