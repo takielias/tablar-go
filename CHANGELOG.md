@@ -7,6 +7,7 @@ Versions follow [semantic versioning](https://semver.org). Before v1.0.0 a minor
 - The `tablar` package, which an app can list in `bootstrap/app.go`.
 - The page `tablar::page` in eleven layouts: `horizontal`, `boxed`, `fluid`, `navbar-sticky`, `condensed`, `navbar-overlap`, `vertical`, `fluid-vertical`, `vertical-right`, `vertical-transparent` and `combo`. An app chooses one for all pages, a handler for one page with `tablar.UseLayout`, and a view with the block `layout`.
 - `TopbarTheme` and `SidebarTheme`, which keep a bar light or dark whatever the page is.
+- `StickyTop`, which keeps the bar at the top in view. On a phone the menu opens from it, wherever the page is.
 - The header with buttons, a light and dark switch and a user menu, and the footer.
 - The menu, with any number of levels, permissions, labels and an active item. `tablar.MenuFor` changes it from code, at startup or per request, and `tablar.CheckMenu` finds bad routes in a test.
 - In a bar at the top, a long menu goes on to the next line. At the edge of the screen its items open to the left.

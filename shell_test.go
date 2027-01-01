@@ -160,7 +160,7 @@ func TestOptions(t *testing.T) {
 		"no body class":     {func(*tablar.Config) {}, []string{"<body>"}, nil},
 		"both body classes": {func(c *tablar.Config) { c.Layout = "boxed"; c.BodyClass = "one" }, []string{`<body class="layout-boxed one">`}, nil},
 		"all sticky":        {func(c *tablar.Config) { c.Layout = "navbar-sticky" }, []string{`<div class="sticky-top"><header`}, nil},
-		"sticky top":        {func(c *tablar.Config) { c.StickyTop = true }, []string{`d-print-none sticky-top"`}, nil},
+		"sticky top":        {func(c *tablar.Config) { c.StickyTop = true }, []string{`<div class="sticky-on-phone"><header class="navbar navbar-expand-md d-print-none sticky-top"`}, nil},
 		"sidebar like page": {func(c *tablar.Config) { c.Layout = "vertical" }, []string{`navbar-expand-lg">`}, nil},
 		"dark sidebar":      {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarTheme = "dark" }, []string{`navbar-expand-lg" data-bs-theme="dark">`}, nil},
 		"dark top bar": {

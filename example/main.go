@@ -81,6 +81,7 @@ func configure(c *tablar.Config, base string) {
 	c.Menu = menu(base)
 	c.Brand.URL, c.Brand.Logo, c.Brand.DarkLogo = base+"/", base+"/logo/light", base+"/logo/dark"
 	c.TopbarTheme = tablar.Theme(os.Getenv("EXAMPLE_TOPBAR"))
+	c.StickyTop = os.Getenv("EXAMPLE_STICKY") != ""
 	c.Version = "Example v1.0"
 	c.HeaderButtons = []tablar.Button{
 		{Text: "Source code", URL: "https://github.com/takielias/tablar-go", Icon: "ti ti-brand-github"},
