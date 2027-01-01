@@ -15,8 +15,8 @@
                     <div class="card-body">
                         <h2 class="card-title">Layout</h2>
                         <div class="btn-list">
-                            <a class="btn" href="{{route "parts"}}?layout=horizontal">Menu at the top</a>
-                            <a class="btn" href="{{route "parts"}}?layout=vertical">Menu at the side</a>
+                            {{range .Layouts}}<a class="btn{{if eq .Name $.Layout}} btn-primary{{end}}" href="{{route "parts"}}?layout={{.Name}}"{{if eq .Name $.Layout}} aria-current="true"{{end}}>{{.Text}}</a>
+                            {{end}}
                         </div>
                     </div>
                 </div>
