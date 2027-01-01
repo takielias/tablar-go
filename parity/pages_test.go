@@ -59,6 +59,15 @@ var pages = map[string]goPage{
 	"error-in-layout":         {notFound: true, view: `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error-message" .}}{{end}}`},
 	"error-alone":             {notFound: true, view: `{{template "tablar::errors.minimal" .}}`},
 	"page-vertical-header":    {view: simplePage, configure: sidebar("", true), user: true},
+
+	"layout-boxed":         {view: simplePage, configure: layout(tablar.LayoutBoxed), user: true},
+	"layout-fluid":         {view: simplePage + `{{define "layout"}}fluid{{end}}`, user: true},
+	"layout-navbar-sticky": {view: simplePage, configure: layout(tablar.LayoutNavbarSticky), user: true},
+
+	"layout-fluid-vertical":       {view: simplePage, configure: layout(tablar.LayoutFluidVertical), user: true},
+	"layout-vertical-right":       {view: simplePage, configure: layout(tablar.LayoutVerticalRight), user: true},
+	"layout-vertical-transparent": {view: simplePage, configure: layout(tablar.LayoutVerticalTransparent), user: true},
+	"layout-combo":                {view: simplePage, configure: layout(tablar.LayoutCombo), user: true},
 }
 
 func menu(layout tablar.Layout) func(c *tablar.Config) {
@@ -99,6 +108,11 @@ func sidebar(theme tablar.Theme, sidebarHeader bool) func(c *tablar.Config) {
 	return func(c *tablar.Config) {
 		c.Layout, c.SidebarTheme, c.SidebarHeader = tablar.LayoutVertical, theme, sidebarHeader
 	}
+}
+
+// layout has no bar beside the sidebar unless the layout itself has one, as in PHP.
+func layout(layout tablar.Layout) func(c *tablar.Config) {
+	return func(c *tablar.Config) { c.Layout, c.SidebarHeader = layout, false }
 }
 
 // likePHP sets what the configuration of the PHP cases sets.
