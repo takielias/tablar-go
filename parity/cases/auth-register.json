@@ -1,0 +1,12 @@
+{
+    "view": "tablar::auth.register",
+    "config": {
+        "tablar.auth_logo.img.path": "assets/logo.svg"
+    },
+    "routes": {
+        "login": "/login",
+        "password.request": "password/request",
+        "password.email": "password/email",
+        "register": "register"
+    }
+}

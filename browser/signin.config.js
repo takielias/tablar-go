@@ -22,6 +22,7 @@ const desktop = { width: 1280, height: 800 }
 
 export default defineConfig({
     testDir: 'signin',
+    outputDir: `${process.env.SIGNIN_APP}/test-results`,
     forbidOnly: Boolean(process.env.CI),
     workers: 3,
     webServer: Object.keys(ports).map(server),

@@ -48,3 +48,22 @@ func TestPageWithoutNavigationShowsMessages(t *testing.T) {
 	has(t, client.WithSession(map[string]any{"success": "It <worked>", "error": "It failed"}).Get("/own").AssertOK().Body,
 		`role="status">It &lt;worked&gt;</div>`, `role="alert">It failed</div>`, "<h1>Mine</h1>")
 }
+
+func TestRegisterAndPasswordPages(t *testing.T) {
+	client := start(t, testapp.Options{
+		Views: map[string]string{
+			"register.html": `{{template "tablar::auth.register" .}}`,
+			"forgot.html":   `{{template "tablar::auth.forgot-password" .}}`,
+			"reset.html":    `{{template "tablar::auth.reset-password" .}}`,
+		},
+		Data: map[string]any{"Token": "abc", "Email": "ada@example.com"},
+		Web:  routesNamed("login", "register", "password.email", "password.update"),
+	})
+	has(t, client.Get("/register").AssertOK().Body, `action="http://example.com/go/register" method="post"`, `name="_token"`,
+		`name="name" value="" autocomplete="name" required autofocus>`, `autocomplete="username"`,
+		`name="password" autocomplete="new-password"`, `name="password_confirmation" autocomplete="new-password"`, "http://example.com/go/login")
+	has(t, client.Get("/forgot").AssertOK().Body, `action="http://example.com/go/password.email" method="post"`, `name="_token"`,
+		`name="email" value="" autocomplete="username" required autofocus>`, "http://example.com/go/login")
+	has(t, client.Get("/reset").AssertOK().Body, `action="http://example.com/go/password.update" method="POST"`, `name="_token"`, `name="token" value="abc"`,
+		`value="ada@example.com" autocomplete="username" readonly>`, `name="password" autocomplete="new-password" required autofocus>`)
+}

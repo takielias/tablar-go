@@ -1,0 +1,20 @@
+{{template "tablar::auth.page" .}}
+
+{{define "head"}}{{head (__ "Create new account")}}{{end}}
+
+{{define "content"}}
+<form class="card card-md" action="{{route "register"}}" method="post" novalidate>
+    {{csrfField}}
+    <div class="card-body">
+        <h1 class="h2 text-center mb-4">{{__ "Create new account"}}</h1>
+        {{template "tablar::partials.input" (tablarInput "name" (__ "Name") "text" "name" true)}}
+        {{template "tablar::partials.input" (tablarInput "email" (__ "Email address") "email" "username")}}
+        {{template "tablar::partials.input" (tablarInput "password" (__ "Password") "password" "new-password")}}
+        {{template "tablar::partials.input" (tablarInput "password_confirmation" (__ "Confirm password") "password" "new-password")}}
+        <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100">{{__ "Create new account"}}</button>
+        </div>
+    </div>
+</form>
+<div class="text-center text-secondary mt-3">{{__ "Already have an account?"}} <a class="text-decoration-underline" href="{{route "login"}}">{{__ "Sign in"}}</a></div>
+{{end}}

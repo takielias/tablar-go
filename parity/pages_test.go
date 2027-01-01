@@ -79,7 +79,20 @@ var pages = map[string]goPage{
 
 	"auth-login":        signIn("login", goPage{}),
 	"auth-login-errors": signIn("login", goPage{invalid: map[string]string{"email": "The email field is required.", "password": "The password field is required."}}),
+
+	"auth-register": signIn("register", goPage{}),
+	"auth-register-errors": signIn("register", goPage{invalid: map[string]string{
+		"name": "The name field is required.", "email": "The email field is required.", "password": "The password field is required.",
+	}}),
+	"auth-forgot-password":      signIn("forgot-password", goPage{}),
+	"auth-forgot-password-sent": signIn("forgot-password", goPage{session: map[string]any{"success": "We sent a link."}}),
+	"auth-reset-password":       signIn("reset-password", goPage{data: resetLink}),
+	"auth-reset-password-errors": signIn("reset-password", goPage{data: resetLink, invalid: map[string]string{
+		"email": "This link is old.", "password": "The password field is required.",
+	}}),
 }
+
+var resetLink = map[string]any{"Token": "abc", "Email": "ada@example.com"}
 
 // signIn is a sign-in page, in an app that has all of them.
 func signIn(view string, page goPage) goPage {

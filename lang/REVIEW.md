@@ -46,3 +46,28 @@ A speaker of Bengali has checked every text marked as checked. Change `bn.json` 
 | Forgot password? | পাসওয়ার্ড ভুলে গেছেন? | Link on the sign-in page | New |
 | No account yet? | অ্যাকাউন্ট নেই? | Sign-in page, before the next link | New |
 | Sign up | নিবন্ধন করুন | Link on the sign-in page | From PHP, not used there. New here |
+| Create new account | নতুন অ্যাকাউন্ট তৈরি করুন | Register page, title and button | New |
+| Name | নাম | Register page | New |
+| Confirm password | পাসওয়ার্ড আবার লিখুন | Register page and reset page. It says "Write the password again" | New |
+| Already have an account? | আগে থেকেই অ্যাকাউন্ট আছে? | Register page, before the next link | New |
+| Enter your email address and we will send you a reset link. | আপনার ইমেইল ঠিকানা লিখুন, আমরা আপনাকে পাসওয়ার্ড রিসেট করার লিঙ্ক পাঠাব। | Forgot password page | New |
+| Send reset link | রিসেট লিঙ্ক পাঠান | Forgot password page | New |
+| Back to sign in | সাইন ইন পেজে ফিরে যান | Forgot password page and reset page | New |
+| If there is an account with this email address, we sent it a reset link. | এই ইমেইল ঠিকানায় কোনো অ্যাকাউন্ট থাকলে, আমরা সেখানে একটি রিসেট লিঙ্ক পাঠিয়েছি। | Forgot password page, after the button | New |
+| This reset link has expired or was already used. Ask for a new one. | এই রিসেট লিঙ্কের মেয়াদ শেষ হয়ে গেছে, অথবা লিঙ্কটি আগেই ব্যবহার করা হয়েছে। নতুন একটি লিঙ্ক নিন। | Forgot password page, after an old link | New |
+| Reset password | পাসওয়ার্ড রিসেট করুন | Reset page, title and button, and the button in the email | New |
+| Set a new password for your account. | আপনার অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড দিন। | Reset page | New |
+| New password | নতুন পাসওয়ার্ড | Reset page | New |
+| Your password has been reset. You can sign in now. | আপনার পাসওয়ার্ড রিসেট হয়েছে। এখন সাইন ইন করতে পারেন। | Sign-in page, after the reset | New |
+| This password reset token is invalid. | এই রিসেট লিঙ্কটি আর কাজ করে না। | Reset page, from Laravel. It says "This reset link doesn't work any more" | New |
+| The :attribute field must be at least :min characters. | :attribute কমপক্ষে :min অক্ষরের হতে হবে। | Every form, from Laravel | New |
+| The :attribute field must not be greater than :max characters. | :attribute :max অক্ষরের বেশি হতে পারবে না। | Every form, from Laravel | New |
+| The :attribute field confirmation does not match. | :attribute দুইবার একই রকম লেখা হয়নি। | Every form, from Laravel. It says "The password was not written the same twice" | New |
+| The :attribute has already been taken. | :attribute আগে থেকেই ব্যবহৃত হচ্ছে। | Every form, from Laravel | New |
+| The :attribute field must not be greater than :max bytes. | :attribute খুব বড়, এটি :max বাইটের বেশি হতে পারবে না। | Register page and reset page, from Laravel. It says "The password is too long, it can't be more than 72 bytes" | New |
+| name | নাম | Name of a field in these messages | New |
+| Reset your password | আপনার পাসওয়ার্ড রিসেট করুন | Email from Laravel, subject and title | New |
+| We received a request to reset the password for your :app account. Use the button below to choose a new password. | আপনার :app অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার একটি অনুরোধ আমরা পেয়েছি। নতুন পাসওয়ার্ড দিতে নিচের বাটনে ক্লিক করুন। | Email from Laravel | New |
+| This link expires in :minutes minutes. If you didn't ask to reset your password, you can ignore this email. | এই লিঙ্কের মেয়াদ :minutes মিনিট। আপনি পাসওয়ার্ড রিসেট করতে না চেয়ে থাকলে, এই ইমেইলটি উপেক্ষা করতে পারেন। | Email from Laravel | New |
+| If the button doesn't work, paste this URL into your browser: | বাটনটি কাজ না করলে, এই লিঙ্কটি আপনার ব্রাউজারে পেস্ট করুন: | Email from Laravel | New |
+| All rights reserved. | সর্বস্বত্ব সংরক্ষিত। | Email from Laravel | New |

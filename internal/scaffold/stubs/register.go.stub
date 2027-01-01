@@ -1,0 +1,59 @@
+package signin
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/event"
+	"go.laravel.com/hash"
+	"go.laravel.com/lang"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/models"
+)
+
+type registerForm struct {
+	Name     string `json:"name"`
+	Email    string `json:"email" transform:"lowercase"`
+	Password string `json:"password"`
+}
+
+func (f *registerForm) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(255)),
+		rule.Field(&f.Email, rule.Required, rule.Max(255), rule.Email, model.Unique[models.User]()),
+		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
+	)
+}
+
+func ShowRegister(*web.Request) *web.Response {
+	return web.View("tablar::auth.register", nil)
+}
+
+func Register(r *web.Request) *web.Response {
+	form, err := r.Validate[registerForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	password, err := hash.Make(r, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+	user := models.User{Name: form.Name, Email: form.Email, Password: password}
+	if err := model.Create(r, &user); db.IsUniqueViolation(err) {
+		// Another request took the address since the form was checked.
+		return web.Invalid("email", lang.Get(r, "The :attribute has already been taken.", "attribute", lang.Get(r, "email")))
+	} else if err != nil {
+		return web.Fail(err)
+	}
+	if err := event.Dispatch(r, auth.Registered[models.User]{User: user}); err != nil {
+		return web.Fail(err)
+	}
+	if err := auth.Login(r, &user, false); err != nil {
+		return web.Fail(err)
+	}
+
+	return auth.RedirectIntended(home(r))
+}

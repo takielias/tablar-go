@@ -56,6 +56,7 @@ class NoVite extends Vite
  *   user     attributes of the signed-in user
  *   session  values in the session, such as a flash message
  *   errors   validation messages
+ *   data     other variables of the view
  *   pages    {"total", "perPage", "page", "simple"} of a $paginator
  *   path     the path of the page, instead of "/page"
  *   routes   the path of each named route
@@ -85,7 +86,7 @@ function render(string $work, string $name, array $case): string
         $app->make('auth')->guard()->setUser(new GenericUser(['id' => 1] + $case['user']));
     }
 
-    $data = ['errors' => (new ViewErrorBag)->put('default', new MessageBag($case['errors'] ?? []))];
+    $data = ['errors' => (new ViewErrorBag)->put('default', new MessageBag($case['errors'] ?? []))] + ($case['data'] ?? []);
     if ($pages = $case['pages'] ?? null) {
         ['total' => $total, 'perPage' => $size, 'page' => $page] = $pages;
         $options = ['path' => 'http://example.com/page'];

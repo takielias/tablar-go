@@ -2,6 +2,7 @@ package routes
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 
 	"app/handlers/signin"
@@ -11,8 +12,21 @@ import (
 func Auth(route *routing.Router) {
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", signin.ShowLogin).Name("login")
-		route.Post("/login", signin.Login)
-	})
+		route.Post("/login", signin.Login) // Laravel allows five mistakes a minute.
 
+		route.Get("/register", signin.ShowRegister).Name("register")
+		route.Post("/register", signin.Register).Middleware(perMinute(10, "register"))
+	})
 	route.Post("/logout", signin.Logout).Name("logout")
+
+	// A link in an email has to work for a user who is signed in, too.
+	route.Get("/forgot-password", signin.ShowForgotPassword).Name("password.request")
+	route.Post("/forgot-password", signin.SendResetLink).Middleware(perMinute(6, "forgot-password")).Name("password.email")
+	route.Get("/reset-password/{token}", signin.ShowResetPassword).Name("password.reset")
+	route.Post("/reset-password", signin.ResetPassword).Middleware(perMinute(10, "reset-password")).Name("password.update")
+}
+
+// perMinute limits how often one visitor may send a form.
+func perMinute(times int, form string) middleware.Throttle {
+	return middleware.ThrottlePerMinute(times).WithBucket(form)
 }

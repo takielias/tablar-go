@@ -13,7 +13,9 @@ Versions follow [semantic versioning](https://semver.org). Before v1.0.0 a minor
 - `tablar::alerts`, `tablar::pagination`, `tablar::error-message` and `tablar::errors.minimal`.
 - For the keyboard and screen readers: a link that skips the menu, real buttons, names for what has no text, and a focus that doesn't get lost.
 - Text with a contrast of at least 4.5 in both themes. Some colors of Tabler are changed for this. Its other colors, such as white text on a green button, are not.
-- The sign-in page `tablar::auth.login`, with "remember me" and a button that shows the password. The command `laravel tablar:auth` writes its handlers and routes into an app.
+- The sign-in page `tablar::auth.login`, with "remember me" and a button that shows the password.
+- `tablar::auth.register`, `tablar::auth.forgot-password` and `tablar::auth.reset-password`.
+- The command `laravel tablar:auth`, which writes the handlers and routes of these pages into an app.
 - `tablar::auth.page`, the same look without navigation for your own pages.
 - Bengali texts.
 - `pageassets`, the template functions that let a component ask for its own CSS and JS.
