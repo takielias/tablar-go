@@ -35,6 +35,8 @@ func (c Config) funcs(ctx context.Context) template.FuncMap {
 		"tablarUser":      func() UserInfo { return c.user(ctx) },
 		"tablarUserLinks": func() (UserLinks, error) { return c.UserLinks.resolve(ctx) },
 		"tablarAlerts":    newAlerts,
+		"tablarInput":     newInput,
+		"tablarHasRoute":  func(name string) bool { return urls.Has(ctx, name) },
 		"tablarPages":     newPages,
 		"tablarVite": func() (template.HTML, error) {
 			if len(c.ViteEntries) == 0 {

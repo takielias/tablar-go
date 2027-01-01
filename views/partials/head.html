@@ -1,0 +1,9 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{csrfToken}}">
+{{template "tablar::partials.theme-script" .}}
+{{block "head" .}}{{head}}{{end}}
+<link rel="stylesheet" href="{{vendorAsset "tablar" "tablar.css"}}">
+{{range tablarStyles}}<link rel="stylesheet" href="{{.}}">{{end}}
+{{tablarVite}}
+{{block "styles" .}}{{end}}

@@ -25,6 +25,45 @@
     "alert-text": [
         "div > div > div[2]: extra text \"The disk is nearly full\""
     ],
+    "auth-fields": [
+        "html > body > div > div > div[2] > div > form > div[1] > div: extra attribute id with \"email-error\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: attribute autocomplete is \"username\", want \"off\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: attribute placeholder is missing, want \"your@email.com\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: extra attribute aria-describedby with \"email-error\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: extra attribute aria-invalid with \"true\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: extra attribute autofocus with \"\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: extra attribute id with \"email\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: extra attribute required with \"\"",
+        "html > body > div > div > div[2] > div > form > div[1] > input: extra attribute value with \"\"",
+        "html > body > div > div > div[2] > div > form > div[1] > label: extra attribute for with \"email\"",
+        "html > body > div > div > div[2] > div > form: attribute autocomplete is missing, want \"off\""
+    ],
+    "auth-heading": [
+        "html > body > div > div > div[2] > div > h2: tag is <h1>, want <h2>"
+    ],
+    "auth-links": [
+        "html > body > div > div > div[2] > div > form > div[3] > label: attribute class is \"form-check mb-0\", want \"form-check\"",
+        "html > body > div > div > div[2] > div > form > div[3]: attribute class is \"d-flex flex-wrap gap-2 justify-content-between mb-2\", want \"mb-2\"",
+        "html > body > div > div > div[2] > div > form > div[3]: extra <a> with text \"Forgot password?\"",
+        "html > body > div > div > div[3] > a: attribute tabindex is missing, want \"-1\"",
+        "html > body > div > div > div[3] > a: extra attribute class with \"text-decoration-underline\"",
+        "html > body > div > div > div[3]: attribute class is \"mt-3 text-center text-secondary\", want \"mt-3 text-center text-muted\""
+    ],
+    "auth-password-button": [
+        "html > body > div > div > div[2] > div > form: extra <div> with text \"Password  The password field is required.\"",
+        "html > body > div > div > div[2] > div > form: extra <div> with text \"Password\"",
+        "html > body > div > div > div[2] > div > form: missing <div> with text \"Password I forgot password The password field is required.\"",
+        "html > body > div > div > div[2] > div > form: missing <div> with text \"Password I forgot password\""
+    ],
+    "auth-remember": [
+        "html > body > div > div > div[2] > div > form > div[3] > label > input: extra attribute name with \"remember\"",
+        "html > body > div > div > div[2] > div > form > div[3] > label > input: extra attribute value with \"1\""
+    ],
+    "auth-texts": [
+        "html > body > div > div > div[2] > div > h2: text is \"Sign in to your account\", want \"Login to your account\"",
+        "html > body > div > div > div[3]: text is \"No account yet?\", want \"Don't have account yet?\"",
+        "html > head > title: text is \"Sign in · Test app\", want \"Login\""
+    ],
     "bengali": [
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[1]: text is \"প্রোফাইল\", want \"Profile\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[2]: text is \"সেটিংস\", want \"Settings\"",
@@ -32,6 +71,11 @@
         "html > body > div[1] > header[1] > div > div > div[3] > div: missing <a> with text \"লগ আউট\""
     ],
     "brand": [
+        "html > body > div > div > div[1] > a: attribute href is missing, want \"http://example.com\"",
+        "html > body > div > div > div[1] > a: extra <a>",
+        "html > body > div > div > div[1] > a: missing <img>",
+        "html > body > div > div > div[1] > a: tag is <div>, want <a>",
+        "html > body > div > div > div[1]: attribute class is \"mb-4 text-center\", want \"mb-1 mt-5 text-center\"",
         "html > body > div[1] > aside > div > h1 > a > img: attribute alt is \"Test app\", want \"http://example.com/Test app\"",
         "html > body > div[1] > aside > div > h1 > a > img: attribute src is \"http://example.com/assets/logo.svg\", want \"http://example.com/assets/tablar-logo.png\"",
         "html > body > div[1] > aside > div > h1 > a > img: attribute width is missing, want \"110\"",
@@ -226,6 +270,10 @@
         "html > body > div[1] > header[2]: tag is <div>, want <header>"
     ],
     "own-files": [
+        "html > body > script: extra attribute nonce with \"\"",
+        "html > body > script: extra attribute src with \"http://example.com/vendor/tablar/tablar.js?id=hash\"",
+        "html > body > script: extra attribute type with \"module\"",
+        "html > body > script: missing text \"document.addEventListener('click', function (event) { var tr…\"",
         "html > body: extra <script>",
         "html > head: extra <link>"
     ],

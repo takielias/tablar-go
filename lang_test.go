@@ -36,6 +36,11 @@ func TestEveryTextHasATranslation(t *testing.T) {
 		// Laravel passes these to error views.
 		"Content Too Large": true, "Server Error": true,
 		"CSRF token mismatch.": true, "This link has expired.": true, "Invalid signature.": true,
+
+		// Laravel shows its messages in forms. testdata/signin checks them.
+		"These credentials do not match our records.": true, "Too many login attempts. Please try again in :seconds seconds.": true,
+		"The :attribute field is required.": true, "The :attribute field must be a valid email address.": true,
+		"email": true, "password": true,
 	}
 	for status := 400; status < 600; status++ {
 		used[http.StatusText(status)] = true

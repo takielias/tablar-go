@@ -2,7 +2,7 @@
 
 [Tabler](https://tabler.io) admin layouts for [Laravel Go](https://laravel.com/go): a Go version of [takielias/tablar](https://github.com/takielias/tablar).
 
-**Early work, nothing is released yet.** The layouts and the menu are ready to try. Sign-in pages come later.
+**Early work, nothing is released yet.** The layouts, the menu and the sign-in page are ready to try.
 
 ## Use
 
@@ -34,7 +34,7 @@ A page then fills the blocks of the layout:
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
 - [Install](docs/install.md)
-- [Sign in and sign out](docs/sign-in.md)
+- [Sign-in pages](docs/sign-in.md)
 - [Layouts](docs/layouts.md): all layouts, the blocks and the options
 - [The menu](docs/menu.md)
 - [Alerts, page links and error pages](docs/messages.md)
@@ -68,6 +68,8 @@ The browser tests open the example app in Chromium, Firefox and WebKit, on a des
 ```shell
 scripts/check-browser.sh
 ```
+
+`scripts/check-signin.sh` makes a new Laravel app, runs `laravel tablar:auth` in it, and tests the sign-in pages there. It needs Node and the [Laravel CLI](https://laravel.com/go/docs/installation). The tests are in `testdata/signin/` and `browser/signin/`.
 
 WebKit is the engine of Safari, but it is not Safari itself. Look at a real Mac and iPhone too before a release.
 

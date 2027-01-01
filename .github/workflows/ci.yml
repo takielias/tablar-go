@@ -81,3 +81,29 @@ jobs:
         with:
           node-version: 24
       - run: scripts/check-browser.sh
+
+  signin:
+    name: Sign-in pages in a new app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLI: https://github.com/laravel/cli-releases/releases/download/v0.5.5/laravel-cli-x86_64-unknown-linux-gnu.tar.xz
+      CLI_SHA256: d0c3a526a409e2e078c12a26f1d8df258bd4a59d35dba0bd09b63119b80d1e60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install the Laravel CLI
+        run: |
+          curl -fsSL "$CLI" -o "$RUNNER_TEMP/cli.tar.xz"
+          echo "$CLI_SHA256  $RUNNER_TEMP/cli.tar.xz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/cli"
+          tar -xJf "$RUNNER_TEMP/cli.tar.xz" -C "$RUNNER_TEMP/cli" --strip-components=1
+          echo "$RUNNER_TEMP/cli" >> "$GITHUB_PATH"
+      - run: scripts/check-signin.sh

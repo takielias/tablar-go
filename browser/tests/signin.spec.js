@@ -5,13 +5,13 @@ test('a guest signs in and out', async ({ page }) => {
     await expect(page).toHaveURL('/login')
 
     await page.getByLabel('Email address').fill('ada@example.com')
-    await page.getByLabel('Password').fill('wrong')
-    await page.getByLabel('Password').press('Enter')
+    await page.getByLabel('Password', { exact: true }).fill('wrong')
+    await page.getByLabel('Password', { exact: true }).press('Enter')
     await expect(page.getByText('These credentials do not match our records.')).toBeVisible()
     await expect(page.getByLabel('Email address')).toHaveValue('ada@example.com')
 
-    await page.getByLabel('Password').fill('password')
-    await page.getByLabel('Password').press('Enter')
+    await page.getByLabel('Password', { exact: true }).fill('password')
+    await page.getByLabel('Password', { exact: true }).press('Enter')
     await page.waitForURL('/users')
 
     await page.getByRole('button', { name: 'Open user menu' }).filter({ visible: true }).click()

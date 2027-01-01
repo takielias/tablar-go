@@ -1,0 +1,19 @@
+{
+    "view": "tablar::auth.login",
+    "config": {
+        "tablar.auth_logo.img.path": "assets/logo.svg"
+    },
+    "routes": {
+        "login": "/login",
+        "password.request": "password/request",
+        "register": "register"
+    },
+    "errors": {
+        "email": [
+            "The email field is required."
+        ],
+        "password": [
+            "The password field is required."
+        ]
+    }
+}

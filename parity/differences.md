@@ -8,6 +8,12 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `alert-first-only` | Shows one of the messages when the session has several | Shows all of them | The user missed the others |
 | `alert-space` | The icon touches the text | There is a small space | It reads better |
 | `alert-text` | The warning alert shows the text of the success message, so it is empty | It shows the warning | A mistake in the PHP view |
+| `auth-fields` | On the sign-in pages most labels belong to no field, `autocomplete` is off, and the email address is lost after a mistake | Each label belongs to its field, and so does the error below it. The fields have the right `autocomplete`, and the email address stays | A screen reader says what to type and what is wrong, and a password manager works |
+| `auth-heading` | The title of the sign-in page is an `<h2>` | It is an `<h1>` that looks the same | Every page needs one |
+| `auth-links` | The keyboard skips the links below the form, and the link for a forgotten password stands inside the label of a field | Ordinary links, underlined inside a text, and that one is below the fields | Everybody can reach them, also those who can't see the blue of a link in a text |
+| `auth-password-button` | Show password is a link to `#`, drawn twice | A button that says whether it is pressed. It hides the password again when the form is sent | The space bar works. A browser may remember what is typed in an ordinary text field |
+| `auth-remember` | The checkbox "Remember me" has no name, so it does nothing | It works | A mistake in the PHP view |
+| `auth-texts` | "Login to your account", and "Don't have account yet?" | "Sign in to your account", and "No account yet?". The title of the window ends in the name of the app | The button says "Sign in" too |
 | `bengali` | Some words stay English on a Bengali page | Every text is translated | The PHP views have fixed English texts, and its Bengali file has no "Profile" and "Settings" |
 | `brand` | An `<h1>` whose link goes to `#`, and an image whose description is the URL of the title | A `<div>` whose link goes to `Brand.URL`, and an image described by the app's name. Without a logo, the name itself | A page needs its `<h1>` for its own title. Screen readers read a URL aloud letter by letter |
 | `class-without-style` | The bar of the boxed layout has the class `navbar-light` | It doesn't | Tabler has no style for it any more |
@@ -27,8 +33,8 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `menu-path` | On a page of the third level, the second level is closed and not marked. `aria-expanded` is always `false` at first. In the top bar the item has the class `show` while it is closed | In the sidebar the whole way to the page is open, and in every layout it is marked. The attribute and the class tell the truth | The visitor couldn't see where they are |
 | `menu-stays-open` | In the sidebar, the third level closes on a click anywhere else, while the second stays open | Both stay open | The menu jumped |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
-| `one-header` | The menu of the top layout stands in a second `<header>` | In a `<div>` | A screen reader lists the headers of a page, and there is only one |
 | `one-bar-width` | The one bar of `condensed` and `navbar-overlap` shows the menu from 768 pixels | From 1200 pixels. Below that the menu is behind a button | The menu, the brand and the user don't fit, and every text broke into two lines |
+| `one-header` | The menu of the top layout stands in a second `<header>` | In a `<div>` | A screen reader lists the headers of a page, and there is only one |
 | `own-files` | The app builds Tabler with its own Vite setup | The package brings the built files | An app needs no Node |
 | `page-count` | "Showing 1 to 10 of 95 entries", with each number in a `<span>` | The same sentence without these | Other languages need another order of words. The spans have no style |
 | `page-links` | The current page, and Previous and Next where there is no such page, are links to `#`. A working Previous link is marked as disabled and skipped by the keyboard | These are plain text, marked for screen readers. The links have `rel` | A click on `#` jumps to the top of the page |

@@ -33,7 +33,7 @@ What is different to work with:
 | `views_path` | A file in `resources/views/vendor/tablar` |
 | `bottom_title`, `use_route_url` | Not needed |
 | `enable_notifications` | Not there yet |
-| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | Sign-in pages are not there yet. [Sign in and sign out](sign-in.md) shows how to make one |
+| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | The sign-in page shows `c.Brand` and finds the other pages by the names of their routes. [Sign-in pages](sign-in.md) tells how to add them |
 | `livewire` | Not there |
 
 ## Components
