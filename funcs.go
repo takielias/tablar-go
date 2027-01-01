@@ -16,12 +16,12 @@ import (
 // funcs returns the template functions that the package's views call.
 func (c Config) funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
-		"tablarConfig": func() Config { return c },
-		"tablarLayout": func() (layoutSpec, error) { return c.layoutOf(ctx) },
-		"tablarUser":   func() UserInfo { return c.user(ctx) },
-		"tablarLinks":  func() (Links, error) { return c.Links.resolve(ctx) },
-		"tablarAlerts": newAlerts,
-		"tablarPages":  newPages,
+		"tablarConfig":    func() Config { return c },
+		"tablarLayout":    func() (layoutSpec, error) { return c.layoutOf(ctx) },
+		"tablarUser":      func() UserInfo { return c.user(ctx) },
+		"tablarUserLinks": func() (UserLinks, error) { return c.UserLinks.resolve(ctx) },
+		"tablarAlerts":    newAlerts,
+		"tablarPages":     newPages,
 		"tablarVite": func() (template.HTML, error) {
 			if len(c.ViteEntries) == 0 {
 				return "", nil
@@ -55,7 +55,7 @@ func (u UserInfo) Initials() string {
 }
 
 // resolve turns the names of routes into URLs.
-func (l Links) resolve(ctx context.Context) (Links, error) {
+func (l UserLinks) resolve(ctx context.Context) (UserLinks, error) {
 	var err error
 	resolve := func(field, link, byDefault string) string {
 		switch {
@@ -68,15 +68,15 @@ func (l Links) resolve(ctx context.Context) (Links, error) {
 		}
 		url, wrong := urls.Route(ctx, link)
 		if wrong != nil {
-			err = errors.Join(err, fmt.Errorf("tablar: Links.%s is neither a route nor a path like \"/account\": %w", field, wrong))
+			err = errors.Join(err, fmt.Errorf("tablar: UserLinks.%s is neither a route nor a path like \"/account\": %w", field, wrong))
 		}
 
 		return url
 	}
 
-	return Links{
-		Profile:  resolve("Profile", l.Profile, defaultLinks.Profile),
-		Settings: resolve("Settings", l.Settings, defaultLinks.Settings),
-		Logout:   resolve("Logout", l.Logout, defaultLinks.Logout),
+	return UserLinks{
+		Profile:  resolve("Profile", l.Profile, defaultUserLinks.Profile),
+		Settings: resolve("Settings", l.Settings, defaultUserLinks.Settings),
+		Logout:   resolve("Logout", l.Logout, defaultUserLinks.Logout),
 	}, err
 }

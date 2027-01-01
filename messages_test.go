@@ -121,7 +121,7 @@ func TestPagination(t *testing.T) {
 func TestErrorPages(t *testing.T) {
 	client := start(t, testapp.Options{
 		Views: map[string]string{
-			"errors/4xx.html": `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error" .}}{{end}}`,
+			"errors/4xx.html": `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error-message" .}}{{end}}`,
 			"errors/5xx.html": `{{template "tablar::errors.minimal" .}}`,
 		},
 		Web: func(route *routing.Router) {
@@ -166,7 +166,7 @@ func TestAFallbackRouteKeepsTheUser(t *testing.T) {
 	notFound := func(fallback bool) string {
 		browser := start(t, testapp.Options{
 			Views: map[string]string{
-				"errors/4xx.html": `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error" .}}{{end}}`,
+				"errors/4xx.html": `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error-message" .}}{{end}}`,
 			},
 			Web: func(route *routing.Router) {
 				accountRoutes(route)

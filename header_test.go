@@ -73,7 +73,7 @@ func TestUserMenu(t *testing.T) {
 	})
 	t.Run("own addresses", func(t *testing.T) {
 		html := menu(t, accountRoutes, func(c *tablar.Config) {
-			c.Links = tablar.Links{Profile: "/account", Settings: "https://id.example.org/me", Logout: ""}
+			c.UserLinks = tablar.UserLinks{Profile: "/account", Settings: "https://id.example.org/me", Logout: ""}
 		})
 		has(t, html, `href="http://example.com/account"`, `href="https://id.example.org/me"`)
 		hasNot(t, html, "<form", "dropdown-divider")
@@ -89,11 +89,11 @@ func TestUserMenu(t *testing.T) {
 			c.User = func(context.Context) tablar.UserInfo {
 				return tablar.UserInfo{Name: "<b>x</b>", Subtitle: "<b>y</b>", AvatarURL: `"><b>z</b>`}
 			}
-			c.Links.Profile = "javascript:alert(1)"
+			c.UserLinks.Profile = "javascript:alert(1)"
 		}), "<b>", `"javascript:`)
 	})
 	t.Run("unknown route", func(t *testing.T) {
-		client := start(t, testapp.Options{}, func(c *tablar.Config) { c.Links.Profile = "acount" })
+		client := start(t, testapp.Options{}, func(c *tablar.Config) { c.UserLinks.Profile = "acount" })
 		if status := client.Get("/page").Status; status != 200 {
 			t.Errorf("a guest gets status %d", status)
 		}
@@ -151,7 +151,7 @@ func TestHeaderInBothLayouts(t *testing.T) {
 	html = start(t, testapp.Options{}, buttons, vertical).ActingAs(testapp.Ada).Get("/page").Body
 	has(t, html, "<aside", "Open user menu", "</aside>", `<header class="navbar navbar-expand-md d-none d-lg-flex`, "Source &amp; more", "Open user menu", "</header>")
 
-	html = start(t, testapp.Options{}, buttons, vertical, func(c *tablar.Config) { c.TopHeader = false }).Get("/page").Body
+	html = start(t, testapp.Options{}, buttons, vertical, func(c *tablar.Config) { c.SidebarHeader = false }).Get("/page").Body
 	hasNot(t, html, "<header", "Source")
 }
 

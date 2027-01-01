@@ -18,12 +18,12 @@ What is different to work with:
 | `dashboard_url` | `Brand.URL` |
 | `layout` | `Layout`, or `tablar.UseLayout` for one page. There are `horizontal` and `vertical` so far |
 | `layout_light_sidebar` | `SidebarTheme` |
-| `layout_enable_top_header` | `TopHeader`, now on by default |
+| `layout_enable_top_header` | `SidebarHeader`, now on by default |
 | `sticky_top_nav_bar` | `StickyTop` |
 | `classes_body` | `BodyClass` |
 | `current_version` | `Version` |
 | `header_buttons`, `footer_buttons` | `HeaderButtons`, `FooterButtons`, empty by default |
-| `profile_url`, `setting_url`, `logout_url` | `Links` |
+| `profile_url`, `setting_url`, `logout_url` | `UserLinks` |
 | `menu` | `Menu`, see [the menu](menu.md#coming-from-php) |
 | `filters` | `Can`, `Active` and `tablar.MenuFor`, see [the menu](menu.md) |
 | `display_alert` | Put `{{template "tablar::alerts" .}}` where you want the alerts |

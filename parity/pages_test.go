@@ -56,7 +56,7 @@ var pages = map[string]goPage{
 	"pagination-few":          {view: paginator, total: 25, page: 2},
 	"pagination-middle":       {view: paginator, total: 200, page: 10},
 	"pagination-last":         {view: paginator, total: 95, page: 10},
-	"error-in-layout":         {notFound: true, view: `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error" .}}{{end}}`},
+	"error-in-layout":         {notFound: true, view: `{{template "tablar::page" .}}{{define "content"}}{{template "tablar::error-message" .}}{{end}}`},
 	"error-alone":             {notFound: true, view: `{{template "tablar::errors.minimal" .}}`},
 	"page-vertical-header":    {view: simplePage, configure: sidebar("", true), user: true},
 }
@@ -95,9 +95,9 @@ var (
 	nobody  = auth.Ability[testapp.User](func(context.Context, *testapp.User) error { return auth.Allow(false) })
 )
 
-func sidebar(theme tablar.Theme, topHeader bool) func(c *tablar.Config) {
+func sidebar(theme tablar.Theme, sidebarHeader bool) func(c *tablar.Config) {
 	return func(c *tablar.Config) {
-		c.Layout, c.SidebarTheme, c.TopHeader = tablar.LayoutVertical, theme, topHeader
+		c.Layout, c.SidebarTheme, c.SidebarHeader = tablar.LayoutVertical, theme, sidebarHeader
 	}
 }
 
@@ -110,7 +110,7 @@ func likePHP(c *tablar.Config) {
 		{Text: "Help & support", URL: "https://example.com/help"},
 	}
 	c.FooterButtons = c.HeaderButtons
-	c.Links = tablar.Links{Profile: "/profile", Settings: "/settings", Logout: "/logout"}
+	c.UserLinks = tablar.UserLinks{Profile: "/profile", Settings: "/settings", Logout: "/logout"}
 	c.User = func(ctx context.Context) tablar.UserInfo {
 		return tablar.UserInfo{Name: auth.User[testapp.User](ctx).Name, Subtitle: "Software Engineer"}
 	}

@@ -125,7 +125,7 @@ Add two views. `resources/views/errors/4xx.html`:
 
 ```html
 {{template "tablar::page" .}}
-{{define "content"}}{{template "tablar::error" .}}{{end}}
+{{define "content"}}{{template "tablar::error-message" .}}{{end}}
 ```
 
 `resources/views/errors/5xx.html`:

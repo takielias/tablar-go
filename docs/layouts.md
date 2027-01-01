@@ -46,7 +46,7 @@ Set these on `tablar.Config`. Each has a default that works.
 | `Brand.DarkLogo` | Another image for dark pages. Without it, Tabler turns the logo white there |
 | `Brand.URL` | Where the brand leads. The default is `/` |
 | `SidebarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the sidebar that way. By default it follows the page |
-| `TopHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layout has no place for these on a large screen |
+| `SidebarHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layout has no place for these on a large screen |
 | `StickyTop` | Keeps the bar of the horizontal layout in view while the page scrolls |
 | `BodyClass` | Extra classes for `<body>` |
 | `ViteEntries` | The app's own Vite entry points, such as `resources/js/app.js`. They load after Tablar's files |
@@ -101,8 +101,8 @@ Without an `AvatarURL` the menu shows the initials of the name. Without `c.User`
 The menu links to the routes named `profile`, `settings` and `logout`, and leaves out the ones your app doesn't have. To use others, give the name of a route, a path or a URL, or an empty text to hide the item:
 
 ```go
-c.Links.Profile = "account.show"
-c.Links.Settings = ""
+c.UserLinks.Profile = "account.show"
+c.UserLinks.Settings = ""
 ```
 
 Signing out sends a `POST` request with a CSRF token, so make the route a `route.Post`.
@@ -154,5 +154,5 @@ laravel vendor:publish tablar partials.logo
 | `partials/menu.html` | The first level of the menu |
 | `partials/menu-item.html` | The levels below it |
 | `partials/menu-icon.html`, `partials/menu-label.html` | The icon and the label of an item |
-| `alerts.html`, `pagination.html`, `error.html`, `errors/minimal.html` | See [messages.md](messages.md) |
+| `alerts.html`, `pagination.html`, `error-message.html`, `errors/minimal.html` | See [messages.md](messages.md) |
 | `partials/theme-script.html` | The script that sets the light or dark theme |

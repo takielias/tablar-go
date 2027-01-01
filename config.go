@@ -26,10 +26,10 @@ type Config struct {
 	// rest of the page.
 	SidebarTheme Theme
 
-	// TopHeader shows a bar above the page beside the sidebar on large screens.
+	// SidebarHeader shows a bar above the page beside the sidebar on large screens.
 	// It holds the header buttons, the theme switch and the user menu, which
 	// have no other place there. The default is true.
-	TopHeader bool
+	SidebarHeader bool
 
 	// HeaderButtons are shown in the header, except on phones.
 	HeaderButtons []Button
@@ -50,8 +50,8 @@ type Config struct {
 	//	}
 	User func(ctx context.Context) UserInfo
 
-	// Links are the addresses in the user menu.
-	Links Links
+	// UserLinks are the addresses in the user menu.
+	UserLinks UserLinks
 
 	// StickyTop keeps the top bar in view while the page scrolls.
 	StickyTop bool
@@ -102,12 +102,12 @@ type UserInfo struct {
 	AvatarURL string
 }
 
-// Links are addresses in the user menu. Each is the name of a route, a path such
+// UserLinks are addresses in the user menu. Each is the name of a route, a path such
 // as "/account" or a full URL. An empty one hides its item.
 //
 // By default these are the routes "profile", "settings" and "logout", and an
 // item is hidden as long as the app has no such route.
-type Links struct {
+type UserLinks struct {
 	Profile  string
 	Settings string
 
@@ -115,7 +115,7 @@ type Links struct {
 	Logout string
 }
 
-var defaultLinks = Links{Profile: "profile", Settings: "settings", Logout: "logout"}
+var defaultUserLinks = UserLinks{Profile: "profile", Settings: "settings", Logout: "logout"}
 
 // Theme is a color scheme. The empty Theme follows the page.
 type Theme string
@@ -128,10 +128,10 @@ const (
 // defaults returns the configuration before the app changes it.
 func defaults(app *laravel.Registrar) Config {
 	return Config{
-		Layout:    Layout(app.Env().String("TABLAR_LAYOUT", string(LayoutHorizontal))),
-		Brand:     Brand{Name: app.Config().App.Name, URL: "/"},
-		TopHeader: true,
-		Links:     defaultLinks,
+		Layout:        Layout(app.Env().String("TABLAR_LAYOUT", string(LayoutHorizontal))),
+		Brand:         Brand{Name: app.Config().App.Name, URL: "/"},
+		SidebarHeader: true,
+		UserLinks:     defaultUserLinks,
 	}
 }
 
