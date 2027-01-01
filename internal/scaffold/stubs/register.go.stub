@@ -54,6 +54,9 @@ func Register(r *web.Request) *web.Response {
 	if err := auth.Login(r, &user, false); err != nil {
 		return web.Fail(err)
 	}
+	if err := auth.SendVerificationLink(r, &user); err != nil {
+		r.Report(err) // There is an account now, and the user can ask for another link.
+	}
 
 	return auth.RedirectIntended(home(r))
 }

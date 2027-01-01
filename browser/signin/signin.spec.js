@@ -71,7 +71,7 @@ function lastLink(browserName, path) {
     return log.match(new RegExp(`http://localhost:\\d+/${path}/[\\w/-]+\\?[\\w%&=.;-]+`, 'g')).at(-1).replaceAll('&amp;', '&')
 }
 
-test('register, and reset a forgotten password', async ({ page, browserName }) => {
+test('register, verify the address, and reset a forgotten password', async ({ page, browserName }) => {
     await page.goto('/login')
     await page.getByRole('link', { name: 'Sign up' }).click()
     await check(page, browserName)
@@ -91,6 +91,20 @@ test('register, and reset a forgotten password', async ({ page, browserName }) =
     await passwordField(page, 'Confirm password').fill('typed-by-mistake')
     await passwordField(page, 'Confirm password').press('Enter')
     await page.waitForURL('/dashboard')
+
+    await page.goto('/verified')
+    await expect(page).toHaveURL('/email/verify')
+    await expect(page.getByText('our email to grace@example.com.')).toBeVisible()
+    await check(page, browserName)
+    await page.getByRole('button', { name: 'Send again' }).click()
+    await expect(page.getByRole('status')).toContainText('We sent a new link to your email address.')
+    await check(page, browserName)
+    await page.goto(lastLink(browserName, 'email/verify').replace('signature=', 'signature=x'))
+    await expect(page.getByRole('alert')).toContainText('This link has expired or belongs to another account.')
+    await check(page, browserName)
+    await page.goto(lastLink(browserName, 'email/verify'))
+    await expect(page).toHaveURL('/verified')
+    await expect(page.getByRole('alert')).toContainText('Your email address is verified.')
 
     await page.context().clearCookies()
     await page.goto('/login')

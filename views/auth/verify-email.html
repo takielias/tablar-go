@@ -1,0 +1,23 @@
+{{- /* Takes the Email of the user. */ -}}
+{{template "tablar::auth.page" .}}
+
+{{define "head"}}{{head (__ "Verify your email address")}}{{end}}
+
+{{define "content"}}
+<div class="card card-md">
+    <div class="card-body">
+        <h1 class="h2 text-center mb-4">{{__ "Verify your email address"}}</h1>
+        <p class="text-secondary text-center text-break">{{__ "Please open the link in our email to :email. If there is no email, send it again." "email" .Email}}</p>
+        <form class="form-footer" action="{{route "verification.send"}}" method="post">
+            {{csrfField}}
+            <button type="submit" class="btn btn-primary w-100">{{__ "Send again"}}</button>
+        </form>
+    </div>
+</div>
+{{if tablarHasRoute "logout"}}
+<form class="text-center mt-3" action="{{route "logout"}}" method="post">
+    {{csrfField}}
+    <button type="submit" class="btn btn-link">{{__ "Log Out"}}</button>
+</form>
+{{end}}
+{{end}}

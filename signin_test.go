@@ -43,6 +43,17 @@ func TestSignInPageLinksToWhatTheAppHas(t *testing.T) {
 	has(t, client.Get("/login").AssertOK().Body, `<a href="http://example.com/go/password.request">Forgot password?</a>`, `href="http://example.com/go/register">Sign up</a>`)
 }
 
+func TestVerifyEmailPage(t *testing.T) {
+	client := start(t, testapp.Options{
+		Views: map[string]string{"verify.html": `{{template "tablar::auth.verify-email" .}}`},
+		Data:  map[string]any{"Email": "<ada>@example.com"},
+		Web:   routesNamed("logout", "verification.send"),
+	})
+	has(t, client.Get("/verify").AssertOK().Body, "our email to &lt;ada&gt;@example.com.",
+		`action="http://example.com/go/verification.send" method="post"`, `name="_token"`, "Send again",
+		`action="http://example.com/go/logout" method="post"`, `name="_token"`, "Log Out")
+}
+
 func TestPageWithoutNavigationShowsMessages(t *testing.T) {
 	client := start(t, testapp.Options{Views: map[string]string{"own.html": `{{template "tablar::auth.page" .}}{{define "content"}}<h1>Mine</h1>{{end}}`}})
 	has(t, client.WithSession(map[string]any{"success": "It <worked>", "error": "It failed"}).Get("/own").AssertOK().Body,

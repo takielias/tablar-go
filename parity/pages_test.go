@@ -84,6 +84,8 @@ var pages = map[string]goPage{
 	"auth-register-errors": signIn("register", goPage{invalid: map[string]string{
 		"name": "The name field is required.", "email": "The email field is required.", "password": "The password field is required.",
 	}}),
+	"auth-verify":               signIn("verify-email", goPage{user: true, data: map[string]any{"Email": "ada@example.com"}}),
+	"auth-verify-sent":          signIn("verify-email", goPage{user: true, data: map[string]any{"Email": "ada@example.com"}, session: map[string]any{"success": "We sent a new link to your email address."}}),
 	"auth-forgot-password":      signIn("forgot-password", goPage{}),
 	"auth-forgot-password-sent": signIn("forgot-password", goPage{session: map[string]any{"success": "We sent a link."}}),
 	"auth-reset-password":       signIn("reset-password", goPage{data: resetLink}),

@@ -34,6 +34,7 @@ What is different to work with:
 | `bottom_title`, `use_route_url` | Not needed |
 | `enable_notifications` | Not there yet |
 | `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | The sign-in page shows `c.Brand` and finds the other pages by the names of their routes. [Sign-in pages](sign-in.md) tells how to add them |
+| The controllers of `Auth::routes()` | `laravel tablar:auth` writes handlers and routes into your app. The route `verification.resend` is now `verification.send`. There is no page to confirm a password in v0.1.0 |
 | `livewire` | Not there |
 
 ## Components

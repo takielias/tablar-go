@@ -1,0 +1,12 @@
+{
+    "view": "tablar::auth.verify",
+    "config": {
+        "tablar.auth_logo.img.path": "assets/logo.svg"
+    },
+    "routes": {
+        "verification.resend": "verification/send"
+    },
+    "user": {
+        "name": "Ada King Lovelace"
+    }
+}
