@@ -44,6 +44,12 @@
         "html > body > div[1] > div[1] > header[1] > div > h1 > a: attribute href is \"http://example.com/\", want \"#\"",
         "html > body > div[1] > div[1] > header[1] > div > h1 > a: extra attribute aria-label with \"Test app\"",
         "html > body > div[1] > div[1] > header[1] > div > h1: tag is <div>, want <h1>",
+        "html > body > div[1] > header > div > h1 > a > img: attribute alt is \"Test app\", want \"http://example.com/Test app\"",
+        "html > body > div[1] > header > div > h1 > a > img: attribute src is \"http://example.com/assets/logo.svg\", want \"http://example.com/assets/tablar-logo.png\"",
+        "html > body > div[1] > header > div > h1 > a > img: attribute width is missing, want \"110\"",
+        "html > body > div[1] > header > div > h1 > a: attribute href is \"http://example.com/\", want \"#\"",
+        "html > body > div[1] > header > div > h1 > a: extra attribute aria-label with \"Test app\"",
+        "html > body > div[1] > header > div > h1: tag is <div>, want <h1>",
         "html > body > div[1] > header[1] > div > h1 > a > img: attribute alt is \"Test app\", want \"http://example.com/Test app\"",
         "html > body > div[1] > header[1] > div > h1 > a > img: attribute src is \"http://example.com/assets/logo.svg\", want \"http://example.com/assets/tablar-logo.png\"",
         "html > body > div[1] > header[1] > div > h1 > a > img: attribute width is missing, want \"110\"",
@@ -61,6 +67,7 @@
         "html > body > div[1] > aside > div > div[1] > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > aside > div > div[1]: missing <div> with text \"Source code Help & support\"",
         "html > body > div[1] > div[1] > header[1] > div > div: missing <div>",
+        "html > body > div[1] > header > div > div[1]: missing <div>",
         "html > body > div[1] > header[1] > div > div: missing <div>"
     ],
     "error-page": [
@@ -152,6 +159,8 @@
         "html > body > div[1] > aside > div > div[2]: tag is <nav>, want <div>",
         "html > body > div[1] > div[1] > header[2] > div: extra attribute aria-label with \"Main menu\"",
         "html > body > div[1] > div[1] > header[2] > div: tag is <nav>, want <div>",
+        "html > body > div[1] > header > div > div[2]: extra attribute aria-label with \"Main menu\"",
+        "html > body > div[1] > header > div > div[2]: tag is <nav>, want <div>",
         "html > body > div[1] > header[2] > div: extra attribute aria-label with \"Main menu\"",
         "html > body > div[1] > header[2] > div: extra attribute aria-label with \"প্রধান মেনু\"",
         "html > body > div[1] > header[2] > div: tag is <nav>, want <div>"
@@ -206,6 +215,11 @@
         "html > body > div[1] > header[1] > div > button: extra attribute aria-expanded with \"false\"",
         "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"Toggle navigation\"",
         "html > body > div[1] > header[1] > div > button: extra attribute aria-label with \"মেনু খুলুন বা বন্ধ করুন\""
+    ],
+    "one-bar-width": [
+        "html > body > div[1] > header > div > div[2] > div: attribute class is \"align-items-stretch align-items-xl-center d-flex flex-column flex-fill flex-xl-row\", want \"align-items-md-center align-items-stretch d-flex flex-column flex-fill flex-md-row\"",
+        "html > body > div[1] > header: attribute class is \"d-print-none navbar navbar-expand-xl navbar-overlap\", want \"d-print-none navbar navbar-expand-md navbar-overlap\"",
+        "html > body > div[1] > header: attribute class is \"d-print-none navbar navbar-expand-xl\", want \"d-print-none navbar navbar-expand-md\""
     ],
     "one-header": [
         "html > body > div[1] > div[1] > header[2]: tag is <div>, want <header>",
@@ -292,6 +306,10 @@
         "html > body > div[1] > header > div > div[1] > div[2] > div > form: attribute style is missing, want \"display: none;\"",
         "html > body > div[1] > header > div > div[1] > div[2] > div > form: extra <button> with text \"Log Out\"",
         "html > body > div[1] > header > div > div[1] > div[2] > div: missing <a> with text \"Log Out\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > div > form: attribute id is missing, want \"logout-form\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > div > form: attribute style is missing, want \"display: none;\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > div > form: extra <button> with text \"Log Out\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > div: missing <a> with text \"Log Out\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: attribute id is missing, want \"logout-form\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: attribute style is missing, want \"display: none;\"",
         "html > body > div[1] > header[1] > div > div > div[3] > div > form: extra <button> with text \"Log Out\"",
@@ -321,6 +339,7 @@
         "html > body > div[1] > aside > div > div[1] > div[3] > a > span: text is \"AL\", want \"SE\"",
         "html > body > div[1] > div[1] > header[1] > div > div > div[3] > a > span: text is \"AL\", want \"SE\"",
         "html > body > div[1] > header > div > div[1] > div[2] > a > span: text is \"AL\", want \"SE\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > span: text is \"AL\", want \"SE\"",
         "html > body > div[1] > header[1] > div > div > div[3] > a > span: text is \"AL\", want \"SE\""
     ],
     "user-menu-button": [
@@ -363,6 +382,19 @@
         "html > body > div[1] > header > div > div[1] > div[2] > a: extra attribute aria-expanded with \"false\"",
         "html > body > div[1] > header > div > div[1] > div[2] > a: extra attribute type with \"button\"",
         "html > body > div[1] > header > div > div[1] > div[2] > a: tag is <button>, want <a>",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > div > div[2]: attribute class is \"d-block mt-1 small text-muted\", want \"mt-1 small text-muted\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > div > div[2]: tag is <span>, want <div>",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > div: extra <span> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > div: missing <div> with text \"Ada King Lovelace\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > div: tag is <span>, want <div>",
+        "html > body > div[1] > header > div > div[1] > div[3] > a > span: extra attribute aria-hidden with \"true\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: attribute aria-label is missing, want \"Open user menu\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: attribute class is \"d-flex lh-1 nav-link p-0 text-reset text-start\", want \"d-flex lh-1 nav-link p-0 text-reset\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: attribute href is missing, want \"#\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: extra <span> with text \"Open user menu\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: extra attribute aria-expanded with \"false\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: extra attribute type with \"button\"",
+        "html > body > div[1] > header > div > div[1] > div[3] > a: tag is <button>, want <a>",
         "html > body > div[1] > header[1] > div > div > div[3] > a > div > div[2]: attribute class is \"d-block mt-1 small text-muted\", want \"mt-1 small text-muted\"",
         "html > body > div[1] > header[1] > div > div > div[3] > a > div > div[2]: tag is <span>, want <div>",
         "html > body > div[1] > header[1] > div > div > div[3] > a > div: extra <span> with text \"Ada King Lovelace\"",

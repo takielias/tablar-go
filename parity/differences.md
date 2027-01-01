@@ -28,6 +28,7 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `menu-stays-open` | In the sidebar, the third level closes on a click anywhere else, while the second stays open | Both stay open | The menu jumped |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
 | `one-header` | The menu of the top layout stands in a second `<header>` | In a `<div>` | A screen reader lists the headers of a page, and there is only one |
+| `one-bar-width` | The one bar of `condensed` and `navbar-overlap` shows the menu from 768 pixels | From 1200 pixels. Below that the menu is behind a button | The menu, the brand and the user don't fit, and every text broke into two lines |
 | `own-files` | The app builds Tabler with its own Vite setup | The package brings the built files | An app needs no Node |
 | `page-count` | "Showing 1 to 10 of 95 entries", with each number in a `<span>` | The same sentence without these | Other languages need another order of words. The spans have no style |
 | `page-links` | The current page, and Previous and Next where there is no such page, are links to `#`. A working Previous link is marked as disabled and skipped by the keyboard | These are plain text, marked for screen readers. The links have `rel` | A click on `#` jumps to the top of the page |
@@ -69,4 +70,7 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 | A long menu at the top makes the whole page wider than the screen, and the last items open outside it | The menu goes on to the next line, and those items open to the left |
 | A layout that doesn't exist gives an empty page | The app doesn't start, and the error lists the names. A view or a handler with a wrong name gives an error |
 | `layout_light_sidebar` also works in `vertical-transparent`, and makes white text on a white page | The sidebar follows the page there |
-| `layout_light_topbar` only works in the condensed layout | That layout, and this option, come in a later version |
+| `layout_light_topbar` only works in the condensed layout | `TopbarTheme` works in every layout with a bar at the top |
+| The condensed layout is light when `layout_light_topbar` is not set, also on a dark page | It follows the page |
+| The condensed layout has no header buttons | It shows those that the app sets |
+| In `navbar-overlap` the title of the page is dark text on the dark bar | The page header has light text there, and an error message stands on a card |
