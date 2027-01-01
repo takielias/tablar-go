@@ -189,10 +189,19 @@
         "html > body > div > div > form > div > div[4] > button: text is \"Reset password\", want \"Reset Password\"",
         "html > body > div > div > form > div > div[4] > label: text is \"Confirm password\", want \"Confirm Password\"",
         "html > body > div > div > form > div > h2: text is \"Forgot password?\", want \"Forgot password\"",
+        "html > head > title: extra text \"Verify your email address · Test app\"",
         "html > head > title: text is \"Create new account · Test app\", want \"Register\"",
         "html > head > title: text is \"Forgot password? · Test app\", want \"Forgot password\"",
         "html > head > title: text is \"Reset password · Test app\", want \"Reset password\"",
         "html > head > title: text is \"Sign in · Test app\", want \"Login\""
+    ],
+    "auth-verify": [
+        "html > body > div > div: attribute class is \"container container-tight py-4\", want \"container\"",
+        "html > body > div > div: extra <div>",
+        "html > body > div > div: extra <div> with text \"Verify your email address Please open the link in our email …\"",
+        "html > body > div > div: extra <div> with text \"We sent a new link to your email address.\"",
+        "html > body > div > div: missing <div> with text \"Verify Your Email Address A fresh verification link has been…\"",
+        "html > body > div > div: missing <div> with text \"Verify Your Email Address Before proceeding, please check yo…\""
     ],
     "bengali": [
         "html > body > div[1] > header[1] > div > div > div[3] > div > a[1]: text is \"প্রোফাইল\", want \"Profile\"",
