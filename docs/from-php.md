@@ -18,7 +18,7 @@ What is different to work with:
 | `dashboard_url` | `Brand.URL` |
 | `layout` | `Layout`, or `tablar.UseLayout` for one page. There are `horizontal` and `vertical` so far |
 | `layout_light_sidebar` | `SidebarTheme` |
-| `layout_enable_top_header` | `TopHeader`, now on by default |
+| `layout_enable_top_header` | `SidebarHeader`, now on by default |
 | `sticky_top_nav_bar` | `StickyTop` |
 | `classes_body` | `BodyClass` |
 | `current_version` | `Version` |

@@ -26,10 +26,10 @@ type Config struct {
 	// rest of the page.
 	SidebarTheme Theme
 
-	// TopHeader shows a bar above the page beside the sidebar on large screens.
+	// SidebarHeader shows a bar above the page beside the sidebar on large screens.
 	// It holds the header buttons, the theme switch and the user menu, which
 	// have no other place there. The default is true.
-	TopHeader bool
+	SidebarHeader bool
 
 	// HeaderButtons are shown in the header, except on phones.
 	HeaderButtons []Button
@@ -128,10 +128,10 @@ const (
 // defaults returns the configuration before the app changes it.
 func defaults(app *laravel.Registrar) Config {
 	return Config{
-		Layout:    Layout(app.Env().String("TABLAR_LAYOUT", string(LayoutHorizontal))),
-		Brand:     Brand{Name: app.Config().App.Name, URL: "/"},
-		TopHeader: true,
-		Links:     defaultLinks,
+		Layout:        Layout(app.Env().String("TABLAR_LAYOUT", string(LayoutHorizontal))),
+		Brand:         Brand{Name: app.Config().App.Name, URL: "/"},
+		SidebarHeader: true,
+		Links:         defaultLinks,
 	}
 }
 

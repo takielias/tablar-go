@@ -46,7 +46,7 @@ Set these on `tablar.Config`. Each has a default that works.
 | `Brand.DarkLogo` | Another image for dark pages. Without it, Tabler turns the logo white there |
 | `Brand.URL` | Where the brand leads. The default is `/` |
 | `SidebarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the sidebar that way. By default it follows the page |
-| `TopHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layout has no place for these on a large screen |
+| `SidebarHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layout has no place for these on a large screen |
 | `StickyTop` | Keeps the bar of the horizontal layout in view while the page scrolls |
 | `BodyClass` | Extra classes for `<body>` |
 | `ViteEntries` | The app's own Vite entry points, such as `resources/js/app.js`. They load after Tablar's files |

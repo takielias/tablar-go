@@ -151,7 +151,7 @@ func TestHeaderInBothLayouts(t *testing.T) {
 	html = start(t, testapp.Options{}, buttons, vertical).ActingAs(testapp.Ada).Get("/page").Body
 	has(t, html, "<aside", "Open user menu", "</aside>", `<header class="navbar navbar-expand-md d-none d-lg-flex`, "Source &amp; more", "Open user menu", "</header>")
 
-	html = start(t, testapp.Options{}, buttons, vertical, func(c *tablar.Config) { c.TopHeader = false }).Get("/page").Body
+	html = start(t, testapp.Options{}, buttons, vertical, func(c *tablar.Config) { c.SidebarHeader = false }).Get("/page").Body
 	hasNot(t, html, "<header", "Source")
 }
 

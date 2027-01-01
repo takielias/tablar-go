@@ -95,9 +95,9 @@ var (
 	nobody  = auth.Ability[testapp.User](func(context.Context, *testapp.User) error { return auth.Allow(false) })
 )
 
-func sidebar(theme tablar.Theme, topHeader bool) func(c *tablar.Config) {
+func sidebar(theme tablar.Theme, sidebarHeader bool) func(c *tablar.Config) {
 	return func(c *tablar.Config) {
-		c.Layout, c.SidebarTheme, c.TopHeader = tablar.LayoutVertical, theme, topHeader
+		c.Layout, c.SidebarTheme, c.SidebarHeader = tablar.LayoutVertical, theme, sidebarHeader
 	}
 }
 
