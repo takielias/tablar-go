@@ -1,6 +1,6 @@
 # The menu
 
-The menu is a list of items in Go. Both layouts show it: in the bar at the top, or in the sidebar.
+The menu is a list of items in Go. Every layout shows it: in the bar at the top, or in the sidebar.
 
 ```go
 tablar.New(func(c *tablar.Config) {

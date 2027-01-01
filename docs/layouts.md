@@ -1,11 +1,22 @@
 # Layouts
 
-There are two layouts. Both use the same page view, `tablar::page`, so a page works in either.
+All layouts use the same page view, `tablar::page`, so a page works in each of them.
 
-| Layout | Navigation |
-| --- | --- |
-| `horizontal` | In a bar at the top. This is the default |
-| `vertical` | In a sidebar, which folds into a bar on small screens |
+| Layout | Constant | Navigation |
+| --- | --- | --- |
+| `horizontal` | `LayoutHorizontal` | In a bar at the top. This is the default |
+| `boxed` | `LayoutBoxed` | At the top, and the whole page stands in a box on large screens |
+| `fluid` | `LayoutFluid` | At the top, and the page takes the whole width |
+| `navbar-sticky` | `LayoutNavbarSticky` | At the top, and it stays in view while the page scrolls |
+| `vertical` | `LayoutVertical` | In a sidebar, which folds into a bar on small screens |
+| `fluid-vertical` | `LayoutFluidVertical` | In a sidebar, and the page takes the whole width |
+| `vertical-right` | `LayoutVerticalRight` | In a sidebar on the right |
+| `vertical-transparent` | `LayoutVerticalTransparent` | In a sidebar with the background of the page |
+| `combo` | `LayoutCombo` | In a sidebar, and there is always a bar above the page too |
+
+`combo` looks like `vertical` as long as `SidebarHeader` is on, which is the default.
+
+Pages that read from right to left are not there yet. They come in v0.2.0, as an option for every layout.
 
 ## Choose a layout
 
@@ -33,6 +44,15 @@ func Report(r *web.Request) *web.Response {
 }
 ```
 
+Or in its view, with the block `layout`:
+
+```html
+{{template "tablar::page" .}}
+{{define "layout"}}fluid{{end}}
+```
+
+The view wins over the handler, and the handler over the configuration.
+
 The app doesn't start with a layout that doesn't exist. The error lists the ones that do.
 
 To let visitors choose, see [below](#let-the-visitor-choose).
@@ -47,9 +67,9 @@ Set these on `tablar.Config`. Each has a default that works.
 | `Brand.Logo` | The address of an image to show instead of the name |
 | `Brand.DarkLogo` | Another image for dark pages. Without it, Tabler turns the logo white there |
 | `Brand.URL` | Where the brand leads. The default is `/` |
-| `SidebarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the sidebar that way. By default it follows the page |
-| `SidebarHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layout has no place for these on a large screen |
-| `StickyTop` | Keeps the bar of the horizontal layout in view while the page scrolls |
+| `SidebarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the sidebar that way. By default it follows the page. It has no effect in `vertical-transparent` |
+| `SidebarHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layouts have no place for these on a large screen, except `combo` |
+| `StickyTop` | Keeps the bar with the brand in view while the page scrolls, in the layouts with the navigation at the top. `navbar-sticky` keeps the menu in view too |
 | `BodyClass` | Extra classes for `<body>` |
 | `ViteEntries` | The app's own Vite entry points, such as `resources/js/app.js`. They load after Tablar's files |
 
@@ -60,6 +80,7 @@ A page starts with `{{template "tablar::page" .}}` and defines the blocks it nee
 | Block | Holds | When a page leaves it out |
 | --- | --- | --- |
 | `head` | The title and other tags, usually `{{head "Users"}}` | The app's name is the title |
+| `layout` | The name of a [layout](#choose-a-layout) for this page | The layout of the handler or the app |
 | `styles` | The page's own CSS | Nothing |
 | `header` | The navigation | The navigation of the layout |
 | `content` | The page itself. The layout puts it in a `<main>` | Nothing |
@@ -148,7 +169,7 @@ import (
 )
 
 var choices = map[string][]string{
-	"layout":   {"horizontal", "vertical"},
+	"layout":   {"horizontal", "fluid", "vertical"},
 	"language": {"en", "bn"},
 }
 
@@ -209,8 +230,8 @@ laravel vendor:publish tablar partials.logo
 | File | Shows |
 | --- | --- |
 | `page.html` | The whole page |
-| `partials/topbar.html` | The navigation of the horizontal layout |
-| `partials/sidebar.html` | The navigation of the vertical layout |
+| `partials/topbar.html` | The navigation at the top |
+| `partials/sidebar.html` | The navigation in a sidebar |
 | `partials/logo.html` | The brand |
 | `partials/header.html` | The header buttons, the theme switch and the user menu |
 | `partials/theme-mode.html` | The theme switch |

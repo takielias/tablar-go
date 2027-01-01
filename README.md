@@ -35,7 +35,7 @@ Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no 
 
 - [Install](docs/install.md)
 - [Sign in and sign out](docs/sign-in.md)
-- [Layouts](docs/layouts.md): the two layouts, the blocks and the options
+- [Layouts](docs/layouts.md): all layouts, the blocks and the options
 - [The menu](docs/menu.md)
 - [Alerts, page links and error pages](docs/messages.md)
 - [Forms and dialogs](docs/forms.md)
@@ -50,7 +50,7 @@ Components for forms, cards and dialogs will be a separate package, [tablar-kit-
 scripts/demo.sh         # then open http://localhost:8000
 ```
 
-The example app has a sign-in page, a dashboard, and a list of users that admins can edit and delete. It also shows both layouts, light and dark, alerts and error pages. Sign in as `grace@example.com`, an admin, or `ada@example.com`, a member. The password is `password`. Its SQLite database starts new each time.
+The example app has a sign-in page, a dashboard, and a list of users that admins can edit and delete. It also shows every layout, light and dark, alerts and error pages. Sign in as `grace@example.com`, an admin, or `ada@example.com`, a member. The password is `password`. Its SQLite database starts new each time.
 
 The example is a module of its own in `example/`, so your app doesn't download it.
 
