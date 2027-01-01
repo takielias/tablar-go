@@ -92,6 +92,30 @@ func configure(c *tablar.Config, base string) {
 	}
 }
 
+type layout struct{ Name, Text string }
+
+// layouts are all there are. The first is the default.
+var layouts = []layout{
+	{string(tablar.LayoutHorizontal), "Menu at the top"},
+	{string(tablar.LayoutBoxed), "Top, in a box"},
+	{string(tablar.LayoutFluid), "Top, full width"},
+	{string(tablar.LayoutNavbarSticky), "Top, always in view"},
+	{string(tablar.LayoutVertical), "Menu at the side"},
+	{string(tablar.LayoutFluidVertical), "Side, full width"},
+	{string(tablar.LayoutVerticalRight), "Side, on the right"},
+	{string(tablar.LayoutVerticalTransparent), "Side, without a background"},
+	{string(tablar.LayoutCombo), "Side and top"},
+}
+
+func layoutNames() []string {
+	var names []string
+	for _, layout := range layouts {
+		names = append(names, layout.Name)
+	}
+
+	return names
+}
+
 // applyChoices shows the page in the layout and the language that the visitor
 // chose with ?layout= or ?lang= on this page or an earlier one.
 func applyChoices(r *web.Request, next web.Next) *web.Response {
@@ -104,13 +128,15 @@ func applyChoices(r *web.Request, next web.Next) *web.Response {
 
 		return r.Session().ValueOr(name, options[0])
 	}
-	tablar.UseLayout(r, tablar.Layout(choice("layout", "horizontal", "vertical")))
+	tablar.UseLayout(r, tablar.Layout(choice("layout", layoutNames()...)))
 
 	return next(r.WithContext(lang.WithLocale(r, choice("lang", "en", "bn"))))
 }
 
 func routes(route *routing.Router) {
-	route.Get("/parts", func(*web.Request) *web.Response { return web.View("parts", nil) }).Name("parts")
+	route.Get("/parts", func(r *web.Request) *web.Response {
+		return web.View("parts", map[string]any{"Layouts": layouts, "Layout": r.Session().ValueOr("layout", "")})
+	}).Name("parts")
 	route.Get("/logo/{theme}", logo)
 	route.Post("/logout", signOut).Name("logout")
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {

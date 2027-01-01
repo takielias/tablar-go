@@ -1,0 +1,35 @@
+{
+    "blade": "@extends('tablar::page')\n@section('content')\n<p>Hello</p>\n@endsection",
+    "config": {
+        "tablar.title": "Test app",
+        "tablar.menu": [],
+        "tablar.enable_notifications": false,
+        "tablar.header_buttons": [
+            {
+                "name": "Source code",
+                "url": "https://example.com/source",
+                "icon": "ti ti-brand-github"
+            },
+            {
+                "name": "Help & support",
+                "url": "https://example.com/help"
+            }
+        ],
+        "tablar.footer_buttons": [
+            {
+                "name": "Source code",
+                "url": "https://example.com/source",
+                "icon": "ti ti-brand-github"
+            },
+            {
+                "name": "Help & support",
+                "url": "https://example.com/help"
+            }
+        ],
+        "tablar.current_version": "v1.2.3",
+        "tablar.layout": "fluid-vertical"
+    },
+    "user": {
+        "name": "Ada King Lovelace"
+    }
+}

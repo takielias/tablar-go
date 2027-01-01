@@ -48,6 +48,12 @@ func TestEveryPageOpens(t *testing.T) {
 	}
 
 	browser := client.NewBrowser()
+	for _, name := range layoutNames() {
+		html := browser.Get("/parts?layout=" + name).AssertOK().Body
+		if !strings.Contains(html, `?layout=`+name+`" aria-current="true"`) {
+			t.Errorf("the page doesn't say that the layout is %s", name)
+		}
+	}
 	for _, kind := range []string{"message", "success", "warning", "error", "form", "all"} {
 		if html := browser.From("/parts").Post("/alert/"+kind, nil).Body; !strings.Contains(html, `role="alert"`) {
 			t.Errorf("no alert after %s", kind)

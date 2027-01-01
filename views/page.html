@@ -1,4 +1,5 @@
-{{- /* The content renders first, so that its components can ask for files. */ -}}
+{{- tablarUseLayout (render "layout" .) -}}
+{{- /* The content renders before the page, so that its components can ask for files. */ -}}
 {{- $content := render "content" . -}}
 <!doctype html>
 <html lang="{{htmlLang}}">
@@ -13,7 +14,7 @@
     {{tablarVite}}
     {{block "styles" .}}{{end}}
 </head>
-<body{{with tablarConfig.BodyClass}} class="{{.}}"{{end}}>
+<body{{with tablarBodyClass}} class="{{.}}"{{end}}>
 <div class="page">
     {{block "header" .}}<a class="btn btn-primary visually-hidden-focusable skip-link" href="#page-content">{{__ "Skip to content"}}</a>
     {{if tablarLayout.Sidebar}}{{template "tablar::partials.sidebar" .}}{{else}}{{template "tablar::partials.topbar" .}}{{end}}{{end}}
@@ -27,4 +28,5 @@
 {{block "scripts" .}}{{end}}
 </body>
 </html>
+{{define "layout"}}{{end}}
 {{define "content"}}{{end}}

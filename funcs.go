@@ -18,6 +18,12 @@ func (c Config) funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
 		"tablarConfig":    func() Config { return c },
 		"tablarLayout":    func() (layoutSpec, error) { return c.layoutOf(ctx) },
+		"tablarUseLayout": func(block template.HTML) (string, error) { return useLayoutOfView(ctx, block) },
+		"tablarBodyClass": func() (string, error) {
+			layout, err := c.layoutOf(ctx)
+
+			return strings.TrimSpace(layout.BodyClass + " " + c.BodyClass), err
+		},
 		"tablarUser":      func() UserInfo { return c.user(ctx) },
 		"tablarUserLinks": func() (UserLinks, error) { return c.UserLinks.resolve(ctx) },
 		"tablarAlerts":    newAlerts,

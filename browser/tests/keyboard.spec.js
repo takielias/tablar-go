@@ -1,4 +1,4 @@
-import { expect, menu, openMenu, state, test } from './helpers.js'
+import { expect, layouts, menu, onlyMain, openMenu, state, test } from './helpers.js'
 
 test.use({ storageState: state('admin') })
 
@@ -40,8 +40,9 @@ test('a dialog keeps the focus and gives it back', async ({ page }) => {
     await expect(open).toBeFocused()
 })
 
-for (const layout of ['horizontal', 'vertical']) {
-    test(`the menu works with the keyboard, ${layout}`, async ({ page }) => {
+for (const layout of layouts) {
+    test(`the menu works with the keyboard, ${layout}`, async ({ page, browserName }) => {
+        onlyMain(layout, browserName)
         await page.goto(`/parts?layout=${layout}`)
         await openMenu(page)
         const reports = menu(page).getByRole('button', { name: 'Reports' })

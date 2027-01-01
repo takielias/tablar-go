@@ -18,6 +18,16 @@ export const test = base.extend({
     }, { auto: true }],
 })
 
+export const topLayouts = ['horizontal', 'boxed', 'fluid', 'navbar-sticky']
+export const sideLayouts = ['vertical', 'fluid-vertical', 'vertical-right', 'vertical-transparent', 'combo']
+export const layouts = [...topLayouts, ...sideLayouts]
+
+// onlyMain skips the other layouts, except in Chromium. They share their menu
+// with these two, so one browser is enough for the longer tests.
+export function onlyMain(layout, browserName) {
+    test.skip(browserName !== 'chromium' && !['horizontal', 'vertical'].includes(layout), 'tested in Chromium')
+}
+
 export const state = (who) => `.auth/${who}.json`
 
 export async function signIn(page, who, address = '/login') {

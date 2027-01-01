@@ -16,7 +16,8 @@ What is different to work with:
 | `title`, `title_prefix`, `title_postfix` | `APP_NAME` in `.env`, and `{{head "Users"}}` in a page |
 | `logo`, `logo_img_alt` | `Brand.Logo`, `Brand.DarkLogo` and `Brand.Name` |
 | `dashboard_url` | `Brand.URL` |
-| `layout` | `Layout`, or `tablar.UseLayout` for one page. There are `horizontal` and `vertical` so far |
+| `layout` | `Layout`, with the same names. `condensed`, `navbar-overlap` and `rtl` are not there yet |
+| `@extends('tablar::page', ['layout' => 'fluid'])` | `{{define "layout"}}fluid{{end}}` in the view, or `tablar.UseLayout` in the handler |
 | `layout_light_sidebar` | `SidebarTheme` |
 | `layout_enable_top_header` | `SidebarHeader`, now on by default |
 | `sticky_top_nav_bar` | `StickyTop` |

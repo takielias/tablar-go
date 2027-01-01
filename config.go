@@ -11,7 +11,7 @@ import (
 // Config holds the choices an app makes in [New]. Every field has a default
 // that works, so an app sets only what it wants to change.
 type Config struct {
-	// Layout is the layout of every page that doesn't choose one with
+	// Layout is the layout of every page that doesn't choose one itself or with
 	// [UseLayout]. The default is TABLAR_LAYOUT from the environment, or else
 	// LayoutHorizontal.
 	Layout Layout

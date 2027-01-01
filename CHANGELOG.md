@@ -5,9 +5,10 @@ Versions follow [semantic versioning](https://semver.org). Before v1.0.0 a minor
 ## Unreleased
 
 - The `tablar` package, which an app can list in `bootstrap/app.go`.
-- The page layout `tablar::page`, horizontal or with a sidebar, for the whole app or for one page with `tablar.UseLayout`.
+- The page `tablar::page` in nine layouts: `horizontal`, `boxed`, `fluid`, `navbar-sticky`, `vertical`, `fluid-vertical`, `vertical-right`, `vertical-transparent` and `combo`. An app chooses one for all pages, a handler for one page with `tablar.UseLayout`, and a view with the block `layout`.
 - The header with buttons, a light and dark switch and a user menu, and the footer.
 - The menu, with any number of levels, permissions, labels and an active item. `tablar.MenuFor` changes it from code, at startup or per request, and `tablar.CheckMenu` finds bad routes in a test.
+- In a bar at the top, a long menu goes on to the next line. At the edge of the screen its items open to the left.
 - `tablar::alerts`, `tablar::pagination`, `tablar::error-message` and `tablar::errors.minimal`.
 - For the keyboard and screen readers: a link that skips the menu, real buttons, names for what has no text, and a focus that doesn't get lost.
 - Text with a contrast of at least 4.5 in both themes. Some colors of Tabler are changed for this. Its other colors, such as white text on a green button, are not.

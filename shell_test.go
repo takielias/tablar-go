@@ -100,12 +100,36 @@ func TestLayouts(t *testing.T) {
 		}
 		group.Wait()
 	})
+	t.Run("chosen by a view", func(t *testing.T) {
+		client := start(t, testapp.Options{
+			Views: map[string]string{
+				"wide.html":  simplePage + `{{define "layout"}} fluid {{end}}`,
+				"wrong.html": simplePage + `{{define "layout"}}vertcal{{end}}`,
+			},
+			Web: func(route *routing.Router) {
+				route.Get("/both", func(r *web.Request) *web.Response {
+					tablar.UseLayout(r, tablar.LayoutCombo)
+
+					return web.View("wide", nil)
+				})
+			},
+		}, vertical)
+		for _, path := range []string{"/wide", "/both"} {
+			html := client.Get(path).AssertOK().Body
+			has(t, html, `<body class="layout-fluid">`, top, "<p>Hello</p>")
+			hasNot(t, html, "<aside")
+		}
+		has(t, client.Get("/page").AssertOK().Body, side)
+		if status := client.Get("/wrong").Status; status != 500 {
+			t.Errorf("a view with an unknown layout has status %d", status)
+		}
+	})
 }
 
 func TestWrongConfigurationIsReported(t *testing.T) {
 	for want, configure := range map[string]func(*tablar.Config){
-		`there's no layout named "vertcal", choose one of: horizontal, vertical`: func(c *tablar.Config) { c.Layout = "vertcal" },
-		`SidebarTheme is "blue", want "light", "dark" or nothing`:                func(c *tablar.Config) { c.SidebarTheme = "blue" },
+		`there's no layout named "vertcal", choose one of: boxed, combo, fluid, fluid-vertical, horizontal, navbar-sticky, vertical, vertical-right, vertical-transparent`: func(c *tablar.Config) { c.Layout = "vertcal" },
+		`SidebarTheme is "blue", want "light", "dark" or nothing`: func(c *tablar.Config) { c.SidebarTheme = "blue" },
 	} {
 		options := testapp.Build(testapp.Options{Packages: []laravel.Package{tablar.New(configure)}})
 		if _, err := laravel.New(options); err == nil || !strings.Contains(err.Error(), want) {
@@ -133,9 +157,14 @@ func TestOptions(t *testing.T) {
 	}{
 		"body class":         {func(c *tablar.Config) { c.BodyClass = "one two" }, []string{`<body class="one two">`}, nil},
 		"no body class":      {func(*tablar.Config) {}, []string{"<body>"}, nil},
+		"both body classes":  {func(c *tablar.Config) { c.Layout = "boxed"; c.BodyClass = "one" }, []string{`<body class="layout-boxed one">`}, nil},
+		"all sticky":         {func(c *tablar.Config) { c.Layout = "navbar-sticky" }, []string{`<div class="sticky-top"><header`}, nil},
 		"sticky top":         {func(c *tablar.Config) { c.StickyTop = true }, []string{`d-print-none sticky-top"`}, nil},
 		"sidebar like page":  {func(c *tablar.Config) { c.Layout = "vertical" }, []string{`navbar-expand-lg">`}, nil},
 		"dark sidebar":       {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarTheme = "dark" }, []string{`navbar-expand-lg" data-bs-theme="dark">`}, nil},
+		"clear sidebar":      {func(c *tablar.Config) { c.Layout = "vertical-transparent"; c.SidebarTheme = "dark" }, []string{`navbar-transparent">`}, []string{`data-bs-theme="dark"`}},
+		"no sidebar header":  {func(c *tablar.Config) { c.Layout = "vertical"; c.SidebarHeader = false }, []string{"<aside"}, []string{"<header"}},
+		"combo has a header": {func(c *tablar.Config) { c.Layout = "combo"; c.SidebarHeader = false }, []string{"<aside", "<header"}, nil},
 		"brand name":         {func(c *tablar.Config) { c.Brand.Name = "A & B"; c.Brand.URL = "/admin" }, []string{`<a href="http://example.com/admin">A &amp; B</a>`}, []string{"<img"}},
 		"logo":               {func(c *tablar.Config) { c.Brand.Logo = "/logo.svg" }, []string{`navbar-brand-autodark`, `<img src="http://example.com/logo.svg" alt="Test app"`}, []string{"navbar-brand-image hide-theme"}},
 		"logo on other host": {func(c *tablar.Config) { c.Brand.Logo = "https://cdn.example.com/logo.svg" }, []string{`<img src="https://cdn.example.com/logo.svg"`}, nil},

@@ -10,6 +10,7 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `alert-text` | The warning alert shows the text of the success message, so it is empty | It shows the warning | A mistake in the PHP view |
 | `bengali` | Some words stay English on a Bengali page | Every text is translated | The PHP views have fixed English texts, and its Bengali file has no "Profile" and "Settings" |
 | `brand` | An `<h1>` whose link goes to `#`, and an image whose description is the URL of the title | A `<div>` whose link goes to `Brand.URL`, and an image described by the app's name. Without a logo, the name itself | A page needs its `<h1>` for its own title. Screen readers read a URL aloud letter by letter |
+| `class-without-style` | The bar of the boxed layout has the class `navbar-light` | It doesn't | Tabler has no style for it any more |
 | `demo-dialog` | Every page ends with a "New report" dialog from Tabler's demo | Nothing | No page uses it |
 | `empty-parts` | Empty boxes for buttons, also where they are never visible | Only boxes with something in them | They do nothing |
 | `error-page` | The title is that of the app, or a bare "404". The page that stands alone says "404" and "not found" for every error, shows a drawing, and is always light. In the layout, the link home goes to `./.`, which depends on the address | Both show the status and message of the error, follow the theme and link to `Brand.URL` | A broken server is not a missing page. The drawing has no clear licence |
@@ -23,7 +24,7 @@ The Go version aims for the same HTML as the PHP package. Each row below is a di
 | `menu-label` | The text of a label has the color of the text around it | The color that Tabler has for text on that color | Dark grey on blue is hard to read |
 | `menu-landmark` | The menu stands in a `<div>` | In a `<nav>` with a name | Screen readers can jump to it |
 | `menu-names` | The boxes that open have no name, and the icons are read as unknown characters | Each box is a group with the name of its item. Icons are hidden from screen readers | The visitor hears where they are |
-| `menu-path` | On a page of the third level, the second level is closed and not marked. `aria-expanded` is always `false` at first. In the top bar the item has the class `show` while it is closed | In the sidebar the whole way to the page is open, and in both layouts it is marked. The attribute and the class tell the truth | The visitor couldn't see where they are |
+| `menu-path` | On a page of the third level, the second level is closed and not marked. `aria-expanded` is always `false` at first. In the top bar the item has the class `show` while it is closed | In the sidebar the whole way to the page is open, and in every layout it is marked. The attribute and the class tell the truth | The visitor couldn't see where they are |
 | `menu-stays-open` | In the sidebar, the third level closes on a click anywhere else, while the second stays open | Both stay open | The menu jumped |
 | `navigation-button` | The button that opens the menu has no name in the top layout | It has one, as in the sidebar layout | Screen readers would only say "button" |
 | `one-header` | The menu of the top layout stands in a second `<header>` | In a `<div>` | A screen reader lists the headers of a page, and there is only one |
@@ -65,4 +66,7 @@ The cases turn these on or off in PHP, so that the rest can be compared.
 | `classes_body` has no effect, because the layouts print a plain `<body>` | `BodyClass` works |
 | `tablar::pagination` fails with a paginator that doesn't count its items | It shows Previous and Next |
 | The title of an error page is a `<p>` | It is an `<h1>` that looks the same, so screen readers find it |
+| A long menu at the top makes the whole page wider than the screen, and the last items open outside it | The menu goes on to the next line, and those items open to the left |
+| A layout that doesn't exist gives an empty page | The app doesn't start, and the error lists the names. A view or a handler with a wrong name gives an error |
+| `layout_light_sidebar` also works in `vertical-transparent`, and makes white text on a white page | The sidebar follows the page there |
 | `layout_light_topbar` only works in the condensed layout | That layout, and this option, come in a later version |
