@@ -37,10 +37,28 @@ func TestEveryTextHasATranslation(t *testing.T) {
 		"Content Too Large": true, "Server Error": true,
 		"CSRF token mismatch.": true, "This link has expired.": true, "Invalid signature.": true,
 
-		// Laravel shows its messages in forms. testdata/signin checks them.
-		"These credentials do not match our records.": true, "Too many login attempts. Please try again in :seconds seconds.": true,
-		"The :attribute field is required.": true, "The :attribute field must be a valid email address.": true,
-		"email": true, "password": true,
+		// The handlers of tablar:auth and Laravel itself show these. testdata/signin checks them.
+		"All rights reserved.": true,
+		"If the button doesn't work, paste this URL into your browser:":            true,
+		"If there is an account with this email address, we sent it a reset link.": true,
+		"Reset your password":                                                                                               true,
+		"The :attribute field confirmation does not match.":                                                                 true,
+		"The :attribute field is required.":                                                                                 true,
+		"The :attribute field must be a valid email address.":                                                               true,
+		"The :attribute field must be at least :min characters.":                                                            true,
+		"The :attribute field must not be greater than :max bytes.":                                                         true,
+		"The :attribute field must not be greater than :max characters.":                                                    true,
+		"The :attribute has already been taken.":                                                                            true,
+		"These credentials do not match our records.":                                                                       true,
+		"This link expires in :minutes minutes. If you didn't ask to reset your password, you can ignore this email.":       true,
+		"This password reset token is invalid.":                                                                             true,
+		"This reset link has expired or was already used. Ask for a new one.":                                               true,
+		"Too many login attempts. Please try again in :seconds seconds.":                                                    true,
+		"We received a request to reset the password for your :app account. Use the button below to choose a new password.": true,
+		"Your password has been reset. You can sign in now.":                                                                true,
+		"email":    true,
+		"name":     true,
+		"password": true,
 	}
 	for status := 400; status < 600; status++ {
 		used[http.StatusText(status)] = true
