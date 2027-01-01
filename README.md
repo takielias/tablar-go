@@ -2,9 +2,17 @@
 
 [Tabler](https://tabler.io) admin layouts for [Laravel Go](https://laravel.com/go): a Go version of [takielias/tablar](https://github.com/takielias/tablar).
 
-**Early work, nothing is released yet.** Eleven layouts, the menu, and the pages to sign in, register, reset a password and verify an email address are ready to try. Pages that read from right to left come in v0.2.0.
+It has eleven layouts, a menu you write in Go, and pages to sign in, register, reset a password and verify an email address. Pages that read from right to left come in v0.2.0.
+
+This is an early version, and Laravel Go itself is still in beta. Until v1.0.0 a minor version may break something, so read the [changelog](CHANGELOG.md) before you update.
 
 ## Use
+
+You need Go 1.27 or later. In your Laravel Go app:
+
+```shell
+go get github.com/takielias/tablar-go
+```
 
 [docs/install.md](docs/install.md) goes from a new app to a page with a menu and a form. In short, the import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
 
@@ -42,7 +50,7 @@ Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no 
 - [Run it](docs/running.md): files, an app below a path, and a Content Security Policy
 - [Coming from Tablar for PHP](docs/from-php.md)
 
-Components for forms, cards and dialogs will be a separate package, [tablar-kit-go](https://github.com/takielias/tablar-kit-go).
+Components for forms, cards and dialogs will come in a separate package, tablar-kit-go.
 
 ## See it
 

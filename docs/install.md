@@ -1,6 +1,6 @@
 # Install
 
-These steps start with a new Laravel Go app and end with a page, a menu and a form that works. In an app you already have, skip step 1. You need Go 1.27 or later.
+These steps start with a new Laravel Go app and end with a page, a menu and a form that works. In an app you already have, skip step 1. You need Go 1.27 or later and the [Laravel CLI](https://laravel.com/go/docs/installation).
 
 ## 1. Make an app
 

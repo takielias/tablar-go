@@ -2,7 +2,9 @@
 
 Versions follow [semantic versioning](https://semver.org). Before v1.0.0 a minor version may break something; a patch version may not.
 
-## Unreleased
+## v0.1.0 - 2027-01-01
+
+The first version.
 
 - The `tablar` package, which an app can list in `bootstrap/app.go`.
 - The page `tablar::page` in eleven layouts: `horizontal`, `boxed`, `fluid`, `navbar-sticky`, `condensed`, `navbar-overlap`, `vertical`, `fluid-vertical`, `vertical-right`, `vertical-transparent` and `combo`. An app chooses one for all pages, a handler for one page with `tablar.UseLayout`, and a view with the block `layout`.
