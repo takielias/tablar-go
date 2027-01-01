@@ -71,3 +71,12 @@ A speaker of Bengali has checked every text marked as checked. Change `bn.json` 
 | This link expires in :minutes minutes. If you didn't ask to reset your password, you can ignore this email. | এই লিঙ্কের মেয়াদ :minutes মিনিট। আপনি পাসওয়ার্ড রিসেট করতে না চেয়ে থাকলে, এই ইমেইলটি উপেক্ষা করতে পারেন। | Email from Laravel | New |
 | If the button doesn't work, paste this URL into your browser: | বাটনটি কাজ না করলে, এই লিঙ্কটি আপনার ব্রাউজারে পেস্ট করুন: | Email from Laravel | New |
 | All rights reserved. | সর্বস্বত্ব সংরক্ষিত। | Email from Laravel | New |
+| Verify your email address | আপনার ইমেইল ঠিকানা নিশ্চিত করুন | Verify page, and the title of the email from Laravel | New |
+| Please open the link in our email to :email. If there is no email, send it again. | অনুগ্রহ করে :email ঠিকানায় পাঠানো ইমেইলের লিঙ্কটি খুলুন। ইমেইল না পেলে আবার পাঠান। | Verify page | New |
+| Send again | আবার পাঠান | Verify page | New |
+| We sent a new link to your email address. | আপনার ইমেইল ঠিকানায় নতুন একটি লিঙ্ক পাঠানো হয়েছে। | Verify page, after the button | New |
+| This link has expired or belongs to another account. Send a new one. | এই লিঙ্কের মেয়াদ শেষ হয়ে গেছে, অথবা এটি অন্য অ্যাকাউন্টের। নতুন একটি লিঙ্ক পাঠান। | Verify page, after a wrong link | New |
+| Your email address is verified. | আপনার ইমেইল ঠিকানা নিশ্চিত করা হয়েছে। | Page of the app, after the link | New |
+| Verify email address | ইমেইল ঠিকানা নিশ্চিত করুন | Button in the email from Laravel | New |
+| Use the button below to verify the email address for your :app account. | আপনার :app অ্যাকাউন্টের ইমেইল ঠিকানা নিশ্চিত করতে নিচের বাটনে ক্লিক করুন। | Email from Laravel | New |
+| This link expires in :minutes minutes. If you didn't create an account, you can ignore this email. | এই লিঙ্কের মেয়াদ :minutes মিনিট। আপনি কোনো অ্যাকাউন্ট তৈরি না করে থাকলে, এই ইমেইলটি উপেক্ষা করতে পারেন। | Email from Laravel | New |
