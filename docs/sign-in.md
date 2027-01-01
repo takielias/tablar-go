@@ -1,88 +1,27 @@
-# Sign in and sign out
+# Sign-in pages
 
-Tablar has no ready-made sign-in page yet. Laravel does the hard part: it checks the password, slows down guessing and remembers the user. This guide adds a small page to the app from [install.md](install.md).
+Tablar has the sign-in pages, and a command that writes the handlers and routes for them into your app. Laravel does the hard part: it checks the password, slows down guessing and remembers the user. This guide goes on with the app from [install.md](install.md).
 
-The route names `login`, `logout` and `dashboard` matter. Laravel sends guests to `login`, and Tablar's user menu signs out with `logout`.
+## Add them
 
-## The page
-
-`resources/views/login.html`:
-
-```html
-{{template "tablar::page" .}}
-
-{{define "head"}}{{head "Sign in"}}{{end}}
-
-{{define "header"}}{{""}}{{end}}
-
-{{define "content"}}
-<div class="container container-tight py-4">
-    <form class="card card-md" method="POST" action="{{route "login"}}">
-        {{csrfField}}
-        <div class="card-body">
-            <h1 class="card-title text-center mb-4">Sign in</h1>
-            {{template "tablar::alerts" .}}
-            <label class="form-label" for="email">Email address</label>
-            <input class="form-control mb-3" id="email" name="email" type="email" value="{{old "email"}}" autocomplete="username" required>
-            <label class="form-label" for="password">Password</label>
-            <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password" required>
-            <button class="btn btn-primary w-100">Sign in</button>
-        </div>
-    </form>
-</div>
-{{end}}
+```shell
+laravel tablar:auth
 ```
 
-`handlers/login/login.go`:
+This writes two files, which are yours to change:
+
+| File | What it has |
+| --- | --- |
+| `handlers/signin/login.go` | Signing in, with "remember me", and signing out |
+| `routes/auth.go` | The routes, which have the names that Laravel and Tablar look for, such as `login` and `logout` |
+
+The command doesn't change your own files. It tells you what to add: this line in the function `Web` in `routes/web.go`, above `route.Fallback`:
 
 ```go
-package login
-
-import (
-	"go.laravel.com/auth"
-	"go.laravel.com/validation"
-	"go.laravel.com/validation/rule"
-	"go.laravel.com/web"
-)
-
-type credentials struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-}
-
-func (c *credentials) Rules() validation.Rules {
-	return validation.For(c,
-		rule.Field(&c.Email, rule.Required, rule.Email),
-		rule.Field(&c.Password, rule.Required),
-	)
-}
-
-func Show(*web.Request) *web.Response {
-	return web.View("login", nil)
-}
-
-func SignIn(r *web.Request) *web.Response {
-	form, err := r.Validate[credentials]()
-	if err != nil {
-		return web.Fail(err)
-	}
-	if err := auth.Attempt(r, form.Email, form.Password, false); err != nil {
-		return web.Fail(err)
-	}
-
-	return auth.RedirectIntendedRoute("dashboard")
-}
-
-func SignOut(r *web.Request) *web.Response {
-	if err := auth.Logout(r); err != nil {
-		return web.Fail(err)
-	}
-
-	return web.RedirectRoute("login")
-}
+Auth(route)
 ```
 
-The last argument of `auth.Attempt` is for a "remember me" checkbox.
+The command never overwrites or deletes a file. When something is in the way, such as another `routes/auth.go`, it names it and writes nothing. You can run it twice: the second time it keeps what is there.
 
 ## Protect pages
 
@@ -98,21 +37,15 @@ The last argument of `auth.Attempt` is for a "remember me" checkbox.
 {{end}}
 ```
 
-In `routes/web.go`, import `go.laravel.com/auth` and `app/handlers/login`, and add these routes above the fallback:
+In `routes/web.go`, import `go.laravel.com/auth`, and add this below `Auth(route)`:
 
 ```go
-route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
-	route.Get("/login", login.Show).Name("login")
-	route.Post("/login", login.SignIn)
-})
-route.Post("/logout", login.SignOut).Name("logout")
-
 route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 	route.Get("/dashboard", func(*web.Request) *web.Response { return web.View("dashboard", nil) }).Name("dashboard")
 })
 ```
 
-Put every page that needs a user in the last group. A guest who opens one goes to the sign-in page, and comes back after signing in. For pages that only some users may see, check a [policy](menu.md#who-sees-an-item) too.
+Put every page that needs a user in this group. A guest who opens one goes to the sign-in page, and comes back after signing in. Others go to the route `dashboard`, or to `/` when the app has no such route. For pages that only some users may see, check a [policy](menu.md#who-sees-an-item) too.
 
 ## The menu
 
@@ -170,4 +103,30 @@ laravel dev
 
 Open <http://localhost:8000/dashboard>.
 
-Laravel's guides explain [authentication](https://laravel.com/go/docs/authentication), [forgotten passwords](https://laravel.com/go/docs/passwords) and [checking email addresses](https://laravel.com/go/docs/verification).
+## Change a page
+
+The pages show the logo or the name of the app from [`c.Brand`](layouts.md), and are in English and Bengali.
+
+To add something below the sign-in form, make a view that fills the block `below`, such as `resources/views/login.html`, and show it in `ShowLogin` with `web.View("login", nil)`:
+
+```html
+{{template "tablar::auth.login" .}}
+
+{{define "below"}}<p class="text-center mt-3">Ask Ada for an account.</p>{{end}}
+```
+
+To change more, copy the view of the package, and edit the copy in `resources/views/vendor/tablar/auth/`:
+
+```shell
+laravel vendor:publish tablar auth.login
+```
+
+A page of your own can have the same look without navigation. Start it with `{{template "tablar::auth.page" .}}` and fill the blocks `head` and `content`. It shows the message in the session with the name `success` or `error`.
+
+## What is safe, and what is up to you
+
+- A wrong password and an unknown account get the same answer. After five mistakes in a minute, signing in to that account from that network has to wait.
+- Signing in starts a new session. Signing out ends it, and makes the "remember me" cookies of this user useless on every device. Other devices stay signed in until their session ends.
+- Every form has a CSRF token. A password is never shown again after a mistake. The pages work with a [strict Content Security Policy](running.md#content-security-policy).
+- Behind a proxy, tell Laravel [which proxies to trust](https://laravel.com/go/docs/middleware#trusting-proxies). Otherwise all visitors seem to come from one network, and share the limits.
+- There is no page to confirm the password before something important. It comes after v0.1.0. Until then, use [`auth.RequirePassword`](https://laravel.com/go/docs/authentication#password-confirmation) with a page of your own.
