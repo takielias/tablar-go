@@ -107,6 +107,14 @@ body.modal-open {
     }
 }
 
+@media (max-width: 1199.98px) {
+    .sticky-top.navbar-expand-xl #navbar-menu {
+        max-height: calc(100vh - 3.5rem);
+        max-height: calc(100dvh - 3.5rem);
+        overflow-y: auto;
+    }
+}
+
 /* In the bar at the top, menu items that don't fit go to the next line. Tabler would
    make the whole page wider than the screen. */
 @media (min-width: 768px) {
@@ -122,6 +130,58 @@ body.modal-open {
 
     #navbar-menu .dropend > .dropdown-menu.opens-left {
         right: 100%;
+    }
+}
+
+/* The layouts with one bar have room for about seven menu items. Those that don't
+   fit go to a second line as a whole. Without this, every text breaks into lines. */
+@media (min-width: 1200px) {
+    .navbar-expand-xl .navbar-nav {
+        white-space: nowrap;
+    }
+
+    .navbar-expand-xl .navbar-nav.order-md-last {
+        flex-shrink: 0;
+    }
+
+    .navbar-expand-xl #navbar-menu .navbar-nav {
+        flex-wrap: wrap;
+    }
+
+    .navbar-expand-xl #navbar-menu .nav-link {
+        --tblr-navbar-nav-link-padding-x: 0.5rem;
+    }
+
+    .navbar-expand-xl #navbar-menu .nav-link-icon {
+        margin-right: 0.25rem;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-expand-xl #navbar-menu .nav-item > .nav-link > .nav-link-icon {
+        display: none !important;
+    }
+}
+
+/* The dark bar reaches 9rem behind the page. The page header on it is light text,
+   and has the same color behind it in case it is higher than that. */
+@media screen {
+    .navbar-overlap ~ .page-wrapper .page-header {
+        --tblr-secondary: var(--tblr-gray-400);
+        --tblr-muted: var(--tblr-gray-400);
+        --tblr-link-color: color-mix(in srgb, var(--tblr-primary), white 40%);
+        --tblr-link-hover-color: color-mix(in srgb, var(--tblr-primary), white 55%);
+        margin-top: 0;
+        padding-top: var(--tblr-page-padding-y);
+        background: var(--tblr-dark);
+        color: var(--tblr-gray-50);
+    }
+
+    /* An error message has no page header, so it becomes a card. */
+    .navbar-overlap ~ .page-wrapper .empty {
+        border: var(--tblr-border-width) var(--tblr-border-style) var(--tblr-border-color);
+        border-radius: var(--tblr-border-radius-lg);
+        background: var(--tblr-bg-surface);
     }
 }
 
