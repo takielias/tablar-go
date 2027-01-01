@@ -21,9 +21,8 @@ async function check(page, browserName) {
 }
 
 test('sign in, with the keyboard, and sign out', async ({ page, browserName }) => {
-    await page.goto('/dashboard')
+    const response = await page.goto('/dashboard')
     await expect(page).toHaveURL('/login')
-    const response = await page.reload()
     expect(response.headers()['content-security-policy']).toContain("style-src 'self'; script-src 'nonce-")
     await check(page, browserName)
 
