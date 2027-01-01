@@ -19,6 +19,10 @@ type goPage struct {
 	session   map[string]any
 	errors    []string // of a form
 
+	routes  []string          // names, each at a path of the same name
+	invalid map[string]string // errors of a form by field
+	data    map[string]any
+
 	total, page int // of a paginator with ten items on a page
 
 	menu bool // the case has visits by a guest, a member and an admin
@@ -72,6 +76,17 @@ var pages = map[string]goPage{
 	"layout-vertical-right":       {view: simplePage, configure: layout(tablar.LayoutVerticalRight), user: true},
 	"layout-vertical-transparent": {view: simplePage, configure: layout(tablar.LayoutVerticalTransparent), user: true},
 	"layout-combo":                {view: simplePage, configure: layout(tablar.LayoutCombo), user: true},
+
+	"auth-login":        signIn("login", goPage{}),
+	"auth-login-errors": signIn("login", goPage{invalid: map[string]string{"email": "The email field is required.", "password": "The password field is required."}}),
+}
+
+// signIn is a sign-in page, in an app that has all of them.
+func signIn(view string, page goPage) goPage {
+	page.view = `{{template "tablar::auth.` + view + `" .}}`
+	page.routes = []string{"login", "register", "password.request", "password.email", "password.update", "verification.send"}
+
+	return page
 }
 
 func menu(layout tablar.Layout) func(c *tablar.Config) {

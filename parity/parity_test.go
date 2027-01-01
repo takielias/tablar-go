@@ -200,6 +200,9 @@ func (p goPage) render(t *testing.T) string {
 		Env:   map[string]string{"APP_LOCALE": cmp.Or(p.locale, "en")},
 		Views: map[string]string{file: p.view},
 		Web: func(route *routing.Router) {
+			for _, name := range p.routes {
+				route.Get("/"+strings.ReplaceAll(name, ".", "/"), func(*web.Request) *web.Response { return nil }).Name(name)
+			}
 			route.Get("/page", func(r *web.Request) *web.Response {
 				if p.notFound {
 					return web.Abort(404)
@@ -208,10 +211,17 @@ func (p goPage) render(t *testing.T) string {
 				for _, message := range p.errors {
 					form.Add("field", message)
 				}
+				for field, message := range p.invalid {
+					form.Add(field, message)
+				}
+				data := map[string]any{}
+				maps.Copy(data, p.data)
 				page := r.Page(10)
 				items := make([]int, min(page.Size, max(0, p.total-page.Offset())))
 
-				return web.View("page", map[string]any{"Paginator": pagination.New(items, p.total, page)}).WithErrors(&web.InputError{Fields: form})
+				data["Paginator"] = pagination.New(items, p.total, page)
+
+				return web.View("page", data).WithErrors(&web.InputError{Fields: form})
 			})
 		},
 		Packages: []laravel.Package{tablar.New(likePHP, func(c *tablar.Config) {
