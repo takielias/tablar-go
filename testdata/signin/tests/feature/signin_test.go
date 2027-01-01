@@ -226,7 +226,7 @@ func TestRedirectsStayInTheApp(t *testing.T) {
 }
 
 // forms are the forms of the pages, by address.
-var forms = []string{"/login", "/logout", "/register", "/forgot-password", "/reset-password"}
+var forms = []string{"/login", "/logout", "/register", "/forgot-password", "/reset-password", "/email/verify"}
 
 func TestEveryFormNeedsItsToken(t *testing.T) {
 	client, _ := start(t)
