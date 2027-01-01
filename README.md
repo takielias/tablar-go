@@ -2,7 +2,7 @@
 
 [Tabler](https://tabler.io) admin layouts for [Laravel Go](https://laravel.com/go): a Go version of [takielias/tablar](https://github.com/takielias/tablar).
 
-**Early work, nothing is released yet.** The layouts, the menu and the sign-in page are ready to try.
+**Early work, nothing is released yet.** The layouts, the menu, and the pages to sign in, register and reset a password are ready to try.
 
 ## Use
 

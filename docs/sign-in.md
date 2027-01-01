@@ -8,12 +8,15 @@ Tablar has the sign-in pages, and a command that writes the handlers and routes 
 laravel tablar:auth
 ```
 
-This writes two files, which are yours to change:
+This writes some files, which are yours to change:
 
 | File | What it has |
 | --- | --- |
 | `handlers/signin/login.go` | Signing in, with "remember me", and signing out |
-| `routes/auth.go` | The routes, which have the names that Laravel and Tablar look for, such as `login` and `logout` |
+| `handlers/signin/register.go` | Making an account |
+| `handlers/signin/password.go` | Asking for a link to reset a password, and choosing a new one |
+| `models/user_mail.go` | The method `MailAddress` of `User`, for the emails. If your `User` has it, this file isn't written |
+| `routes/auth.go` | The routes, which have the names that Laravel and Tablar look for, such as `login` and `password.reset` |
 
 The command doesn't change your own files. It tells you what to add: this line in the function `Web` in `routes/web.go`, above `route.Fallback`:
 
@@ -21,7 +24,9 @@ The command doesn't change your own files. It tells you what to add: this line i
 Auth(route)
 ```
 
-The command never overwrites or deletes a file. When something is in the way, such as another `routes/auth.go`, it names it and writes nothing. You can run it twice: the second time it keeps what is there.
+If you don't want everybody to make an account, remove `handlers/signin/register.go` and its two lines in `routes/auth.go`. A link to a page shows only when the app has its route.
+
+The command never overwrites or deletes a file. When something is in the way, such as another `routes/auth.go`, it names it and writes nothing. You can run it twice: when all files are there, it changes nothing.
 
 ## Protect pages
 
@@ -101,7 +106,13 @@ laravel db:seed
 laravel dev
 ```
 
-Open <http://localhost:8000/dashboard>.
+Open <http://localhost:8000/dashboard>. Sign out, choose "Forgot password?" and enter the same address. A new app sends no email, but prints it in the terminal, where you find the link.
+
+## Email
+
+To send the emails for real, [set up a mailer](https://laravel.com/go/docs/mail). Laravel puts them in the [queue](https://laravel.com/go/docs/queues), so a server needs a worker next to the app. `laravel dev` starts one. Don't use `QUEUE_CONNECTION=sync` on a server: the page for a forgotten password then takes longer when there is an account, which tells a stranger that there is one.
+
+Set `APP_ENV=production` and `APP_URL` on a server. Laravel then answers only for that address, so nobody can make a link in an email lead to another site.
 
 ## Change a page
 
@@ -126,6 +137,9 @@ A page of your own can have the same look without navigation. Start it with `{{t
 ## What is safe, and what is up to you
 
 - A wrong password and an unknown account get the same answer. After five mistakes in a minute, signing in to that account from that network has to wait.
+- The page for a forgotten password gives the same answer whether there is an account or not. The page to register can't: it has to say when an address is taken.
+- A link to reset a password works once and for one hour. A new password signs the user out on every device.
+- One visitor can send the form to register and the one for a new password ten times a minute, and ask for a link six times. After that they see error 429. The numbers are in `routes/auth.go`.
 - Signing in starts a new session. Signing out ends it, and makes the "remember me" cookies of this user useless on every device. Other devices stay signed in until their session ends.
 - Every form has a CSRF token. A password is never shown again after a mistake. The pages work with a [strict Content Security Policy](running.md#content-security-policy).
 - Behind a proxy, tell Laravel [which proxies to trust](https://laravel.com/go/docs/middleware#trusting-proxies). Otherwise all visitors seem to come from one network, and share the limits.
