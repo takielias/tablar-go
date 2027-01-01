@@ -20,6 +20,8 @@ All layouts use the same page view, `tablar::page`, so a page works in each of t
 
 The one bar of `condensed` and `navbar-overlap` has room for about seven short menu items. More go to a second line. Below 1200 pixels the menu is behind a button, and up to 1400 pixels its first level has no icons. With a long menu, a layout with a sidebar works better.
 
+`navbar-sticky` scrolls with the page on a screen that is wide but low, such as a large phone on its side. Otherwise the end of a long menu could not be reached there.
+
 In `navbar-overlap`, begin each page with a `.page-header`, as in [install.md](install.md), or with a card. Other text at the start of the page would be dark on the dark bar.
 
 Pages that read from right to left are not there yet. They come in v0.2.0, as an option for every layout.
@@ -76,7 +78,7 @@ Set these on `tablar.Config`. Each has a default that works.
 | `SidebarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the sidebar that way. By default it follows the page. It has no effect in `vertical-transparent` |
 | `TopbarTheme` | `tablar.ThemeLight` or `tablar.ThemeDark` keeps the bar at the top that way, and the bar beside a sidebar too. By default it follows the page. In `navbar-overlap` the bar is always dark |
 | `SidebarHeader` | Shows a bar beside the sidebar on large screens, with the header buttons, the theme switch and the user menu. The default is `true`. Without it, the sidebar layouts have no place for these on a large screen, except `combo` |
-| `StickyTop` | Keeps the bar with the brand in view while the page scrolls, in the layouts with the navigation at the top. `navbar-sticky` keeps the menu in view too. It has no effect in `navbar-overlap`, where the bar would cover the page |
+| `StickyTop` | Keeps the bar with the brand in view while the page scrolls, in the layouts with the navigation at the top. On a phone the menu opens from that bar. `navbar-sticky` keeps the menu in view too. It has no effect in `navbar-overlap`, where the bar would cover the page |
 | `BodyClass` | Extra classes for `<body>` |
 | `ViteEntries` | The app's own Vite entry points, such as `resources/js/app.js`. They load after Tablar's files |
 
@@ -247,5 +249,7 @@ laravel vendor:publish tablar partials.logo
 | `partials/menu.html` | The first level of the menu |
 | `partials/menu-item.html` | The levels below it |
 | `partials/menu-icon.html`, `partials/menu-label.html` | The icon and the label of an item |
+| `auth/*.html`, `partials/input.html` | See [sign-in.md](sign-in.md#change-a-page) |
+| `partials/head.html` | What is in `<head>` on every page |
 | `alerts.html`, `pagination.html`, `error-message.html`, `errors/minimal.html` | See [messages.md](messages.md) |
 | `partials/theme-script.html` | The script that sets the light or dark theme |

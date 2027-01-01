@@ -98,9 +98,32 @@ body.modal-open {
     transform: none;
 }
 
+/* With StickyTop, only the bar stays in view. On a phone the menu opens from that bar,
+   so there they stay in view together. */
+.sticky-on-phone {
+    display: contents;
+}
+
+@media (max-width: 767.98px) {
+    .sticky-on-phone {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+    }
+}
+
+/* On a phone on its side, a long submenu would end below the screen, and scrolling
+   would not help. */
+@media (min-width: 768px) and (max-height: 500px) {
+    .page > div.sticky-top {
+        position: static;
+    }
+}
+
 /* On a phone, a long menu that is always in view has to scroll by itself. */
 @media (max-width: 767.98px) {
-    .sticky-top #navbar-menu {
+    :is(.sticky-top, .sticky-on-phone) #navbar-menu {
         max-height: calc(100vh - 3.5rem);
         max-height: calc(100dvh - 3.5rem);
         overflow-y: auto;
@@ -186,7 +209,8 @@ body.modal-open {
 }
 
 /* Tabler rounds the navigation only when nothing stands before it, such as our link. */
-.layout-boxed .page > .skip-link + .navbar {
+.layout-boxed .page > .skip-link + .navbar,
+.layout-boxed .page > .skip-link + .sticky-on-phone > .navbar {
     border-radius: var(--tblr-theme-boxed-border-radius) var(--tblr-theme-boxed-border-radius) 0 0;
 }
 

@@ -51,9 +51,9 @@ test('each layout has its own shape', async ({ page, isMobile }) => {
     await expect(page.getByRole('banner')).toBeVisible()
 })
 
-test('the sticky navigation stays in view, and a long menu scrolls', async ({ page }) => {
+test('the sticky navigation stays in view, and a long menu scrolls', async ({ page, isMobile }) => {
     await page.goto('/users?layout=navbar-sticky')
-    await page.setViewportSize({ width: page.viewportSize().width, height: 400 })
+    await page.setViewportSize({ width: page.viewportSize().width, height: isMobile ? 400 : 520 })
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     await openMenu(page)
     const errors = menu(page).getByRole('button', { name: 'Error pages' })

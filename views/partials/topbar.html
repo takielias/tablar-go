@@ -1,5 +1,6 @@
 {{- $theme := tablarTopbarTheme -}}
-{{if tablarLayout.Sticky}}<div class="sticky-top">{{end -}}
+{{- $menuOpensBelow := and tablarConfig.StickyTop (not tablarLayout.OneBar) (not tablarLayout.Sticky) -}}
+{{if tablarLayout.Sticky}}<div class="sticky-top">{{else if $menuOpensBelow}}<div class="sticky-on-phone">{{end -}}
 <header class="{{tablarLayout.NavClass}}{{if and (or tablarConfig.StickyTop tablarLayout.Sticky) (not tablarLayout.Overlap)}} sticky-top{{end}}"{{with $theme}} data-bs-theme="{{.}}"{{end}}>
     <div class="container-xl">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="{{__ "Toggle navigation"}}">
@@ -27,6 +28,6 @@
     </nav>
 </div>
 {{- end}}
-{{- if tablarLayout.Sticky}}
+{{- if or tablarLayout.Sticky $menuOpensBelow}}
 </div>
 {{- end}}

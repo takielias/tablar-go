@@ -506,6 +506,11 @@
         "html > body > div[1]: extra <a> with text \"Skip to content\"",
         "html > body > div[1]: extra <a> with text \"মূল অংশে যান\""
     ],
+    "sticky-menu": [
+        "html > body > div[1]: extra <div>",
+        "html > body > div[1]: missing <header>",
+        "html > body > div[1]: missing <header>"
+    ],
     "theme-button": [
         "html > body > div[1] > aside > div > div[1] > div[1]: attribute class is \"d-flex me-3\", want \"d-lg-flex d-none me-3 nav-item\"",
         "html > body > div[1] > aside > div > div[1] > div[1]: extra <button>",
