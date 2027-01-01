@@ -31,3 +31,18 @@ A speaker of Bengali has checked every text marked as checked. Change `bn.json` 
 | Too Many Requests | অল্প সময়ে অনেক বেশি অনুরোধ করা হয়েছে | Error 429 | New, checked |
 | Server Error | সার্ভারে সমস্যা হয়েছে | Error 500 | New, checked |
 | Service Unavailable | সেবাটি এই মুহূর্তে বন্ধ আছে | Error 503 | New, checked |
+| Sign in | সাইন ইন করুন | Sign-in page, title and button | From PHP, not used there. New here |
+| Sign in to your account | আপনার অ্যাকাউন্টে সাইন ইন করুন | Sign-in page | New |
+| Email address | ইমেইল ঠিকানা | Sign-in pages | New |
+| Password | পাসওয়ার্ড | Sign-in pages | From PHP, not used there. New here |
+| Remember me on this device | এই ডিভাইসে আমাকে মনে রাখুন | Sign-in page | New |
+| Show password | পাসওয়ার্ড দেখান | Button in a password field, for screen readers | New |
+| These credentials do not match our records. | এই ইমেইল ও পাসওয়ার্ড আমাদের তথ্যের সাথে মেলে না। | Sign-in page, from Laravel. It says "This email and password do not match our information" | New |
+| Too many login attempts. Please try again in :seconds seconds. | অনেকবার চেষ্টা করা হয়েছে। :seconds সেকেন্ড পরে আবার চেষ্টা করুন। | Sign-in page, from Laravel | New |
+| The :attribute field is required. | :attribute দেওয়া আবশ্যক। | Every form, from Laravel. The word stands for the name of the field | New |
+| The :attribute field must be a valid email address. | :attribute একটি সঠিক ইমেইল ঠিকানা হতে হবে। | Every form, from Laravel | New |
+| email | ইমেইল | Name of a field in these messages | New |
+| password | পাসওয়ার্ড | Name of a field in these messages | New |
+| Forgot password? | পাসওয়ার্ড ভুলে গেছেন? | Link on the sign-in page | New |
+| No account yet? | অ্যাকাউন্ট নেই? | Sign-in page, before the next link | New |
+| Sign up | নিবন্ধন করুন | Link on the sign-in page | From PHP, not used there. New here |

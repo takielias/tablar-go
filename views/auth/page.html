@@ -1,0 +1,25 @@
+{{- /* A page without navigation, for signing in and the like. The logo leads home. */ -}}
+{{- $content := render "content" . -}}
+<!doctype html>
+<html lang="{{htmlLang}}">
+<head>
+    {{template "tablar::partials.head" .}}
+</head>
+<body class="border-top-wide border-primary d-flex flex-column{{with tablarConfig.BodyClass}} {{.}}{{end}}">
+<main class="page page-center">
+    <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+            <div class="navbar-brand{{if not tablarConfig.Brand.DarkLogo}} navbar-brand-autodark{{end}}">{{template "tablar::partials.logo" ""}}</div>
+        </div>
+        {{with session "success"}}<div class="alert alert-success" role="status">{{.}}</div>{{end}}
+        {{with session "error"}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+        {{$content}}
+        {{block "below" .}}{{end}}
+    </div>
+</main>
+<script type="module" src="{{vendorAsset "tablar" "tablar.js"}}" nonce="{{cspNonce}}"></script>
+{{range tablarScripts}}<script type="module" src="{{.}}" nonce="{{cspNonce}}"></script>{{end}}
+{{block "scripts" .}}{{end}}
+</body>
+</html>
+{{define "content"}}{{end}}

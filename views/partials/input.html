@@ -1,0 +1,17 @@
+{{- /* A field of a form with its label and error. Takes a tablarInput. */ -}}
+{{- $error := error .Name -}}
+<div class="mb-3">
+    <label class="form-label" for="{{.Name}}">{{.Label}}</label>
+    {{- if eq .Type "password"}}
+    <div class="input-group input-group-flat{{if $error}} is-invalid{{end}}">
+    {{- end}}
+    <input type="{{.Type}}" class="form-control{{if $error}} is-invalid{{end}}" id="{{.Name}}" name="{{.Name}}"
+        {{- if ne .Type "password"}} value="{{old .Name}}"{{end}} autocomplete="{{.Autocomplete}}" required
+        {{- if $error}} aria-invalid="true" aria-describedby="{{.Name}}-error"{{end}}
+        {{- if or $error (and .First (not errors))}} autofocus{{end}}>
+    {{- if eq .Type "password"}}
+        <button type="button" class="input-group-text" data-show-password="{{.Name}}" aria-pressed="false" aria-label="{{__ "Show password"}}" title="{{__ "Show password"}}" hidden><i class="ti ti-eye" aria-hidden="true"></i></button>
+    </div>
+    {{- end}}
+    {{with $error}}<div class="invalid-feedback" id="{{$.Name}}-error">{{.}}</div>{{end}}
+</div>

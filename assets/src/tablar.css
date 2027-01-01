@@ -189,3 +189,13 @@ body.modal-open {
 .layout-boxed .page > .skip-link + .navbar {
     border-radius: var(--tblr-theme-boxed-border-radius) var(--tblr-theme-boxed-border-radius) 0 0;
 }
+
+/* The button in a password field. */
+[data-show-password] {
+    cursor: pointer;
+}
+
+[data-show-password]:focus-visible {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: -2px;
+}

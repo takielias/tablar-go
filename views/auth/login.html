@@ -1,0 +1,27 @@
+{{template "tablar::auth.page" .}}
+
+{{define "head"}}{{head (__ "Sign in")}}{{end}}
+
+{{define "content"}}
+<div class="card card-md">
+    <div class="card-body">
+        <h1 class="h2 text-center mb-4">{{__ "Sign in to your account"}}</h1>
+        <form action="{{route "login"}}" method="post" novalidate>
+            {{csrfField}}
+            {{template "tablar::partials.input" (tablarInput "email" (__ "Email address") "email" "username" true)}}
+            {{template "tablar::partials.input" (tablarInput "password" (__ "Password") "password" "current-password")}}
+            <div class="mb-2 d-flex flex-wrap justify-content-between gap-2">
+                <label class="form-check mb-0">
+                    <input type="checkbox" class="form-check-input" name="remember" value="1"{{if checked "remember" 1 false}} checked{{end}}>
+                    <span class="form-check-label">{{__ "Remember me on this device"}}</span>
+                </label>
+                {{if tablarHasRoute "password.request"}}<a href="{{route "password.request"}}">{{__ "Forgot password?"}}</a>{{end}}
+            </div>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-primary w-100">{{__ "Sign in"}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{if tablarHasRoute "register"}}<div class="text-center text-secondary mt-3">{{__ "No account yet?"}} <a class="text-decoration-underline" href="{{route "register"}}">{{__ "Sign up"}}</a></div>{{end}}
+{{end}}
