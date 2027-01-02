@@ -22,5 +22,5 @@ Copy the part of `CHANGELOG.md` into a GitHub release.
 
 ## After the tag
 
-1. Follow [docs/install.md](docs/install.md) in a new app, with `go get github.com/takielias/tablar-go@v0.1.0`.
+1. Follow [Installation](docs/installation.md) and the [Quick Start](docs/quick-start.md) in a new app, with `go get github.com/takielias/tablar-go@v0.1.0`.
 2. Look at the page on [pkg.go.dev](https://pkg.go.dev/github.com/takielias/tablar-go).
