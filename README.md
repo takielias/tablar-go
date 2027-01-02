@@ -81,6 +81,8 @@ scripts/check-browser.sh
 
 `scripts/check-signin.sh` makes a new Laravel app, runs `laravel tablar:auth` in it, and tests the sign-in pages there. It needs Node and the [Laravel CLI](https://laravel.com/go/docs/installation). The tests are in `testdata/signin/` and `browser/signin/`.
 
+`scripts/check-docs.sh` follows the guides in `docs/` in a new app, with the published version and the code word for word, and tests the result in the same browsers. It fails when a guide has code that `testdata/docs/follow.js` doesn't use, and when a link between the guides is dead.
+
 WebKit is the engine of Safari, but it is not Safari itself. Look at a real Mac and iPhone too before a release.
 
 Every week CI also tests with the newest Laravel Go, both the last release and the development branch. To do so yourself:
