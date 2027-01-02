@@ -23,4 +23,5 @@ Copy the part of `CHANGELOG.md` into a GitHub release.
 ## After the tag
 
 1. Set `version=v0.1.0` in `scripts/check-docs.sh` and run it. It follows the guides in a new app, with the published version.
-2. Look at the page on [pkg.go.dev](https://pkg.go.dev/github.com/takielias/tablar-go).
+2. In `takielias/os-docs`, set `commit` and `release` in `scripts/tablar-go.mjs`, run it, and open a pull request with the new text.
+3. Look at the page on [pkg.go.dev](https://pkg.go.dev/github.com/takielias/tablar-go).

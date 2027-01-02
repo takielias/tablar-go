@@ -14,7 +14,7 @@ You need Go 1.27 or later. In your Laravel Go app:
 go get github.com/takielias/tablar-go
 ```
 
-[Installation](docs/installation.md) and the [Quick Start](docs/quick-start.md) go from a new app to a page with a menu and a form. In short, the import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
+[Installation](https://docs.ebuz.xyz/tablar-go/installation) and the [Quick Start](https://docs.ebuz.xyz/tablar-go/quick-start) go from a new app to a page with a menu and a form. In short, the import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
 
 ```go
 import (
@@ -41,16 +41,20 @@ A page then fills the blocks of the layout:
 
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
-- [Installation](docs/installation.md), [Quick Start](docs/quick-start.md) and [Sign-in Pages](docs/login.md)
-- [Usage](docs/usage.md): the blocks of a page
-- [Layouts](docs/layouts.md), with a picture of each, and [Icons](docs/icons.md)
-- [Customization](docs/customization.md): all options, languages, and views of your own
-- [Menu](docs/menu.md) and [Permission](docs/permission.md)
-- [Forms and dialogs](docs/forms.md)
-- [Alerts, page links and error pages](docs/messages.md)
-- [Running in production](docs/running.md): files, an app below a path, and a Content Security Policy
-- [Coming from Tablar for PHP](docs/from-php.md)
-- [Upgrading](docs/upgrading.md)
+The guides are at **[docs.ebuz.xyz/tablar-go](https://docs.ebuz.xyz/tablar-go/)**:
+
+- [Installation](https://docs.ebuz.xyz/tablar-go/installation), [Quick Start](https://docs.ebuz.xyz/tablar-go/quick-start) and [Sign-in Pages](https://docs.ebuz.xyz/tablar-go/login)
+- [Usage](https://docs.ebuz.xyz/tablar-go/usage): the blocks of a page
+- [Layouts](https://docs.ebuz.xyz/tablar-go/layouts), with a picture of each, and [Icons](https://docs.ebuz.xyz/tablar-go/icons)
+- [Customization](https://docs.ebuz.xyz/tablar-go/customization): all options, languages, and views of your own
+- [Menu](https://docs.ebuz.xyz/tablar-go/menu) and [Permission](https://docs.ebuz.xyz/tablar-go/permission)
+- [Forms and dialogs](https://docs.ebuz.xyz/tablar-go/forms)
+- [Alerts, page links and error pages](https://docs.ebuz.xyz/tablar-go/messages)
+- [Running in production](https://docs.ebuz.xyz/tablar-go/running): files, an app below a path, and a Content Security Policy
+- [Coming from Tablar for PHP](https://docs.ebuz.xyz/tablar-go/from-php)
+- [Upgrading](https://docs.ebuz.xyz/tablar-go/upgrading)
+
+Their text is in [docs/](docs/index.md). The site has a copy.
 
 Components for forms, cards and dialogs will come in a separate package, tablar-kit-go.
 
