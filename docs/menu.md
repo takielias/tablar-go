@@ -1,4 +1,4 @@
-# The menu
+# Menu
 
 The menu is a list of items in Go. Every layout shows it: in the bar at the top, or in the sidebar.
 
@@ -13,10 +13,14 @@ tablar.New(func(c *tablar.Config) {
 			}},
 			{Text: "Visitors", URL: "/reports/visitors", Label: "New", LabelColor: "green"},
 		}},
-		{Text: "Billing", Icon: "ti ti-lock", Route: "billing", Can: []tablar.Ability{policies.ManageBilling()}},
+		{Text: "Billing", Icon: "ti ti-lock", Route: "billing", Can: []tablar.Ability{policies.ManageUsers}},
 	}
 })
 ```
+
+![The menu of the example app in the sidebar, open to the third level](https://docs.ebuz.xyz/tablar-go/menu-levels.png)
+
+The policy `ManageUsers` is from [Permission](permission.md#roles).
 
 ## Items
 
@@ -29,7 +33,7 @@ tablar.New(func(c *tablar.Config) {
 | `Icon`, `IconColor` | The classes of a [Tabler icon](https://tabler.io/icons), such as `ti ti-users`, and a Tabler color, such as `red`. At the first level an item without an icon gets a default one |
 | `Label`, `LabelColor` | A short text beside the item. The default color is `primary` |
 | `Active`, `ActiveRoutes` | More pages on which the item is active, see below |
-| `Can` | Who sees the item, see below |
+| `Can` | Who sees the item, see [Permission](permission.md) |
 | `Key` | A name for code that changes the menu, see below |
 | `Target`, `ID`, `Class` | Attributes of the item |
 | `Attrs` | Other attributes, such as `map[string]any{"data-help": "users"}`. `true` gives an attribute without a value, `false` leaves it out |
@@ -52,16 +56,16 @@ func TestMenu(t *testing.T) {
 An item is active on its own address, and when one of its children is. To make it active on other pages too, give patterns, in which `*` stands for any text:
 
 ```go
-{Text: "Users", Route: "users.index", ActiveRoutes: []string{"users.*"}}
-{Text: "Users", URL: "/users", Active: []string{"users/*", "invitations?status=open"}}
-{Text: "Posts", URL: "/posts", Active: []string{`regex:^posts/[0-9]+$`}}
+{Text: "Users", Route: "users.index", ActiveRoutes: []string{"users.*"}},
+{Text: "Users", URL: "/users", Active: []string{"users/*", "invitations?status=open"}},
+{Text: "Posts", URL: "/posts", Active: []string{`regex:^posts/[0-9]+$`}},
 ```
 
 **Addresses with a query.** An item fits a page when the page has everything in the item's query. The page may have more, such as `page=2`. When several items fit, the one with the longest query wins:
 
 ```go
-{Text: "Products", URL: "/products"}
-{Text: "Office", URL: "/products?category=office"}
+{Text: "Products", URL: "/products"},
+{Text: "Office", URL: "/products?category=office"},
 ```
 
 | Page | Active item |
@@ -75,35 +79,7 @@ After `regex:` comes a [Go regular expression](https://pkg.go.dev/regexp/syntax)
 
 ## Who sees an item
 
-`Can` takes the same policies as `auth.Authorize` and the `can` template function. The visitor sees the item when at least one allows it. An item without `Can` is for everybody. When a visitor may see none of the children, the parent is hidden too.
-
-```go
-var manageUsers = auth.Ability[models.User](func(_ context.Context, user *models.User) error {
-	return auth.Allow(user.Admin)
-})
-
-{Text: "Admin", Can: []tablar.Ability{manageUsers}, Children: …}
-```
-
-When a policy fails with an error, for example because the database is down, the page fails too. The item is never shown by accident.
-
-> **Hiding a link does not protect its page.** Anyone can type the address. Check the same policy in the route or its handler:
->
-> ```go
-> if err := auth.Authorize(r, manageUsers); err != nil {
-> 	return web.Fail(err)
-> }
-> ```
-
-### Pages without a route
-
-An address that no route has skips the `web` middleware, so nobody knows who the visitor is. Its 404 page then hides every item with `Can`, also from a signed-in admin. A fallback route prevents this:
-
-```go
-route.Fallback(func(*web.Request) *web.Response { return web.Abort(404) })
-```
-
-For error 500, use a page that stands alone, `tablar::errors.minimal`. When the menu itself is what failed, a page with the menu would fail again.
+An item with `Can` shows only to some visitors, see [Permission](permission.md).
 
 ## Change the menu in code
 
@@ -168,4 +144,5 @@ Items with children are buttons: Tab reaches them, Enter and Space open them, th
 | `'classes'`, `'data' => ['help' => 'x']` | `Class`, `Attrs: map[string]any{"data-help": "x"}` |
 | `'text' => 'users'` with `menu.users` in a language file | `Text: "Users"` with `"Users"` in `lang/bn.json` |
 | A listener for `BuildingMenu` | `MenuFor(app)` at startup, or `PerRequest` |
+| `filters`, and filters of your own | [`Can`](permission.md) and [`PerRequest`](#change-the-menu-in-code) |
 | `header`, `search` and widget items, which the PHP views never show | Not there |
