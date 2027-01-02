@@ -1,6 +1,9 @@
-# Forms and dialogs
+# Forms & Dialogs
 
-Tablar has no form components of its own. A form is plain HTML with the classes of [Tabler](https://docs.tabler.io/ui/forms/form-elements), and a dialog is a [modal of Bootstrap](https://getbootstrap.com/docs/5.3/components/modal/). Components will come in a separate package, tablar-kit-go.
+> [!NOTE]
+> The components of Tablar Kit, such as `<x-input>`, the form builder and the data table, are not there yet. They will come in a separate package, tablar-kit-go. The CRUD generator and the Ajax builder have no Go version.
+
+Until then a form is plain HTML with the classes of [Tabler](https://docs.tabler.io/ui/forms/form-elements), and a dialog is a [modal of Bootstrap](https://getbootstrap.com/docs/5.3/components/modal/).
 
 The code below is from the [example app](../example), where you can try it.
 
@@ -29,6 +32,8 @@ A browser doesn't send a checkbox that is off. The hidden field before it does:
 ```
 
 ## Ask before deleting
+
+![The dialog that asks before a user is deleted](https://docs.ebuz.xyz/tablar-go/dialog.png)
 
 A button opens the dialog, and the dialog holds the form:
 
