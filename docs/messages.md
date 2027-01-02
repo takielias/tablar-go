@@ -1,4 +1,4 @@
-# Alerts, page links and error pages
+# Alerts, Page Links & Errors
 
 ## Alerts
 
@@ -10,6 +10,8 @@
 </div></div>
 {{end}}
 ```
+
+![The four alerts](https://docs.ebuz.xyz/tablar-go/alerts.png)
 
 This shows what the previous request left behind:
 
@@ -24,7 +26,7 @@ return web.Redirect("/users").With("success", "The user is saved.")
 | `warning` | Orange |
 | `error` | Red |
 
-When a form is not valid, each of its errors gets a red alert too.
+When a form is not valid, each of its errors gets a red alert too. There is no option like `display_alert`: a page without this line shows no alerts.
 
 ## Page links
 
@@ -46,6 +48,8 @@ return web.View("products", map[string]any{"Products": products.WithQueryString(
 
 ## Error pages
 
+![Error 404 in the layout of the app](https://docs.ebuz.xyz/tablar-go/not-found.png)
+
 Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add these two files to your app.
 
 `resources/views/errors/4xx.html` keeps the layout around the message:
@@ -62,6 +66,8 @@ Laravel looks for a view named after the status, then for `4xx` or `5xx`. Add th
 ```
 
 An app made by `laravel new` shows its error pages with React instead. To use yours, remove the line `ErrorPage: "Error",` from `bootstrap/app.go`.
+
+While `APP_DEBUG` is `true`, error 500 shows Laravel's debug page and not yours.
 
 Laravel sets the title of an error page itself, in English in every language. The message on the page is translated.
 

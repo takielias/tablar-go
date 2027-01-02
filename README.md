@@ -14,7 +14,7 @@ You need Go 1.27 or later. In your Laravel Go app:
 go get github.com/takielias/tablar-go
 ```
 
-[docs/install.md](docs/install.md) goes from a new app to a page with a menu and a form. In short, the import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
+[Installation](docs/installation.md) and the [Quick Start](docs/quick-start.md) go from a new app to a page with a menu and a form. In short, the import path ends in `tablar-go` and the package is called `tablar`, so name it in the import:
 
 ```go
 import (
@@ -41,14 +41,16 @@ A page then fills the blocks of the layout:
 
 Tabler, Bootstrap and the Tabler icons come with the package. Your app needs no Node and must not load Bootstrap again.
 
-- [Install](docs/install.md)
-- [Sign-in pages](docs/sign-in.md)
-- [Layouts](docs/layouts.md): all layouts, the blocks and the options
-- [The menu](docs/menu.md)
-- [Alerts, page links and error pages](docs/messages.md)
+- [Installation](docs/installation.md), [Quick Start](docs/quick-start.md) and [Sign-in Pages](docs/login.md)
+- [Usage](docs/usage.md): the blocks of a page
+- [Layouts](docs/layouts.md), with a picture of each, and [Icons](docs/icons.md)
+- [Customization](docs/customization.md): all options, languages, and views of your own
+- [Menu](docs/menu.md) and [Permission](docs/permission.md)
 - [Forms and dialogs](docs/forms.md)
-- [Run it](docs/running.md): files, an app below a path, and a Content Security Policy
+- [Alerts, page links and error pages](docs/messages.md)
+- [Running in production](docs/running.md): files, an app below a path, and a Content Security Policy
 - [Coming from Tablar for PHP](docs/from-php.md)
+- [Upgrading](docs/upgrading.md)
 
 Components for forms, cards and dialogs will come in a separate package, tablar-kit-go.
 

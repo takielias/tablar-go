@@ -1,4 +1,4 @@
-# Run it
+# Running in Production
 
 ## Files
 
@@ -6,9 +6,13 @@ Tablar's CSS, JavaScript and icons are inside your app's binary. There is nothin
 
 Laravel Go doesn't compress files. Let the server in front of your app do it: `tablar.css` is 850 KB, and 130 KB with gzip.
 
-To replace a file, put your own in `public/vendor/tablar/`, for example `public/vendor/tablar/tablar.css`. To add your own CSS and JavaScript, set `ViteEntries`, see [Layouts](layouts.md#options), or use the `styles` and `scripts` blocks.
+To replace a file, put your own in `public/vendor/tablar/`, for example `public/vendor/tablar/tablar.css`. To add your own CSS and JavaScript, set `ViteEntries`, see [Customization](customization.md#options), or use the [blocks](usage.md#css-and-javascript-of-a-page) `styles` and `scripts`.
 
 Don't load Bootstrap or Tabler a second time. Dropdowns would open and close at once.
+
+## Settings
+
+Set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL`. With the sign-in pages you also need a mailer and a queue worker, see [Email](login.md#email).
 
 ## Below a path
 
