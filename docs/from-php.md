@@ -1,6 +1,6 @@
-# Coming from Tablar for PHP
+# Coming from PHP
 
-The pages look the same and most of the HTML is the same. [parity/differences.md](../parity/differences.md) lists every difference and why.
+For people who know [Tablar for PHP](https://docs.ebuz.xyz/laravel/tablar/). The pages look the same and most of the HTML is the same. [parity/differences.md](../parity/differences.md) lists every difference and why.
 
 What is different to work with:
 
@@ -26,17 +26,38 @@ What is different to work with:
 | `current_version` | `Version` |
 | `header_buttons`, `footer_buttons` | `HeaderButtons`, `FooterButtons`, empty by default |
 | `profile_url`, `setting_url`, `logout_url` | `UserLinks` |
-| `menu` | `Menu`, see [the menu](menu.md#coming-from-php) |
-| `filters` | `Can`, `Active` and `tablar.MenuFor`, see [the menu](menu.md) |
+| `menu` | `Menu`, see [Menu](menu.md#coming-from-php) |
+| `filters` | `Can`, `Active` and `tablar.MenuFor`, see [Permission](permission.md) and [Menu](menu.md) |
 | `display_alert` | Put `{{template "tablar::alerts" .}}` where you want the alerts |
 | `vite` | `ViteEntries`, only for files of your own |
 | `views_path` | A file in `resources/views/vendor/tablar` |
 | `bottom_title`, `use_route_url` | Not needed |
 | `enable_notifications` | Not there yet |
-| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | The sign-in page shows `c.Brand` and finds the other pages by the names of their routes. [Sign-in pages](sign-in.md) tells how to add them |
+| `auth_logo`, `login_url`, `register_url`, `password_reset_url`, `password_email_url` | The sign-in page shows `c.Brand` and finds the other pages by the names of their routes. [Sign-in Pages](login.md) tells how to add them |
 | The controllers of `Auth::routes()` | `laravel tablar:auth` writes handlers and routes into your app. The route `verification.resend` is now `verification.send`. There is no page to confirm a password in v0.1.0 |
 | `livewire` | Not there |
 
-## Components
+## Commands
 
-`<x-input>`, `<x-card>`, `<x-modal>` and the others belong to Tablar Kit. Its Go version is a separate package that isn't ready yet. Until then, use [plain HTML](forms.md).
+| PHP | Go |
+| --- | --- |
+| `laravel new --using=takielias/tablar-starter-kit` | Not there. Follow [Installation](installation.md) |
+| `tablar:install`, `tablar:export-config`, `tablar:export-assets`, `tablar:export-js` | Not needed |
+| `tablar:install --with-auth`, `tablar:export-auth` | `laravel tablar:auth`, without the pages for the profile and the settings |
+| `tablar:export-views` | `laravel vendor:publish tablar <view>`, one view at a time |
+| `tablar:update` | `go get`, see [Upgrading](upgrading.md) |
+| `tablar:doctor` | Not there. A wrong option stops the app, and `tablar.CheckMenu` [tests the menu](menu.md#items) |
+
+## Not there
+
+| PHP | Go |
+| --- | --- |
+| The layout `rtl` | Planned for v0.2.0 |
+| The page to confirm a password | Not yet. Use `auth.RequirePassword` with a page of your own |
+| The pages for the profile and the settings | Your own, [named `profile` and `settings`](customization.md#user-menu) |
+| Notifications, the bell in the header | Not yet |
+| Tablar Kit: `<x-input>`, `<x-card>`, `<x-modal>`, the form builder, the data table and the others | A separate package that isn't ready. Until then, use [plain HTML](forms.md) |
+| The CRUD generator and the Ajax builder | Not there |
+| Laravel Permission and Laratrust | PHP packages. Use [policies](permission.md#roles) |
+| Livewire | A PHP package |
+| The guidelines and skills for AI tools | Not there |
