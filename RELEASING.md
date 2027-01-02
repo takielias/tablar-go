@@ -9,7 +9,7 @@ A published version can't be changed, because the public Go proxy keeps it. A mi
 3. `CHANGELOG.md` has the version and its date in place of "Unreleased". It lists every view whose file changed, because apps may have copied it.
 4. [parity/differences.md](parity/differences.md) still says what is different from PHP, and why.
 5. `scripts/demo.sh` works, also on a real iPhone and in Safari on a Mac.
-6. The README and `docs/` match the code.
+6. The README and `docs/` match the code. `version=.` in `scripts/check-docs.sh` checks the guides with the code of this folder.
 
 ## The tag
 
@@ -22,5 +22,5 @@ Copy the part of `CHANGELOG.md` into a GitHub release.
 
 ## After the tag
 
-1. Follow [Installation](docs/installation.md) and the [Quick Start](docs/quick-start.md) in a new app, with `go get github.com/takielias/tablar-go@v0.1.0`.
+1. Set `version=v0.1.0` in `scripts/check-docs.sh` and run it. It follows the guides in a new app, with the published version.
 2. Look at the page on [pkg.go.dev](https://pkg.go.dev/github.com/takielias/tablar-go).
