@@ -124,6 +124,7 @@ test('register, verify the address, and reset a forgotten password', async ({ pa
     await page.getByRole('button', { name: 'Reset password' }).click()
     await expect(passwordField(page, 'New password')).toHaveAccessibleDescription('The password field confirmation does not match.')
     await check(page, browserName)
+    await expect(passwordField(page, 'New password')).toBeFocused()
     await passwordField(page, 'New password').fill('typed-by-mistake-2')
     await passwordField(page, 'Confirm password').fill('typed-by-mistake-2')
     await page.getByRole('button', { name: 'Reset password' }).click()
