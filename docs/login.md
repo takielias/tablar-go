@@ -1,6 +1,8 @@
-# Sign-in pages
+# Sign-in Pages
 
-Tablar has the sign-in pages, and a command that writes the handlers and routes for them into your app. Laravel does the hard part: it checks the password, slows down guessing and remembers the user. This guide goes on with the app from [install.md](install.md).
+Tablar has the sign-in pages, and a command that writes the handlers and routes for them into your app. Laravel does the hard part: it checks the password, slows down guessing and remembers the user. This goes on with the app from the [Quick Start](quick-start.md).
+
+![The page to sign in](https://docs.ebuz.xyz/tablar-go/sign-in.png)
 
 ## Add them
 
@@ -28,6 +30,26 @@ Auth(route)
 If you don't want everybody to make an account, remove `handlers/signin/register.go` and its two lines in `routes/auth.go`. Without `handlers/signin/verify.go` you can leave out the verification: remove its routes too, and the call to `auth.SendVerificationLink` in `register.go`. A link to a page shows only when the app has its route.
 
 The command never overwrites or deletes a file. When something is in the way, such as another `routes/auth.go`, it names it and writes nothing. You can run it twice: when all files are there, it changes nothing.
+
+It writes no pages for the profile and the settings, as `tablar:export-auth` does for PHP. The user menu links to yours when you have them.
+
+## The pages
+
+| Page | Route |
+| --- | --- |
+| Sign in | `login` |
+| Register | `register` |
+| Forgot password | `password.request` |
+| New password | `password.reset` |
+| Verify your email address | `verification.notice` |
+
+![The page to register](https://docs.ebuz.xyz/tablar-go/register.png)
+
+![The page for a forgotten password](https://docs.ebuz.xyz/tablar-go/forgot-password.png)
+
+![The page to choose a new password](https://docs.ebuz.xyz/tablar-go/new-password.png)
+
+![The page that asks to verify an email address](https://docs.ebuz.xyz/tablar-go/verify-email.png)
 
 ## Protect pages
 
@@ -58,35 +80,11 @@ Put every page that needs a user in this group. A guest who opens one goes to th
 route.Get("/orders", orders.Index).Middleware(auth.RequireVerifiedEmail{})
 ```
 
-For pages that only some users may see, check a [policy](menu.md#who-sees-an-item) too.
+For pages that only some users may see, check a [policy](permission.md) too.
 
 ## The menu
 
-`policies/policies.go`:
-
-```go
-package policies
-
-import (
-	"context"
-
-	"go.laravel.com/auth"
-
-	"app/models"
-)
-
-// SignedIn allows every user.
-var SignedIn = auth.Ability[models.User](func(context.Context, *models.User) error {
-	return nil
-})
-
-// Guest allows visitors who are not signed in.
-var Guest = auth.GuestAbility[models.User](func(_ context.Context, user *models.User) error {
-	return auth.Allow(user == nil)
-})
-```
-
-In `bootstrap/app.go`, import `context` and `app/policies`, and change the options of Tablar:
+Write the two policies `SignedIn` and `Guest` from [Permission](permission.md#guests-and-users). In `bootstrap/app.go`, import `context` and `app/policies`, and change the options of Tablar:
 
 ```go
 tablar.New(func(c *tablar.Config) {
@@ -124,7 +122,7 @@ Set `APP_ENV=production` and `APP_URL` on a server. Laravel then answers only fo
 
 ## Change a page
 
-The pages show the logo or the name of the app from [`c.Brand`](layouts.md), and are in English and Bengali.
+The pages show the logo or the name of the app from [`c.Brand`](customization.md#options), and are in English and Bengali.
 
 To add something below the sign-in form, make a view that fills the block `below`, such as `resources/views/login.html`, and show it in `ShowLogin` with `web.View("login", nil)`:
 
@@ -152,4 +150,4 @@ A page of your own can have the same look without navigation. Start it with `{{t
 - Signing in starts a new session. Signing out ends it, and makes the "remember me" cookies of this user useless on every device. Other devices stay signed in until their session ends.
 - Every form has a CSRF token. A password is never shown again after a mistake. The pages work with a [strict Content Security Policy](running.md#content-security-policy).
 - Behind a proxy, tell Laravel [which proxies to trust](https://laravel.com/go/docs/middleware#trusting-proxies). Otherwise all visitors seem to come from one network, and share the limits.
-- There is no page to confirm the password before something important. It comes after v0.1.0. Until then, use [`auth.RequirePassword`](https://laravel.com/go/docs/authentication#password-confirmation) with a page of your own.
+- There is no page yet to confirm the password before something important. Until then, use [`auth.RequirePassword`](https://laravel.com/go/docs/authentication#password-confirmation) with a page of your own.
