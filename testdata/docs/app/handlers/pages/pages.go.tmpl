@@ -1,0 +1,108 @@
+// Package pages has the pages that the guides show in part.
+package pages
+
+import (
+	"maps"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/models"
+	"app/policies"
+
+	tablar "github.com/takielias/tablar-go"
+)
+
+func Page(name string) web.Handler {
+	return func(*web.Request) *web.Response { return web.View(name, nil) }
+}
+
+func Layout(r *web.Request) *web.Response {
+	tablar.UseLayout(r, tablar.Layout(r.PathValue("name")))
+
+	return web.View("empty", nil)
+}
+
+//docs:layouts.md|func Report
+
+func Alerts(r *web.Request) *web.Response {
+	back := web.Redirect("/alerts")
+	for key := range maps.All(map[string]int{"message": 1, "success": 1, "warning": 1, "error": 1}) {
+		back = back.With(key, "This is the "+key+".")
+	}
+
+	return back
+}
+
+func Saved(*web.Request) *web.Response {
+	//docs:messages.md|The user is saved.
+}
+
+func Users(r *web.Request) *web.Response {
+	users, err := model.Query[models.User]().OrderBy("id").Paginate(r, r.Page(10))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("users", map[string]any{"Users": users})
+}
+
+func Products(r *web.Request) *web.Response {
+	products, err := model.Query[models.User]().OrderBy("id").Paginate(r, r.Page(10))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	//docs:messages.md|WithQueryString()})
+}
+
+func Edit(r *web.Request) *web.Response {
+	//docs:permission.md|auth.Authorize
+	user, err := model.FromRoute[models.User](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("edit", map[string]any{"User": user})
+}
+
+type form struct {
+	Name  string `json:"name"`
+	Admin bool   `json:"admin"`
+}
+
+func (f *form) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Name, rule.Required))
+}
+
+func Update(r *web.Request) *web.Response {
+	form, err := r.Validate[form]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	user, err := model.FromRoute[models.User](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Update(r, &user, db.Values{"name": form.Name, "admin": form.Admin}); err != nil {
+		return web.Fail(err)
+	}
+
+	return Saved(r)
+}
+
+func Destroy(r *web.Request) *web.Response {
+	user, err := model.FromRoute[models.User](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Delete(r, &user); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Redirect("/users").With("success", "The user is deleted.")
+}

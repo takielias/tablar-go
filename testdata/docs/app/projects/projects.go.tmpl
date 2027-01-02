@@ -1,0 +1,27 @@
+package projects
+
+import (
+	"context"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+
+	tablar "github.com/takielias/tablar-go"
+)
+
+type Projects struct{}
+
+type project struct {
+	ID   int
+	Name string
+}
+
+func projectsOf(_ context.Context, user string) ([]project, error) {
+	return []project{{7, "Garden of " + user}}, nil
+}
+
+func (Projects) Register(app *laravel.Registrar) error {
+	//docs:menu.md|PerRequest(func(ctx
+
+	return nil
+}

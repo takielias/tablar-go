@@ -1,0 +1,223 @@
+package feature_test
+
+import (
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/laraveltest"
+
+	"app/bootstrap"
+	"app/database/factories"
+	"app/models"
+
+	tablar "github.com/takielias/tablar-go"
+)
+
+//docs:menu.md|func TestMenu
+
+// visit returns a visitor of the app with these options.
+func visit(t *testing.T, options laravel.Options) *laraveltest.Client {
+	t.Helper()
+
+	return laraveltest.New(t, options, laraveltest.RefreshDatabase, laraveltest.Env(map[string]string{
+		"APP_ENV": "testing", "APP_DEBUG": "false", "APP_URL": "http://example.com", "BCRYPT_ROUNDS": "4",
+		"CACHE_STORE": "memory", "DATABASE_URL": "sqlite::memory:", "MAIL_MAILER": "log", "QUEUE_CONNECTION": "sync", "SESSION_DRIVER": "memory",
+	}))
+}
+
+func user(client *laraveltest.Client, admin bool) *models.User {
+	user := client.Create(factories.User, func(user *models.User) {
+		user.Name, user.Email, user.Admin = "Ada Lovelace", "ada@example.com", admin
+	})
+
+	return &user
+}
+
+func has(t *testing.T, body string, texts ...string) {
+	t.Helper()
+	for _, text := range texts {
+		if !strings.Contains(body, text) {
+			t.Errorf("the page doesn't have %s", text)
+		}
+	}
+	if t.Failed() {
+		t.Log(body)
+	}
+}
+
+func hasNot(t *testing.T, body string, texts ...string) {
+	t.Helper()
+	for _, text := range texts {
+		if strings.Contains(body, text) {
+			t.Errorf("the page has %s", text)
+		}
+	}
+}
+
+var activeLink = regexp.MustCompile(`(?s)<a [^>]*aria-current="(?:page|true)"[^>]*>(.*?)</a>`)
+var tags = regexp.MustCompile(`<[^>]*>`)
+
+// active returns the texts of the active links.
+func active(body string) string {
+	var texts []string
+	for _, link := range activeLink.FindAllStringSubmatch(body, -1) {
+		texts = append(texts, strings.Join(strings.Fields(tags.ReplaceAllString(link[1], "")), " "))
+	}
+
+	return strings.Join(texts, ", ")
+}
+
+func TestVariants(t *testing.T) {
+	for name, texts := range map[string][]string{
+		"vertical":     {`navbar-vertical`},
+		"brand":        {`navbar-vertical`, `My shop`},
+		"buttons":      {`href="https://example.com/help"`, `ti ti-help`, `v1.2.3`, `target="_blank"`},
+		"dark top":     {`data-bs-theme="dark"`},
+		"dark sidebar": {`navbar-vertical`, `data-bs-theme="dark"`},
+		"sticky":       {`sticky-top`},
+		"icon button":  {`ti ti-help`},
+		"icon item":    {`ti ti-shield-lock`, `text-red`, `href="http://example.com/admin"`},
+		"guest":        {`href="http://example.com/login"`},
+		"backups":      {`href="http://example.com/backups"`},
+		"from PHP":     {`href="http://example.com/users/7/edit"`, `data-help="x"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			has(t, visit(t, bootstrap.Variant(name)).Get("/empty").AssertOK().Body, texts...)
+		})
+	}
+	hasNot(t, visit(t, bootstrap.Variant("nothing")).Get("/empty").Body, "navbar-vertical", `data-bs-theme="dark"`, "sticky-top")
+	hasNot(t, visit(t, bootstrap.Variant("guest")).Get("/empty").Body, "Dashboard")
+	hasNot(t, visit(t, bootstrap.Variant("backups")).Get("/empty").Body, "Reports")
+	hasNot(t, visit(t, bootstrap.Variant("admin")).Get("/empty").Body, "Admin")
+}
+
+func TestChooseALayout(t *testing.T) {
+	name, value, _ := strings.Cut(strings.TrimSpace(read(t, "../../layout.env")), "=")
+	t.Setenv(name, value)
+	client := visit(t, bootstrap.Variant("nothing"))
+	has(t, client.Get("/empty").Body, "navbar-vertical")
+	hasNot(t, client.Get("/report").Body, "navbar-vertical")
+	page := client.Get("/fluid").AssertOK().Body
+	hasNot(t, page, "navbar-vertical")
+	has(t, page, "layout-fluid")
+}
+
+func read(t *testing.T, file string) string {
+	t.Helper()
+	text, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string(text)
+}
+
+func TestLayoutNames(t *testing.T) {
+	if len(layoutConstants) != 11 {
+		t.Errorf("there are %d layouts", len(layoutConstants))
+	}
+	client := visit(t, bootstrap.Variant("nothing"))
+	for _, layout := range layoutConstants {
+		client.Get("/layout/" + string(layout)).AssertOK()
+	}
+	if os.Getenv("TABLAR_LAYOUT") != "" {
+		t.Error("TABLAR_LAYOUT is set")
+	}
+}
+
+func TestMenus(t *testing.T) {
+	client := visit(t, bootstrap.Variant("menu"))
+	page := client.Get("/reports/month").AssertOK().Body
+	has(t, page, "Sales", "Visitors", "bg-green")
+	hasNot(t, page, "Billing")
+	if got := active(page); !strings.Contains(got, "This month") {
+		t.Errorf("the active items are %q", got)
+	}
+	client = client.ActingAs(user(client, true))
+	has(t, client.Get("/empty").Body, "Billing")
+	if got := active(client.Get("/users/1/edit").Body); got != "Users" {
+		t.Errorf("the active items are %q", got)
+	}
+
+	client = visit(t, bootstrap.Variant("query"))
+	for address, want := range map[string]string{
+		"/products":                                "Products",
+		"/products?sort=name":                      "Products",
+		"/products?category=office":                "Office",
+		"/products?category=office&page=2":         "Office",
+	} {
+		if got := active(client.Get(address).AssertOK().Body); got != want {
+			t.Errorf("%s: the active items are %q, want %q", address, got, want)
+		}
+	}
+	if got := active(visit(t, bootstrap.Variant("active")).Get("/posts/12").Body); got != "Posts" {
+		t.Errorf("the active items are %q", got)
+	}
+}
+
+func TestPermission(t *testing.T) {
+	client := visit(t, bootstrap.Variant("admin"))
+	client = client.ActingAs(user(client, false))
+	hasNot(t, client.Get("/empty").Body, "Admin")
+	client.Get("/users/1/edit").AssertStatus(403)
+
+	client = visit(t, bootstrap.Variant("admin"))
+	client = client.ActingAs(user(client, true))
+	has(t, client.Get("/empty").Body, "Admin", `href="http://example.com/users"`)
+	client.Get("/users/1/edit").AssertOK()
+	has(t, client.Get("/no-such-page").AssertStatus(404).Body, "Admin")
+}
+
+func TestUserMenu(t *testing.T) {
+	client := visit(t, bootstrap.Variant("user"))
+	client = client.ActingAs(user(client, false))
+	has(t, client.Get("/empty").Body, "Ada Lovelace", "ada@example.com", ">AL<", `href="http://example.com/settings"`, "Log Out")
+
+	client = visit(t, bootstrap.Variant("user links"))
+	client = client.ActingAs(user(client, false))
+	page := client.Get("/empty").Body
+	has(t, page, `href="http://example.com/account"`)
+	hasNot(t, page, `href="http://example.com/settings"`)
+}
+
+func TestPerRequest(t *testing.T) {
+	client := visit(t, bootstrap.Variant("projects"))
+	hasNot(t, client.Get("/empty").AssertOK().Body, "Garden", "Projects")
+	client = client.ActingAs(user(client, false))
+	has(t, client.Get("/empty").Body, "Garden of 1", `href="http://example.com/projects/7"`)
+}
+
+func TestBelowAPath(t *testing.T) {
+	client := visit(t, bootstrap.Variant("below a path"))
+	has(t, client.Get("/shop/contact").AssertOK().Body, `href="http://example.com/shop/contact"`, `href="http://example.com/shop"`, `"http://example.com/vendor/tablar/`)
+	client.Get("/vendor/tablar/tablar.css").AssertOK()
+	client.Get("/contact").AssertNotFound()
+}
+
+func TestErrorPages(t *testing.T) {
+	client := visit(t, bootstrap.Options())
+	has(t, client.Get("/no-such-page").AssertStatus(404).Body, "<main", "navbar")
+	hasNot(t, client.Get("/broken").AssertStatus(500).Body, "navbar")
+}
+
+// orders is open only after the address is verified.
+func TestVerifiedEmail(t *testing.T) {
+	client := visit(t, bootstrap.Options())
+	client.Get("/orders").AssertRedirect("/login")
+	user := client.Create(factories.User, func(user *models.User) { user.EmailVerifiedAt = nil })
+	client = client.ActingAs(&user)
+	client.Get("/orders").AssertRedirect("/email/verify")
+	client.Get("/dashboard").AssertOK()
+}
+
+func TestProductLinksKeepTheCategory(t *testing.T) {
+	client := visit(t, bootstrap.Options())
+	for range 11 {
+		client.Create(factories.User)
+	}
+	has(t, client.Get("/products?category=office").AssertOK().Body, "category=office&amp;page=2")
+}
+

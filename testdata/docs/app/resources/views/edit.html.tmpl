@@ -1,0 +1,9 @@
+{{template "tablar::page" .}}
+{{define "content"}}
+<h1>Edit</h1>
+<form method="POST" action="{{route "users.update" .User.ID}}" novalidate>{{csrfField}}{{methodField "PUT"}}
+//docs:forms.md|name-error
+//docs:forms.md|form-check-input
+<button class="btn btn-primary">Save</button></form>
+//docs:forms.md|data-bs-target="#delete"
+{{end}}

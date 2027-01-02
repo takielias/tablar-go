@@ -1,0 +1,6 @@
+{{template "tablar::page" .}}
+{{define "content"}}{{template "tablar::alerts" .}}<div class="card">
+{{range .Users.Items}}<a href="{{route "users.edit" .ID}}">{{.Name}}</a>{{end}}
+{{if gt .Users.LastPage 1}}
+//docs:messages.md|tablar::pagination
+{{end}}</div>{{end}}

@@ -1,0 +1,35 @@
+package routes
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/handlers/orders"
+	show "app/handlers/pages"
+)
+
+// pages adds what the examples of the guides need.
+func pages(route *routing.Router) {
+	for _, name := range []string{"empty", "assets", "bare", "icons", "fluid", "choices", "alerts"} {
+		route.Get("/"+name, show.Page(name)).Name(name)
+	}
+	route.Get("/layout/{name}", show.Layout)
+	route.Get("/report", show.Report)
+	route.Get("/reports/{name}", show.Page("empty")).Name("reports.show")
+	route.Get("/projects/{id}", show.Page("empty")).Name("projects.show")
+	for name, path := range map[string]string{"home": "/home", "billing": "/billing", "backups": "/backups", "account.show": "/account", "settings": "/settings", "posts": "/posts/{id}"} {
+		route.Get(path, show.Page("empty")).Name(name)
+	}
+	route.Post("/alerts", show.Alerts)
+	route.Get("/products", show.Products)
+	route.Get("/broken", func(*web.Request) *web.Response { return web.Abort(500) })
+
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		//docs:login.md|orders.Index
+		route.Get("/users", show.Users).Name("users.index")
+		route.Get("/users/{user}/edit", show.Edit).Name("users.edit")
+		route.Put("/users/{user}", show.Update).Name("users.update")
+		route.Delete("/users/{user}", show.Destroy).Name("users.destroy")
+	})
+}

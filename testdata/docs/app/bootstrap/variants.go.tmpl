@@ -1,0 +1,113 @@
+package bootstrap
+
+import (
+	"context"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/backups"
+	"app/models"
+	"app/policies"
+	"app/projects"
+	"app/routes"
+
+	tablar "github.com/takielias/tablar-go"
+)
+
+// Variant returns the app with the options of one example.
+func Variant(name string) laravel.Options {
+	options := Options()
+	// Without the layout and the language that a visitor chose.
+	options.Middleware = func(m *laravel.Middleware, _ *config.Config) {
+		m.Web.Append(auth.Session[models.User]{}, web.MiddlewareFunc(strictCSP))
+	}
+	switch name {
+	case "backups":
+		options.Packages = []laravel.Package{variants["keys"], &backups.Backups{}}
+	case "projects":
+		options.Packages = []laravel.Package{variants["keys"], &projects.Projects{}}
+	case "below a path":
+		options.Packages = []laravel.Package{variants[name]}
+		options.Routes = laravel.Routes{
+			//docs:running.md|route.Prefix
+		}
+	default:
+		options.Packages = []laravel.Package{variants[name]}
+	}
+
+	return options
+}
+
+var variants = map[string]*tablar.Tablar{
+	"nothing": tablar.New(),
+	"vertical":
+	//docs:layouts.md|c.Layout = tablar.LayoutVertical|,
+	"brand":
+	//docs:customization.md|c.Brand.Name|,
+	"buttons":
+	//docs:customization.md|c.Version|,
+	"user": tablar.New(func(c *tablar.Config) {
+		//docs:customization.md|c.User = func
+	}),
+	"user links": tablar.New(func(c *tablar.Config) {
+		//docs:customization.md|c.UserLinks.Profile
+	}),
+	"dark top": tablar.New(func(c *tablar.Config) {
+		//docs:layouts.md|c.TopbarTheme
+	}),
+	"dark sidebar": tablar.New(func(c *tablar.Config) {
+		c.Layout = tablar.LayoutVertical
+		//docs:layouts.md|c.SidebarTheme
+	}),
+	"sticky": tablar.New(func(c *tablar.Config) {
+		//docs:layouts.md|c.StickyTop = true
+	}),
+	"icon button": tablar.New(func(c *tablar.Config) {
+		//docs:icons.md|c.HeaderButtons
+	}),
+	"icon item": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{
+			//docs:icons.md|IconColor
+		}
+	}),
+	"menu":
+	//docs:menu.md|This month|,
+	"active": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{
+			//docs:menu.md|regex:^posts
+		}
+	}),
+	"query": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{
+			//docs:menu.md|"/products?category=office"}
+		}
+	}),
+	"guest": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{
+			//docs:permission.md|Use them like this
+		}
+	}),
+	"admin": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{
+			//docs:permission.md|Only admins then see
+		}
+	}),
+	"keys": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{
+			{Key: "admin", Text: "Admin"},
+			{Key: "projects", Text: "Projects"},
+			{Key: "reports", Text: "Reports", URL: "/reports/visitors"},
+		}
+	}),
+	"from PHP": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{{Text: "User", Route: "users.edit", Params: []any{"user", 7}, Active: []string{"users*", "regex:^posts/[0-9]+$"}, Attrs: map[string]any{"data-help": "x"}}}
+	}),
+	"below a path": tablar.New(func(c *tablar.Config) {
+		c.Menu = []tablar.Item{{Text: "Contact", Route: "contact"}}
+		//docs:running.md|c.Brand.URL
+	}),
+}

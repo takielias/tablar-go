@@ -1,0 +1,3 @@
+{{template "tablar::page" .}}
+//docs:messages.md|tablar::alerts
+{{define "footer"}}<form method="POST" aria-label="Alerts" action="/alerts">{{csrfField}}<button class="btn">Show all</button></form>{{end}}
